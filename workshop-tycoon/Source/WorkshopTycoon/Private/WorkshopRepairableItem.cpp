@@ -7,6 +7,7 @@
 #include "Engine/World.h"
 #include "WorkshopEconomyComponent.h"
 #include "WorkshopPlayerCharacter.h"
+#include "Kismet/GameplayStatics.h"
 
 AWorkshopRepairableItem::AWorkshopRepairableItem()
 {
@@ -195,10 +196,29 @@ void AWorkshopRepairableItem::RemoveTargetedFastener(AActor* InteractingActor, U
         return;
     }
     CachedEconomy = Economy;
+    UpdateVisualState();
 
     if (Economy->GetSelectedRepairTool() != Economy->GetRequiredRepairTool())
     {
         SetStatus(NSLOCTEXT("WorkshopRepairableItem", "NeedCorrectFastenerTool", "Select the required repair tool to remove fasteners"));
+        return;
+    }
+
+    // Recover safely if the game was closed after saving the fourth bolt but before advancing the stage.
+    if (AreAllFastenersRemoved())
+    {
+        FText StepDescription;
+        bool bJobCompleted = false;
+        int32 EarnedAmount = 0;
+        if (Economy->PerformRepairStep(StepDescription, bJobCompleted, EarnedAmount))
+        {
+            StartReplacementAnimation();
+            SetStatus(NSLOCTEXT("WorkshopRepairableItem", "AllFastenersRemoved", "FASTENERS REMOVED — REPLACING PART"));
+        }
+        else
+        {
+            SetStatus(StepDescription);
+        }
         return;
     }
 
@@ -376,18 +396,26 @@ void AWorkshopRepairableItem::UpdateVisualState()
             ReplacementPartMesh->SetRelativeLocation(ReplacementPartHomeLocation);
             ReplacementPartMesh->SetVisibility(!bIsRepaired && Stage >= 2);
         }
+        RemovedFastenerCount = 0;
+        const int32 SavedMask = CachedEconomy && CachedEconomy->HasActiveJob()
+            && Stage == 1 ? CachedEconomy->GetRemovedFastenerMask() : 0;
         for (int32 Index = 0; Index < Fasteners.Num(); ++Index)
         {
-            if (Fasteners[Index] && FastenerHomeTransforms.IsValidIndex(Index))
+            if (!Fasteners[Index] || !FastenerHomeTransforms.IsValidIndex(Index))
             {
-                Fasteners[Index]->SetRelativeTransform(FastenerHomeTransforms[Index]);
-                Fasteners[Index]->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);
-                Fasteners[Index]->SetVisibility(!bIsRepaired && Stage < 2);
-                if (bFastenerRemoved.IsValidIndex(Index)) bFastenerRemoved[Index] = false;
-                if (FastenerRemovalProgress.IsValidIndex(Index)) FastenerRemovalProgress[Index] = 0.0f;
+                continue;
             }
+            const bool bPersistedRemoved = (SavedMask & (1 << Index)) != 0;
+            if (bFastenerRemoved.IsValidIndex(Index)) bFastenerRemoved[Index] = bPersistedRemoved;
+            if (FastenerRemovalProgress.IsValidIndex(Index)) FastenerRemovalProgress[Index] = bPersistedRemoved ? 1.0f : 0.0f;
+            if (bPersistedRemoved) ++RemovedFastenerCount;
+            Fasteners[Index]->SetRelativeTransform(FastenerHomeTransforms[Index]);
+            const bool bShouldBeVisible = !bIsRepaired && Stage < 2 && !bPersistedRemoved;
+            Fasteners[Index]->SetVisibility(bShouldBeVisible);
+            Fasteners[Index]->SetCollisionEnabled(bShouldBeVisible
+                ? ECollisionEnabled::QueryAndPhysics
+                : ECollisionEnabled::NoCollision);
         }
-        RemovedFastenerCount = 0;
     }
 
     if (RepairedPartMesh)
