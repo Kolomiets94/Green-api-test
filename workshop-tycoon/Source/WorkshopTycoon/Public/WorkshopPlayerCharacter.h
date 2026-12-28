@@ -5,6 +5,9 @@
 #include "WorkshopPlayerCharacter.generated.h"
 
 class UCameraComponent;
+class UStaticMeshComponent;
+class UStaticMesh;
+class UAnimMontage;
 class UWorkshopInteractionComponent;
 class UWorkshopEconomyComponent;
 class UWorkshopHUDWidget;
@@ -27,6 +30,14 @@ class WORKSHOPTYCOON_API AWorkshopPlayerCharacter : public ACharacter
 public:
     AWorkshopPlayerCharacter();
 
+    /** Refreshes the visible first-person tool after the selected tool changes. */
+    UFUNCTION(BlueprintCallable, Category = "Workshop|Tools")
+    void RefreshHeldToolVisual();
+
+    /** Plays the optional repair montage when one has been assigned in the editor. */
+    UFUNCTION(BlueprintCallable, Category = "Workshop|Repair")
+    void PlayRepairAnimation();
+
 protected:
     virtual void BeginPlay() override;
     virtual void SetupPlayerInputComponent(UInputComponent* PlayerInputComponent) override;
@@ -39,6 +50,21 @@ protected:
 
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Workshop|Camera")
     TObjectPtr<UCameraComponent> FirstPersonCamera;
+
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Workshop|Tools")
+    TObjectPtr<UStaticMeshComponent> HeldToolMesh;
+
+    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Workshop|Tools")
+    TObjectPtr<UStaticMesh> InspectionLightMesh;
+
+    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Workshop|Tools")
+    TObjectPtr<UStaticMesh> SocketWrenchMesh;
+
+    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Workshop|Tools")
+    TObjectPtr<UStaticMesh> MultimeterMesh;
+
+    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Workshop|Repair")
+    TObjectPtr<UAnimMontage> RepairMontage;
 
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Workshop|Interaction")
     TObjectPtr<UWorkshopInteractionComponent> InteractionComponent;
