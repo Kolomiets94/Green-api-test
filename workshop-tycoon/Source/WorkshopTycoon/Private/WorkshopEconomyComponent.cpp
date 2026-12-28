@@ -97,13 +97,29 @@ bool UWorkshopEconomyComponent::AcceptJob(const FText& JobTitle, int32 Reward)
         return false;
     }
 
+    const FText PreviousTitle = ActiveJobTitle;
+    const int32 PreviousReward = ActiveJobReward;
+    const int32 PreviousStep = RepairStep;
+    const int32 PreviousMask = RemovedFastenerMask;
+    const EWorkshopRepairTool PreviousTool = SelectedRepairTool;
+    const bool bPreviousActiveJob = bHasActiveJob;
+
     ActiveJobTitle = JobTitle;
     ActiveJobReward = Reward;
     RepairStep = 0;
     RemovedFastenerMask = 0;
     SelectedRepairTool = EWorkshopRepairTool::InspectionLight;
     bHasActiveJob = true;
-    SaveProgress();
+    if (!SaveProgress())
+    {
+        ActiveJobTitle = PreviousTitle;
+        ActiveJobReward = PreviousReward;
+        RepairStep = PreviousStep;
+        RemovedFastenerMask = PreviousMask;
+        SelectedRepairTool = PreviousTool;
+        bHasActiveJob = bPreviousActiveJob;
+        return false;
+    }
     return true;
 }
 
@@ -195,26 +211,37 @@ bool UWorkshopEconomyComponent::PerformRepairStep(FText& StepDescription, bool& 
         return false;
     }
 
+    const int32 PreviousStep = RepairStep;
+    const int32 PreviousMask = RemovedFastenerMask;
     StepDescription = GetNextRepairStepDescription();
     ++RepairStep;
     if (RepairStep != 1)
     {
         RemovedFastenerMask = 0;
     }
+
     if (RepairStep == 3)
     {
         FText CompletedJob;
-        bJobCompleted = CompleteActiveJob(CompletedJob, EarnedAmount);
-        if (bJobCompleted)
+        if (!CompleteActiveJob(CompletedJob, EarnedAmount))
         {
-            StepDescription = FText::Format(
-                NSLOCTEXT("WorkshopRepair", "RepairComplete", "{0} — repair complete!"),
-                CompletedJob);
+            RepairStep = PreviousStep;
+            RemovedFastenerMask = PreviousMask;
+            EarnedAmount = 0;
+            StepDescription = NSLOCTEXT("WorkshopRepair", "SaveFailed", "Could not save progress. Please try again.");
+            return false;
         }
+        bJobCompleted = true;
+        StepDescription = FText::Format(
+            NSLOCTEXT("WorkshopRepair", "RepairComplete", "{0} — repair complete!"),
+            CompletedJob);
     }
-    else
+    else if (!SaveProgress())
     {
-        SaveProgress();
+        RepairStep = PreviousStep;
+        RemovedFastenerMask = PreviousMask;
+        StepDescription = NSLOCTEXT("WorkshopRepair", "SaveFailed", "Could not save progress. Please try again.");
+        return false;
     }
     return true;
 }
@@ -225,6 +252,14 @@ bool UWorkshopEconomyComponent::CompleteActiveJob(FText& CompletedJob, int32& Ea
     {
         return false;
     }
+
+    const int32 PreviousBalance = Balance;
+    const bool bPreviousActiveJob = bHasActiveJob;
+    const FText PreviousTitle = ActiveJobTitle;
+    const int32 PreviousReward = ActiveJobReward;
+    const int32 PreviousStep = RepairStep;
+    const int32 PreviousMask = RemovedFastenerMask;
+    const EWorkshopRepairTool PreviousTool = SelectedRepairTool;
 
     CompletedJob = ActiveJobTitle;
     const float QualityMultiplier = 1.0f + (0.15f * ToolQualityLevel);
@@ -238,7 +273,19 @@ bool UWorkshopEconomyComponent::CompleteActiveJob(FText& CompletedJob, int32& Ea
     RepairStep = 0;
     RemovedFastenerMask = 0;
     SelectedRepairTool = EWorkshopRepairTool::InspectionLight;
-    SaveProgress();
+    if (!SaveProgress())
+    {
+        Balance = PreviousBalance;
+        bHasActiveJob = bPreviousActiveJob;
+        ActiveJobTitle = PreviousTitle;
+        ActiveJobReward = PreviousReward;
+        RepairStep = PreviousStep;
+        RemovedFastenerMask = PreviousMask;
+        SelectedRepairTool = PreviousTool;
+        EarnedAmount = 0;
+        CompletedJob = FText::GetEmpty();
+        return false;
+    }
     return true;
 }
 
@@ -267,9 +314,16 @@ bool UWorkshopEconomyComponent::PurchaseUpgrade(EWorkshopUpgradeType UpgradeType
         return false;
     }
 
+    const int32 PreviousBalance = Balance;
+    const int32 PreviousLevel = *Level;
     Balance -= Cost;
     ++(*Level);
-    SaveProgress();
+    if (!SaveProgress())
+    {
+        Balance = PreviousBalance;
+        *Level = PreviousLevel;
+        return false;
+    }
     return true;
 }
 
