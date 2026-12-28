@@ -82,29 +82,29 @@ def build():
         "/Script/WorkshopTycoon.WorkshopWorkbench",
         "Interactive_Workbench", unreal.Vector(0, 160, 125)
     )
-    set_component_mesh(workbench, "WorkbenchMesh", CUBE)
+    set_component_mesh(workbench, "workbench_mesh", CUBE)
 
     board = spawn_class(
         "/Script/WorkshopTycoon.WorkshopJobBoard",
         "Job_Board", unreal.Vector(-620, 180, 130)
     )
-    set_component_mesh(board, "BoardMesh", CUBE)
+    set_component_mesh(board, "board_mesh", CUBE)
 
     upgrade = spawn_class(
         "/Script/WorkshopTycoon.WorkshopUpgradeStation",
         "Upgrade_Station", unreal.Vector(620, 180, 120)
     )
-    set_component_mesh(upgrade, "StationMesh", CUBE)
+    set_component_mesh(upgrade, "station_mesh", CUBE)
 
     repairable = spawn_class(
         "/Script/WorkshopTycoon.WorkshopRepairableItem",
         "Repairable_Test_Unit", unreal.Vector(0, 160, 155)
     )
-    set_component_mesh(repairable, "ItemMesh", CUBE)
-    set_component_mesh(repairable, "FaultyPartMesh", CUBE)
-    set_component_mesh(repairable, "ReplacementPartMesh", CUBE)
-    set_component_mesh(repairable, "RepairedPartMesh", CUBE)
-    for prop in ("FastenerOne", "FastenerTwo", "FastenerThree", "FastenerFour"):
+    set_component_mesh(repairable, "item_mesh", CUBE)
+    set_component_mesh(repairable, "faulty_part_mesh", CUBE)
+    set_component_mesh(repairable, "replacement_part_mesh", CUBE)
+    set_component_mesh(repairable, "repaired_part_mesh", CUBE)
+    for prop in ("fastener_one", "fastener_two", "fastener_three", "fastener_four"):
         set_component_mesh(repairable, prop, CYLINDER)
 
     # Add a few visual props to make the blockout legible.
