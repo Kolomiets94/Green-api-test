@@ -67,6 +67,26 @@ if failed_generator:
     raise SystemExit("Starter generator checks failed: " + "; ".join(failed_generator))
 print(f"PASS: starter workshop generator syntax and {len(generator_checks)} contracts")
 
+game_target = ROOT / "Source" / "WorkshopTycoon.Target.cs"
+if not game_target.is_file():
+    raise SystemExit("Missing Unreal game target: " + str(game_target))
+game_target_source = game_target.read_text(encoding="utf-8")
+target_checks = {
+    "game target uses TargetType.Game": "Type = TargetType.Game;" in game_target_source,
+    "game target includes WorkshopTycoon module": 'ExtraModuleNames.Add("WorkshopTycoon");' in game_target_source,
+    "game target uses Unreal 5.4 include order": "EngineIncludeOrderVersion.Unreal5_4" in game_target_source,
+}
+failed_targets = [name for name, passed in target_checks.items() if not passed]
+for name, passed in target_checks.items():
+    print(f"{'PASS' if passed else 'FAIL'}: {name}")
+if failed_targets:
+    raise SystemExit("Unreal game target checks failed: " + "; ".join(failed_targets))
+
+player_source = read("Private/WorkshopPlayerCharacter.cpp")
+if '#include "Math/RotationMatrix.h"' not in player_source:
+    raise SystemExit("Player character must include Math/RotationMatrix.h explicitly")
+print("PASS: player character includes the rotation matrix declaration")
+
 project = ROOT / "WorkshopTycoon.uproject"
 descriptor = json.loads(project.read_text(encoding="utf-8"))
 assert descriptor.get("EngineAssociation") == "5.4"
