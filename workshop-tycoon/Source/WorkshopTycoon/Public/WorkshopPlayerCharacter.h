@@ -71,6 +71,9 @@ protected:
     UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Workshop|Tools")
     TObjectPtr<UStaticMesh> SocketWrenchMesh;
 
+    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Workshop|Tools")
+    TObjectPtr<UStaticMesh> MultimeterMesh;
+
     UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Workshop|Tools|Sockets")
     FName InspectionLightHandSocket = TEXT("hand_r");
 
