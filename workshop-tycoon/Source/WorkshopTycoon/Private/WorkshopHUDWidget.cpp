@@ -5,6 +5,7 @@
 
 #include "WorkshopEconomyComponent.h"
 #include "WorkshopPlayerCharacter.h"
+#include "WorkshopInteractionComponent.h"
 #include "Components/Button.h"
 #include "Components/CanvasPanel.h"
 #include "Components/CanvasPanelSlot.h"
@@ -55,6 +56,8 @@ void UWorkshopHUDWidget::NativeConstruct()
     JobText = WorkshopUI::MakeText(WidgetTree, TEXT("JOB  No active job"), 18);
     StatusPanel->AddChildToVerticalBox(BalanceText);
     StatusPanel->AddChildToVerticalBox(JobText);
+    InteractionPromptText = WorkshopUI::MakeText(WidgetTree, TEXT("Look at an object to interact"), 15);
+    StatusPanel->AddChildToVerticalBox(InteractionPromptText);
 
     UButton* AcceptJobButton = WorkshopUI::MakeButton(WidgetTree, StatusPanel, TEXT("Accept starter order  -  +$40"));
     AcceptJobButton->OnClicked.AddDynamic(this, &UWorkshopHUDWidget::AcceptStarterJob);
@@ -116,6 +119,19 @@ void UWorkshopHUDWidget::NativeConstruct()
 void UWorkshopHUDWidget::NativeTick(const FGeometry& MyGeometry, float InDeltaTime)
 {
     Super::NativeTick(MyGeometry, InDeltaTime);
+    if (APlayerController* PC = GetOwningPlayer())
+    {
+        if (APawn* Pawn = PC->GetPawn())
+        {
+            if (UWorkshopInteractionComponent* Interaction = Pawn->FindComponentByClass<UWorkshopInteractionComponent>())
+            {
+                const FText Prompt = Interaction->GetCurrentPrompt();
+                InteractionPromptText->SetText(Prompt.IsEmpty()
+                    ? NSLOCTEXT("WorkshopUI", "NoInteractionPrompt", "Look at an object to interact")
+                    : Prompt);
+            }
+        }
+    }
     if (UWorkshopEconomyComponent* Economy = GetEconomy())
     {
         BalanceText->SetText(FText::FromString(FString::Printf(TEXT("CASH  $%d"), Economy->GetBalance())));
