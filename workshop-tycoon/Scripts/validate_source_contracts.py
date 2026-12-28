@@ -18,6 +18,10 @@ save_header = read("Public/WorkshopSaveGame.h")
 checks = {
     "each removed fastener is persisted": "RemovedFastenerMask |= Bit;" in economy and "SaveProgress();" in economy[economy.index("bool UWorkshopEconomyComponent::MarkFastenerRemoved"):economy.index("bool UWorkshopEconomyComponent::SelectRepairTool")],
     "failed fastener saves roll back in-memory progress": "if (!SaveProgress())" in economy[economy.index("bool UWorkshopEconomyComponent::MarkFastenerRemoved"):economy.index("bool UWorkshopEconomyComponent::SelectRepairTool")] and "RemovedFastenerMask = PreviousMask;" in economy,
+    "job acceptance rolls back if saving fails": "if (!SaveProgress())" in economy[economy.index("bool UWorkshopEconomyComponent::AcceptJob"):economy.index("bool UWorkshopEconomyComponent::MarkFastenerRemoved")] and "bHasActiveJob = bPreviousActiveJob;" in economy,
+    "repair stage changes roll back if saving fails": "else if (!SaveProgress())" in economy[economy.index("bool UWorkshopEconomyComponent::PerformRepairStep"):economy.index("bool UWorkshopEconomyComponent::CompleteActiveJob")] and "RepairStep = PreviousStep;" in economy,
+    "job completion rolls back payout if saving fails": "Balance = PreviousBalance;" in economy[economy.index("bool UWorkshopEconomyComponent::CompleteActiveJob"):economy.index("bool UWorkshopEconomyComponent::PurchaseUpgrade")] and "EarnedAmount = 0;" in economy[economy.index("bool UWorkshopEconomyComponent::CompleteActiveJob"):economy.index("bool UWorkshopEconomyComponent::PurchaseUpgrade")],
+    "upgrade purchases roll back if saving fails": "if (!SaveProgress())" in economy[economy.index("bool UWorkshopEconomyComponent::PurchaseUpgrade"):economy.index("int32 UWorkshopEconomyComponent::GetUpgradeLevel")] and "*Level = PreviousLevel;" in economy,
     "replacement is blocked until all four fasteners are removed": "RemovedFastenerMask != 0x0F" in economy,
     "repair stages require the selected tool": "SelectedRepairTool != GetRequiredRepairTool()" in economy,
     "jobs cannot complete before the final repair stage": "RepairStep < 3" in economy[economy.index("bool UWorkshopEconomyComponent::CompleteActiveJob"):],
