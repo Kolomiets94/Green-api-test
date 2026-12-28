@@ -32,7 +32,7 @@ A first-person workshop repair and management simulator prototype for Windows, b
 The script uses engine basic-shape meshes as placeholders. It does not create final models, materials, audio or animation assets.
 
 ## Important
-The project has not been compiled, launched or packaged in this environment. A project descriptor and source code are not proof of a working game. See `docs/TECHNICAL_SETUP.md` and `docs/STEAM_RELEASE_PLAN.md` before treating any milestone as complete.
+The project has not been compiled, launched or packaged in this environment. The PowerShell build script is provided but has not been executed. A project descriptor and source code are not proof of a working game. See `docs/TECHNICAL_SETUP.md` and `docs/STEAM_RELEASE_PLAN.md` before treating any milestone as complete.
 
 ## Asset and budget policy
 Use free tools and select SimReady assets individually. Check current license terms, attribution and redistribution rights for every shipped asset. Do not download the entire dataset up front.
