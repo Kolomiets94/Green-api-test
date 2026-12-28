@@ -28,11 +28,13 @@ The actor looks up the interacting pawn's `UWorkshopEconomyComponent`, so it use
 
 ## Animated repair sequence
 
-When the player completes the replacement stage using the in-world actor interaction (E), the sequence runs in three phases:
+When the player reaches the replacement stage, aim at each fastener and press E separately. Each bolt animates out individually. The player must remove all four fasteners with the currently required tool before the repair stage advances. After the fourth fastener is removed, the sequence continues:
 
-1. Four fasteners rotate and move outward from their installed positions.
-2. The faulty component slides out of the housing.
+1. Each targeted fastener rotates and moves outward over a short individual animation.
+2. Once all four are removed, the faulty component slides out of the housing.
 3. The replacement component appears from its configured start offset and slides into place.
+
+If the player aims at the main prop instead of a bolt during this stage, the actor asks them to aim directly at a fastener. Selecting the wrong tool also blocks the action.
 
 Tune these actor properties in the Details panel:
 
@@ -50,4 +52,4 @@ The player character exposes separate editable static meshes for the inspection 
 
 ## Current limitations
 
-This is a lightweight visual prototype, not a physical repair simulation. Fasteners do not use physics, can be moved without individual click targets, and are animated together as one operation. There is no procedural damage, tool-to-bolt collision, hand IK, sound, or synchronization between separate repair targets. HUD-only repair actions do not trigger this actor's part animation; use the actor's interaction (E) to test it. Assign actual meshes and transforms in the editor. No Unreal build or editor validation has been run in this repository session.
+This is a lightweight visual prototype, not a physical repair simulation. Fasteners do not use physics; they are selected by the player's visibility trace against their mesh components. They animate individually, but there is no procedural damage, physical socket/tool contact, hand IK, sound, or synchronization between separate repair targets. HUD-only repair actions do not trigger this actor's part animation; use the actor's interaction (E) to test it. Assign actual meshes and transforms in the editor. No Unreal build or editor validation has been run in this repository session.
