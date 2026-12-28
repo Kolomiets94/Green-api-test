@@ -2,6 +2,9 @@
 
 #include "Camera/CameraComponent.h"
 #include "Components/CapsuleComponent.h"
+#include "Components/StaticMeshComponent.h"
+#include "Engine/StaticMesh.h"
+#include "Animation/AnimMontage.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/PlayerController.h"
 #include "Components/InputComponent.h"
@@ -27,6 +30,14 @@ AWorkshopPlayerCharacter::AWorkshopPlayerCharacter()
     FirstPersonCamera->SetRelativeLocation(FVector(0.0f, 0.0f, 64.0f));
     FirstPersonCamera->bUsePawnControlRotation = true;
 
+    HeldToolMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("HeldToolMesh"));
+    HeldToolMesh->SetupAttachment(FirstPersonCamera);
+    HeldToolMesh->SetRelativeLocation(FVector(32.0f, 17.0f, -18.0f));
+    HeldToolMesh->SetRelativeRotation(FRotator(0.0f, -15.0f, 0.0f));
+    HeldToolMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    HeldToolMesh->SetCastShadow(false);
+    HeldToolMesh->SetVisibility(false);
+
     InteractionComponent = CreateDefaultSubobject<UWorkshopInteractionComponent>(TEXT("InteractionComponent"));
     EconomyComponent = CreateDefaultSubobject<UWorkshopEconomyComponent>(TEXT("EconomyComponent"));
 }
@@ -34,6 +45,8 @@ AWorkshopPlayerCharacter::AWorkshopPlayerCharacter()
 void AWorkshopPlayerCharacter::BeginPlay()
 {
     Super::BeginPlay();
+
+    RefreshHeldToolVisual();
 
     if (APlayerController* PC = Cast<APlayerController>(GetController()))
     {
@@ -86,6 +99,41 @@ void AWorkshopPlayerCharacter::Interact()
     if (InteractionComponent)
     {
         InteractionComponent->Interact();
+    }
+}
+
+void AWorkshopPlayerCharacter::RefreshHeldToolVisual()
+{
+    if (!HeldToolMesh || !EconomyComponent)
+    {
+        return;
+    }
+
+    UStaticMesh* SelectedMesh = nullptr;
+    switch (EconomyComponent->GetSelectedRepairTool())
+    {
+    case EWorkshopRepairTool::InspectionLight:
+        SelectedMesh = InspectionLightMesh;
+        break;
+    case EWorkshopRepairTool::SocketWrench:
+        SelectedMesh = SocketWrenchMesh;
+        break;
+    case EWorkshopRepairTool::Multimeter:
+        SelectedMesh = MultimeterMesh;
+        break;
+    default:
+        break;
+    }
+
+    HeldToolMesh->SetStaticMesh(SelectedMesh);
+    HeldToolMesh->SetVisibility(SelectedMesh != nullptr);
+}
+
+void AWorkshopPlayerCharacter::PlayRepairAnimation()
+{
+    if (RepairMontage)
+    {
+        PlayAnimMontage(RepairMontage);
     }
 }
 
