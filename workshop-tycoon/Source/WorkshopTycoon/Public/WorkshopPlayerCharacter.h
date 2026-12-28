@@ -7,6 +7,8 @@
 class UCameraComponent;
 class UStaticMeshComponent;
 class UStaticMesh;
+class USkeletalMesh;
+class USkeletalMeshComponent;
 class UAnimMontage;
 class UWorkshopInteractionComponent;
 class UWorkshopEconomyComponent;
@@ -51,6 +53,15 @@ protected:
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Workshop|Camera")
     TObjectPtr<UCameraComponent> FirstPersonCamera;
 
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Workshop|Camera")
+    TObjectPtr<USkeletalMeshComponent> FirstPersonArms;
+
+    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Workshop|Camera")
+    TObjectPtr<USkeletalMesh> FirstPersonArmsAsset;
+
+    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Workshop|Camera")
+    bool bHideBodyMeshInFirstPerson = true;
+
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Workshop|Tools")
     TObjectPtr<UStaticMeshComponent> HeldToolMesh;
 
@@ -62,6 +73,9 @@ protected:
 
     UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Workshop|Tools")
     TObjectPtr<UStaticMesh> MultimeterMesh;
+
+    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Workshop|Repair")
+    TObjectPtr<UAnimMontage> FirstPersonRepairMontage;
 
     UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Workshop|Repair")
     TObjectPtr<UAnimMontage> RepairMontage;
