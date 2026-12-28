@@ -1,0 +1,23 @@
+# Unreal Engine generated files
+Binaries/
+DerivedDataCache/
+Intermediate/
+Saved/
+.vs/
+.vscode/
+*.sln
+*.xcodeproj
+*.xcworkspace
+*.VC.db
+*.opendb
+
+# Large source assets should be managed separately
+*.uasset
+*.umap
+*.udatasmith
+*.fbx
+*.usd
+*.usdz
+*.exr
+*.tif
+*.tiff
