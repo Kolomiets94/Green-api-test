@@ -18,6 +18,7 @@ A first-person workshop repair and management simulator prototype for Windows, b
 - `Source/WorkshopTycoon/` — C++ gameplay module, game/editor targets and default GameMode.
 - `Content/Python/generate_starter_workshop.py` — editor script for a primitive greybox level.
 - `Scripts/build_windows.ps1` — Windows Development Editor build and Shipping package helper.
+- `Scripts/validate_source_contracts.py` — lightweight static checks for repair-stage and save/persistence invariants.
 - `.github/workflows/validate-workshop-tycoon.yml` — GitHub Actions static validation (not an Unreal compile).
 - `docs/STEAM_RELEASE_PLAN.md` — gated Steam release checklist.
 - `docs/STEAM_STORE_PAGE_DRAFT.md` — store copy draft; verify all claims against the final build.
@@ -35,7 +36,7 @@ A first-person workshop repair and management simulator prototype for Windows, b
 The script uses engine basic-shape meshes as placeholders. It does not create final models, materials, audio or animation assets.
 
 ## Important
-The project has not been compiled, launched or packaged in this environment. The PowerShell build script is provided but has not been executed. A project descriptor and source code are not proof of a working game. See `docs/TECHNICAL_SETUP.md` and `docs/STEAM_RELEASE_PLAN.md` before treating any milestone as complete.
+The project has not been compiled, launched or packaged in this environment. The PowerShell build script is provided but has not been executed. Static source checks can catch selected regressions but do not validate C++ compilation or gameplay. A project descriptor and source code are not proof of a working game. See `docs/TECHNICAL_SETUP.md` and `docs/STEAM_RELEASE_PLAN.md` before treating any milestone as complete.
 
 ## Asset and budget policy
 Use free tools and select SimReady assets individually. Check current license terms, attribution and redistribution rights for every shipped asset. Do not download the entire dataset up front.
