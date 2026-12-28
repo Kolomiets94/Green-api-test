@@ -11,7 +11,7 @@
 
 AWorkshopRepairableItem::AWorkshopRepairableItem()
 {
-    PrimaryActorTick.bCanEverTick = false;
+    PrimaryActorTick.bCanEverTick = true;
 
     ItemMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("ItemMesh"));
     SetRootComponent(ItemMesh);
@@ -39,7 +39,18 @@ AWorkshopRepairableItem::AWorkshopRepairableItem()
 void AWorkshopRepairableItem::BeginPlay()
 {
     Super::BeginPlay();
+    FaultyPartHomeLocation = FaultyPartMesh->GetRelativeLocation();
+    ReplacementPartHomeLocation = ReplacementPartMesh->GetRelativeLocation();
     UpdateVisualState();
+}
+
+void AWorkshopRepairableItem::Tick(float DeltaSeconds)
+{
+    Super::Tick(DeltaSeconds);
+    if (bIsPlayingReplacementAnimation)
+    {
+        TickReplacementAnimation(DeltaSeconds);
+    }
 }
 
 FText AWorkshopRepairableItem::GetInteractionPrompt_Implementation() const
@@ -86,11 +97,7 @@ void AWorkshopRepairableItem::Interact_Implementation(AActor* InteractingActor)
         return;
     }
 
-    if (bIsRepaired)
-    {
-        bIsRepaired = false;
-    }
-
+    const int32 PreviousStage = Economy->GetRepairStep();
     FText StepDescription;
     bool bJobCompleted = false;
     int32 EarnedAmount = 0;
@@ -107,9 +114,15 @@ void AWorkshopRepairableItem::Interact_Implementation(AActor* InteractingActor)
         Player->PlayRepairAnimation();
     }
 
+    if (PreviousStage == 1 && !bJobCompleted)
+    {
+        StartReplacementAnimation();
+    }
+
     if (bJobCompleted)
     {
         bIsRepaired = true;
+        bIsPlayingReplacementAnimation = false;
         SetStatus(FText::Format(
             NSLOCTEXT("WorkshopRepairableItem", "RepairedAndPaid", "REPAIRED  +{0}"),
             FText::AsNumber(EarnedAmount)));
@@ -122,15 +135,96 @@ void AWorkshopRepairableItem::Interact_Implementation(AActor* InteractingActor)
     UpdateVisualState();
 }
 
+void AWorkshopRepairableItem::StartReplacementAnimation()
+{
+    ReplacementAnimationElapsed = 0.0f;
+    bIsPlayingReplacementAnimation = true;
+
+    if (FaultyPartMesh)
+    {
+        FaultyPartMesh->SetRelativeLocation(FaultyPartHomeLocation);
+        FaultyPartMesh->SetVisibility(true);
+    }
+    if (ReplacementPartMesh)
+    {
+        ReplacementPartMesh->SetRelativeLocation(ReplacementPartHomeLocation + ReplacementPartStartOffset);
+        ReplacementPartMesh->SetVisibility(false);
+    }
+}
+
+void AWorkshopRepairableItem::TickReplacementAnimation(float DeltaSeconds)
+{
+    const float Duration = FMath::Max(0.1f, PartReplacementDuration);
+    ReplacementAnimationElapsed += DeltaSeconds;
+    const float Progress = FMath::Clamp(ReplacementAnimationElapsed / Duration, 0.0f, 1.0f);
+
+    // First half: pull the faulty component out. Second half: slide the new part in.
+    if (Progress < 0.5f)
+    {
+        const float Alpha = FMath::SmoothStep(0.0f, 1.0f, Progress * 2.0f);
+        if (FaultyPartMesh)
+        {
+            FaultyPartMesh->SetRelativeLocation(FMath::Lerp(
+                FaultyPartHomeLocation,
+                FaultyPartHomeLocation + FaultyPartRemovalOffset,
+                Alpha));
+        }
+    }
+    else
+    {
+        if (FaultyPartMesh)
+        {
+            FaultyPartMesh->SetVisibility(false);
+        }
+        if (ReplacementPartMesh)
+        {
+            ReplacementPartMesh->SetVisibility(true);
+            const float Alpha = FMath::SmoothStep(0.0f, 1.0f, (Progress - 0.5f) * 2.0f);
+            ReplacementPartMesh->SetRelativeLocation(FMath::Lerp(
+                ReplacementPartHomeLocation + ReplacementPartStartOffset,
+                ReplacementPartHomeLocation,
+                Alpha));
+        }
+    }
+
+    if (Progress >= 1.0f)
+    {
+        bIsPlayingReplacementAnimation = false;
+        if (FaultyPartMesh)
+        {
+            FaultyPartMesh->SetVisibility(false);
+        }
+        if (ReplacementPartMesh)
+        {
+            ReplacementPartMesh->SetRelativeLocation(ReplacementPartHomeLocation);
+            ReplacementPartMesh->SetVisibility(true);
+        }
+    }
+}
+
 void AWorkshopRepairableItem::UpdateVisualState()
 {
     const int32 Stage = CachedEconomy && CachedEconomy->HasActiveJob()
         ? CachedEconomy->GetRepairStep()
         : 0;
 
-    FaultyPartMesh->SetVisibility(!bIsRepaired && Stage < 2);
-    ReplacementPartMesh->SetVisibility(!bIsRepaired && Stage >= 2);
-    RepairedPartMesh->SetVisibility(bIsRepaired);
+    if (!bIsPlayingReplacementAnimation)
+    {
+        if (FaultyPartMesh)
+        {
+            FaultyPartMesh->SetRelativeLocation(FaultyPartHomeLocation);
+            FaultyPartMesh->SetVisibility(!bIsRepaired && Stage < 2);
+        }
+        if (ReplacementPartMesh)
+        {
+            ReplacementPartMesh->SetRelativeLocation(ReplacementPartHomeLocation);
+            ReplacementPartMesh->SetVisibility(!bIsRepaired && Stage >= 2);
+        }
+    }
+    if (RepairedPartMesh)
+    {
+        RepairedPartMesh->SetVisibility(bIsRepaired);
+    }
 
     if (bIsRepaired)
     {
