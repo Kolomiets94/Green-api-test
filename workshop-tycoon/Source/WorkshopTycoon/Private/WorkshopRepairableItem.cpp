@@ -99,11 +99,6 @@ void AWorkshopRepairableItem::Interact_Implementation(AActor* InteractingActor)
 
 void AWorkshopRepairableItem::InteractWithComponent(AActor* InteractingActor, UPrimitiveComponent* HitComponent)
 {
-    if (CachedEconomy && CachedEconomy->HasActiveJob() && CachedEconomy->GetRepairStep() == 1)
-    {
-        RemoveTargetedFastener(InteractingActor, HitComponent);
-        return;
-    }
     if (!IsValid(InteractingActor))
     {
         return;
@@ -116,6 +111,12 @@ void AWorkshopRepairableItem::InteractWithComponent(AActor* InteractingActor, UP
         return;
     }
     CachedEconomy = Economy;
+
+    if (Economy->HasActiveJob() && Economy->GetRepairStep() == 1)
+    {
+        RemoveTargetedFastener(InteractingActor, HitComponent);
+        return;
+    }
 
     if (!Economy->HasActiveJob())
     {
@@ -179,13 +180,21 @@ void AWorkshopRepairableItem::RemoveTargetedFastener(AActor* InteractingActor, U
     }
     CachedEconomy = Economy;
 
-    if (Economy->GetSelectedRepairTool() != EWorkshopRepairTool::SocketWrench)
+    if (Economy->GetSelectedRepairTool() != Economy->GetRequiredRepairTool())
     {
-        SetStatus(NSLOCTEXT("WorkshopRepairableItem", "NeedSocketWrench", "Select the socket wrench to remove fasteners"));
+        SetStatus(NSLOCTEXT("WorkshopRepairableItem", "NeedCorrectFastenerTool", "Select the required repair tool to remove fasteners"));
         return;
     }
 
-    const int32 FastenerIndex = Fasteners.IndexOfByKey(Cast<UStaticMeshComponent>(HitComponent));
+    int32 FastenerIndex = INDEX_NONE;
+    for (int32 Index = 0; Index < Fasteners.Num(); ++Index)
+    {
+        if (Fasteners[Index] == HitComponent)
+        {
+            FastenerIndex = Index;
+            break;
+        }
+    }
     if (FastenerIndex == INDEX_NONE || !Fasteners.IsValidIndex(FastenerIndex))
     {
         SetStatus(NSLOCTEXT("WorkshopRepairableItem", "AimAtFastener", "Aim directly at one of the four fasteners"));
