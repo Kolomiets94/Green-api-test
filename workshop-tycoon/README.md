@@ -3,7 +3,7 @@
 A zero-budget, solo-developed first-person workshop management simulator built with Unreal Engine 5.
 
 ## Project status
-**Prototype source milestone.** The repository includes first-person player scaffolding, interaction targets, a starter job/economy loop, upgrades, local save/load, a native HUD/pause menu, a three-stage repair progression, repairable-item visual states with animated faulty-part removal and replacement installation, first-person tool-mesh switching, a configurable first-person arms component, hand-socket tool attachment with camera fallback, and per-tool repair-montage hooks. The game has not yet been compiled or tested in Unreal Engine; arms, tool meshes, and animation assets still need to be assigned in the editor.
+**Prototype source milestone.** The repository includes first-person player scaffolding, interaction targets, a starter job/economy loop, upgrades, local save/load, a native HUD/pause menu, a three-stage repair progression, repairable-item visual states with animated fastener removal, faulty-part extraction, and replacement installation, first-person tool-mesh switching, a configurable first-person arms component, hand-socket tool attachment with camera fallback, and per-tool repair-montage hooks. The game has not yet been compiled or tested in Unreal Engine; arms, tool meshes, and animation assets still need to be assigned in the editor.
 
 ## Core loop
 1. Accept a repair/work order.
