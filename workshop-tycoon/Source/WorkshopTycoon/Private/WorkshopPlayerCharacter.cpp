@@ -45,6 +45,7 @@ AWorkshopPlayerCharacter::AWorkshopPlayerCharacter()
     HeldToolMesh->SetRelativeLocation(FVector(32.0f, 17.0f, -18.0f));
     HeldToolMesh->SetRelativeRotation(FRotator(0.0f, -15.0f, 0.0f));
     HeldToolMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    HeldToolMesh->SetOnlyOwnerSee(true);
     HeldToolMesh->SetCastShadow(false);
     HeldToolMesh->SetVisibility(false);
 
@@ -129,32 +130,97 @@ void AWorkshopPlayerCharacter::RefreshHeldToolVisual()
     }
 
     UStaticMesh* SelectedMesh = nullptr;
+    FName HandSocket = NAME_None;
+    FVector HandOffset = FVector::ZeroVector;
+    FRotator HandRotation = FRotator::ZeroRotator;
+
     switch (EconomyComponent->GetSelectedRepairTool())
     {
     case EWorkshopRepairTool::InspectionLight:
         SelectedMesh = InspectionLightMesh;
+        HandSocket = InspectionLightHandSocket;
+        HandOffset = InspectionLightHandOffset;
+        HandRotation = InspectionLightHandRotation;
         break;
     case EWorkshopRepairTool::SocketWrench:
         SelectedMesh = SocketWrenchMesh;
+        HandSocket = SocketWrenchHandSocket;
+        HandOffset = SocketWrenchHandOffset;
+        HandRotation = SocketWrenchHandRotation;
         break;
     case EWorkshopRepairTool::Multimeter:
         SelectedMesh = MultimeterMesh;
+        HandSocket = MultimeterHandSocket;
+        HandOffset = MultimeterHandOffset;
+        HandRotation = MultimeterHandRotation;
         break;
     default:
         break;
     }
 
     HeldToolMesh->SetStaticMesh(SelectedMesh);
-    HeldToolMesh->SetVisibility(SelectedMesh != nullptr);
+    if (!SelectedMesh)
+    {
+        HeldToolMesh->SetVisibility(false);
+        return;
+    }
+
+    const bool bCanAttachToHand = FirstPersonArms
+        && FirstPersonArms->GetSkeletalMeshAsset()
+        && !HandSocket.IsNone()
+        && FirstPersonArms->DoesSocketExist(HandSocket);
+
+    if (bCanAttachToHand)
+    {
+        HeldToolMesh->AttachToComponent(
+            FirstPersonArms,
+            FAttachmentTransformRules::SnapToTargetNotIncludingScale,
+            HandSocket);
+        HeldToolMesh->SetRelativeLocation(HandOffset);
+        HeldToolMesh->SetRelativeRotation(HandRotation);
+    }
+    else
+    {
+        HeldToolMesh->AttachToComponent(
+            FirstPersonCamera,
+            FAttachmentTransformRules::KeepRelativeTransform);
+        HeldToolMesh->SetRelativeLocation(FVector(32.0f, 17.0f, -18.0f));
+        HeldToolMesh->SetRelativeRotation(FRotator(0.0f, -15.0f, 0.0f));
+        if (FirstPersonArms && !HandSocket.IsNone())
+        {
+            UE_LOG(LogTemp, Warning, TEXT("First-person hand socket '%s' was not found. The selected tool is attached to the camera as a fallback."), *HandSocket.ToString());
+        }
+    }
+
+    HeldToolMesh->SetVisibility(true);
 }
 
 void AWorkshopPlayerCharacter::PlayRepairAnimation()
 {
-    if (FirstPersonArms && FirstPersonRepairMontage)
+    UAnimMontage* SelectedMontage = FirstPersonRepairMontage;
+    if (EconomyComponent)
+    {
+        switch (EconomyComponent->GetSelectedRepairTool())
+        {
+        case EWorkshopRepairTool::InspectionLight:
+            if (InspectionLightRepairMontage) SelectedMontage = InspectionLightRepairMontage;
+            break;
+        case EWorkshopRepairTool::SocketWrench:
+            if (SocketWrenchRepairMontage) SelectedMontage = SocketWrenchRepairMontage;
+            break;
+        case EWorkshopRepairTool::Multimeter:
+            if (MultimeterRepairMontage) SelectedMontage = MultimeterRepairMontage;
+            break;
+        default:
+            break;
+        }
+    }
+
+    if (FirstPersonArms && SelectedMontage)
     {
         if (UAnimInstance* ArmsAnimInstance = FirstPersonArms->GetAnimInstance())
         {
-            ArmsAnimInstance->Montage_Play(FirstPersonRepairMontage);
+            ArmsAnimInstance->Montage_Play(SelectedMontage);
             return;
         }
     }
