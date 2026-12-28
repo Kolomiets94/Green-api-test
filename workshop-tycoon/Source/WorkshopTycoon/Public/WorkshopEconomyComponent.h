@@ -37,6 +37,12 @@ public:
     UFUNCTION(BlueprintCallable, Category = "Workshop|Repair")
     bool PerformRepairStep(FText& StepDescription, bool& bJobCompleted, int32& EarnedAmount);
 
+    UFUNCTION(BlueprintCallable, Category = "Workshop|Repair")
+    bool MarkFastenerRemoved(int32 FastenerIndex);
+
+    UFUNCTION(BlueprintPure, Category = "Workshop|Repair")
+    int32 GetRemovedFastenerMask() const { return RemovedFastenerMask; }
+
     UFUNCTION(BlueprintCallable, Category = "Workshop|Economy")
     bool CompleteActiveJob(FText& CompletedJob, int32& EarnedAmount);
 
@@ -97,6 +103,9 @@ protected:
 
     UPROPERTY(VisibleInstanceOnly, BlueprintReadOnly, Category = "Workshop|Repair")
     int32 RepairStep;
+
+    UPROPERTY(VisibleInstanceOnly, BlueprintReadOnly, Category = "Workshop|Repair")
+    int32 RemovedFastenerMask;
 
     UPROPERTY(VisibleInstanceOnly, BlueprintReadOnly, Category = "Workshop|Repair")
     EWorkshopRepairTool SelectedRepairTool;
