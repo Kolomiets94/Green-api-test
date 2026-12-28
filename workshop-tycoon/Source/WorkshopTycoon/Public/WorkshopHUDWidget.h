@@ -2,6 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "Blueprint/UserWidget.h"
+#include "WorkshopEconomyComponent.h"
 #include "WorkshopHUDWidget.generated.h"
 
 class UCanvasPanel;
@@ -10,7 +11,7 @@ class UTextBlock;
 class UButton;
 class UWorkshopEconomyComponent;
 
-/** Native prototype HUD: cash, current job, upgrade shop, and pause overlay. */
+/** Native prototype HUD: cash, current job, repair tool selection, upgrade shop, and pause overlay. */
 UCLASS()
 class WORKSHOPTYCOON_API UWorkshopHUDWidget : public UUserWidget
 {
@@ -37,6 +38,9 @@ protected:
     TObjectPtr<UTextBlock> UpgradeText;
 
     UPROPERTY()
+    TObjectPtr<UTextBlock> SelectedToolText;
+
+    UPROPERTY()
     TObjectPtr<UVerticalBox> PausePanel;
 
     UPROPERTY()
@@ -47,6 +51,15 @@ protected:
 
     UFUNCTION()
     void PerformRepairStepFromHUD();
+
+    UFUNCTION()
+    void SelectInspectionLight();
+
+    UFUNCTION()
+    void SelectSocketWrench();
+
+    UFUNCTION()
+    void SelectMultimeter();
 
     UFUNCTION()
     void SaveProgressFromHUD();
