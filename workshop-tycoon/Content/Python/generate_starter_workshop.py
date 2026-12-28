@@ -41,15 +41,17 @@ def spawn_class(path, label, location, rotation=unreal.Rotator(0, 0, 0)):
 
 def set_component_mesh(actor, property_name, mesh):
     if not actor:
-        return
+        return None
     try:
         component = actor.get_editor_property(property_name)
         if component:
             component.set_static_mesh(mesh)
+            return component
     except Exception as exc:
         unreal.log_warning("Could not assign %s on %s: %s" % (
             property_name, actor.get_name(), str(exc)
         ))
+    return None
 
 
 def build():
@@ -80,9 +82,11 @@ def build():
 
     workbench = spawn_class(
         "/Script/WorkshopTycoon.WorkshopWorkbench",
-        "Interactive_Workbench", unreal.Vector(0, 160, 125)
+        "Interactive_Workbench", unreal.Vector(0, 160, 70)
     )
     set_component_mesh(workbench, "workbench_mesh", CUBE)
+    if workbench:
+        workbench.set_actor_scale3d(unreal.Vector(4.2, 1.4, 0.25))
 
     board = spawn_class(
         "/Script/WorkshopTycoon.WorkshopJobBoard",
@@ -98,14 +102,25 @@ def build():
 
     repairable = spawn_class(
         "/Script/WorkshopTycoon.WorkshopRepairableItem",
-        "Repairable_Test_Unit", unreal.Vector(0, 160, 155)
+        "Repairable_Test_Unit", unreal.Vector(0, 160, 145)
     )
+    if repairable:
+        repairable.set_actor_scale3d(unreal.Vector(0.45, 0.45, 0.45))
     set_component_mesh(repairable, "item_mesh", CUBE)
     set_component_mesh(repairable, "faulty_part_mesh", CUBE)
     set_component_mesh(repairable, "replacement_part_mesh", CUBE)
     set_component_mesh(repairable, "repaired_part_mesh", CUBE)
-    for prop in ("fastener_one", "fastener_two", "fastener_three", "fastener_four"):
-        set_component_mesh(repairable, prop, CYLINDER)
+    bolt_layout = {
+        "fastener_one": unreal.Vector(-65, -65, 45),
+        "fastener_two": unreal.Vector(65, -65, 45),
+        "fastener_three": unreal.Vector(-65, 65, 45),
+        "fastener_four": unreal.Vector(65, 65, 45),
+    }
+    for prop, location in bolt_layout.items():
+        component = set_component_mesh(repairable, prop, CYLINDER)
+        if component:
+            component.set_relative_location(location)
+            component.set_relative_scale3d(unreal.Vector(0.12, 0.12, 0.12))
 
     # Add a few visual props to make the blockout legible.
     for x in (-500, 0, 500):
