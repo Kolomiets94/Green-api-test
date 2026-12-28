@@ -26,5 +26,5 @@ public:
     float TraceDistance;
 
 protected:
-    AActor* FindInteractable() const;
+    AActor* FindInteractable(UPrimitiveComponent** OutHitComponent = nullptr) const;
 };
