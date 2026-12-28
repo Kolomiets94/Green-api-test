@@ -23,8 +23,9 @@ The actor looks up the interacting pawn's `UWorkshopEconomyComponent`, so it use
 6. Optionally assign a clean final part mesh to `RepairedPartMesh`.
 7. Assign small bolt/screw meshes to `FastenerOne` through `FastenerFour`.
 8. Move the four fastener components to the corners/positions where the cover is secured. Their transforms at BeginPlay are treated as the installed positions.
-9. Adjust relative transforms so the part meshes occupy the same attachment location without z-fighting.
-10. Set `ItemName` for the prop.
+9. Ensure each fastener mesh has collision enabled and blocks the Visibility trace channel, so the player's aim trace can select it. Keep the main item mesh from obscuring the bolts from the intended viewing angle.
+10. Adjust relative transforms so the part meshes occupy the same attachment location without z-fighting.
+11. Set `ItemName` for the prop.
 
 ## Animated repair sequence
 
