@@ -41,6 +41,16 @@ If the Python script reports an API/property error, fix it for the installed edi
 - [ ] Test missing optional meshes and missing montages without crashes.
 - [ ] Record and fix any runtime warnings or softlocks.
 
+## Build script
+
+After the project compiles and the greybox map exists locally, run PowerShell from the project root:
+
+```powershell
+.\Scripts\build_windows.ps1 -UnrealEngineRoot "C:\Program Files\Epic Games\UE_5.4"
+```
+
+The script builds WorkshopTycoonEditor in Development/Win64 and then runs UAT BuildCookRun for a Win64 Shipping package. It requires the generated Content/Maps/Workshop.umap; it stops with an explicit message if the map has not been generated. Optional parameters: -Configuration Development|Shipping and -ArchiveDirectory <path>. The script is untested until run on a Windows machine with UE 5.4 installed.
+
 ## Packaging baseline
 
 Do not upload a Steam depot until a packaged build is verified:
