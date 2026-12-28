@@ -4,6 +4,7 @@ on:
   push:
     paths:
       - "workshop-tycoon/**"
+      - ".github/workflows/**"
   pull_request:
     paths:
       - "workshop-tycoon/**"
