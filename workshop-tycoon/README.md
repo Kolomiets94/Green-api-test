@@ -3,7 +3,7 @@
 A zero-budget, solo-developed first-person workshop management simulator built with Unreal Engine 5.
 
 ## Project status
-**Prototype source milestone.** The repository now includes first-person player scaffolding, interaction targets, a starter job/economy loop, upgrades, local save/load, a native HUD/pause menu, and a three-stage repair progression. The game has not yet been compiled or tested in Unreal Engine.
+**Prototype source milestone.** The repository now includes first-person player scaffolding, interaction targets, a starter job/economy loop, upgrades, local save/load, a native HUD/pause menu, and a three-stage repair progression with required tool selection. The game has not yet been compiled or tested in Unreal Engine.
 
 ## Core loop
 1. Accept a repair/work order.
@@ -28,6 +28,7 @@ A zero-budget, solo-developed first-person workshop management simulator built w
 - `docs/HUD_UI.md` — HUD, order controls, and pause menu.
 - `docs/SAVE_SYSTEM.md` — local progression persistence.
 - `docs/REPAIR_LOOP.md` — three-stage repair progression.
+- `docs/REPAIR_TOOLS.md` — tool selection and per-stage validation.
 - `Source/WorkshopTycoon/` — initial Unreal C++ source scaffolding.
 
 ## Important
