@@ -14,6 +14,7 @@ def read(relative: str) -> str:
 economy = read("Private/WorkshopEconomyComponent.cpp")
 repair_item = read("Private/WorkshopRepairableItem.cpp")
 interaction = read("Private/WorkshopInteractionComponent.cpp")
+hud = read("Private/WorkshopHUDWidget.cpp")
 save_header = read("Public/WorkshopSaveGame.h")
 
 checks = {
@@ -30,6 +31,7 @@ checks = {
     "repair item records fastener removal": "Economy->MarkFastenerRemoved(FastenerIndex)" in repair_item,
     "repair item restores persisted fastener state": "GetRemovedFastenerMask()" in repair_item,
     "interaction forwards the hit component": "Repairable->InteractWithComponent(Owner, HitComponent);" in interaction,
+    "HUD displays contextual interaction prompts": "InteractionPromptText->SetText(Prompt.IsEmpty()" in hud and "GetCurrentPrompt()" in hud,
 }
 
 failed = [name for name, passed in checks.items() if not passed]
