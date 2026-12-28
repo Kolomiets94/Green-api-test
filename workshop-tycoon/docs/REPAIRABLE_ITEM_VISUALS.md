@@ -5,11 +5,12 @@
 `AWorkshopRepairableItem` is a placeable interaction target that runs the same three-stage repair validation as the workbench. It has optional mesh components for:
 
 - The base item.
-- The faulty component (visible before inspection).
-- The replacement component (visible after the replacement stage).
-- The repaired component (visible after the final test).
+- The faulty component.
+- The replacement component.
+- The repaired component.
+- A text-render status label.
 
-A text-render status label provides feedback even before meshes are assigned. The actor looks up the interacting pawn's `UWorkshopEconomyComponent`, so it uses the selected tool and active order already managed by the prototype.
+The actor looks up the interacting pawn's `UWorkshopEconomyComponent`, so it uses the selected tool and active order already managed by the prototype.
 
 ## Editor setup
 
@@ -22,8 +23,18 @@ A text-render status label provides feedback even before meshes are assigned. Th
 7. Adjust relative transforms so the three part meshes occupy the same attachment location without z-fighting.
 8. Set `ItemName` for the prop.
 
-The faulty mesh remains visible through inspection; the replacement mesh appears after the replacement stage; the repaired mesh appears after the final test and payout.
+## Animated replacement
+
+When the player completes the replacement stage using the in-world actor interaction (E), the faulty mesh moves outward during the first half of the animation. The replacement mesh then appears from its configured start offset and slides into its installed position during the second half.
+
+Tune these actor properties in the Details panel:
+
+- `FaultyPartRemovalOffset`: local-space movement of the old part as it is removed.
+- `ReplacementPartStartOffset`: local-space starting offset for the new part.
+- `PartReplacementDuration`: total duration in seconds for both animation phases.
+
+The animation uses simple smooth interpolation and does not require an animation asset. If a part mesh is not assigned, the gameplay stage still advances, but that part has no visible geometry. On the final test and payout, the replacement mesh is hidden and the optional repaired mesh is shown.
 
 ## Current limitations
 
-This is a mesh-visibility state prototype, not a physical repair simulation. It does not create damage procedurally, animate hands/tools, attach a held tool to a socket, or synchronize visuals across multiple repair targets. HUD-only repair actions do not update this actor's visual state; use the actor's interaction (E) for the visual test. Assign actual meshes in the editor to see the part changes. No Unreal build or editor validation has been run in this repository session.
+This is a lightweight visual prototype, not a physical repair simulation. It does not procedurally damage meshes, simulate physics, animate fingers/tools, or synchronize separate repair targets. HUD-only repair actions do not trigger this actor's part animation; use the actor's interaction (E) to test it. Assign actual meshes in the editor. No Unreal build or editor validation has been run in this repository session.
