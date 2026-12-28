@@ -2,25 +2,39 @@
 
 #include "Components/StaticMeshComponent.h"
 #include "Engine/Engine.h"
+#include "GameFramework/PlayerController.h"
 #include "WorkshopEconomyComponent.h"
 
 AWorkshopWorkbench::AWorkshopWorkbench()
 {
     PrimaryActorTick.bCanEverTick = false;
-
     WorkbenchMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("WorkbenchMesh"));
     SetRootComponent(WorkbenchMesh);
-
     WorkbenchName = FText::FromString(TEXT("Workbench"));
     RewardAmount = 25;
 }
 
 FText AWorkshopWorkbench::GetInteractionPrompt_Implementation() const
 {
+    FText StepText = NSLOCTEXT("WorkshopTycoon", "NoRepairStep", "Accept an order first");
+    if (const UWorld* World = GetWorld())
+    {
+        if (const APlayerController* PC = World->GetFirstPlayerController())
+        {
+            if (const APawn* Pawn = PC->GetPawn())
+            {
+                if (const UWorkshopEconomyComponent* Economy = Pawn->FindComponentByClass<UWorkshopEconomyComponent>())
+                {
+                    StepText = Economy->GetNextRepairStepDescription();
+                }
+            }
+        }
+    }
+
     return FText::Format(
-        NSLOCTEXT("WorkshopTycoon", "UseWorkbenchPrompt", "Work at {0}"),
-        WorkbenchName
-    );
+        NSLOCTEXT("WorkshopTycoon", "UseWorkbenchPrompt", "Use {0}: {1}"),
+        WorkbenchName,
+        StepText);
 }
 
 void AWorkshopWorkbench::Interact_Implementation(AActor* InteractingActor)
@@ -37,25 +51,24 @@ void AWorkshopWorkbench::Interact_Implementation(AActor* InteractingActor)
         return;
     }
 
-    FText CompletedJob;
+    FText StepDescription;
+    bool bCompleted = false;
     int32 EarnedAmount = 0;
-    if (!Economy->CompleteActiveJob(CompletedJob, EarnedAmount))
+    if (!Economy->PerformRepairStep(StepDescription, bCompleted, EarnedAmount))
     {
         if (GEngine)
         {
             GEngine->AddOnScreenDebugMessage(-1, 2.5f, FColor::Yellow,
-                TEXT("No active job. Accept a job from the job board first."));
+                TEXT("Accept an order first, then complete each repair step."));
         }
         return;
     }
 
-    UE_LOG(LogTemp, Log, TEXT("Completed %s and earned %d. Balance: %d"),
-        *CompletedJob.ToString(), EarnedAmount, Economy->GetBalance());
-
     if (GEngine)
     {
-        GEngine->AddOnScreenDebugMessage(-1, 3.0f, FColor::Green,
-            FString::Printf(TEXT("%s complete: +$%d | Balance: $%d"),
-                *CompletedJob.ToString(), EarnedAmount, Economy->GetBalance()));
+        const FString Message = bCompleted
+            ? FString::Printf(TEXT("Repair complete! +$%d | Balance: $%d"), EarnedAmount, Economy->GetBalance())
+            : FString::Printf(TEXT("%s. Continue at the workbench."), *StepDescription.ToString());
+        GEngine->AddOnScreenDebugMessage(-1, 3.0f, bCompleted ? FColor::Green : FColor::Cyan, Message);
     }
 }
