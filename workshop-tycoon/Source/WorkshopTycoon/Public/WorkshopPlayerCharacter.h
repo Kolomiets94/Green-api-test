@@ -6,6 +6,8 @@
 
 class UCameraComponent;
 class UWorkshopInteractionComponent;
+class UWorkshopEconomyComponent;
+class UWorkshopHUDWidget;
 
 /**
  * Minimal first-person controller for the Workshop Tycoon prototype.
@@ -32,10 +34,17 @@ protected:
     void MoveForward(float Value);
     void MoveRight(float Value);
     void Interact();
+    void TogglePause();
 
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Workshop|Camera")
     TObjectPtr<UCameraComponent> FirstPersonCamera;
 
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Workshop|Interaction")
     TObjectPtr<UWorkshopInteractionComponent> InteractionComponent;
+
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Workshop|Economy")
+    TObjectPtr<UWorkshopEconomyComponent> EconomyComponent;
+
+    UPROPERTY(Transient)
+    TObjectPtr<UWorkshopHUDWidget> HUDWidget;
 };
