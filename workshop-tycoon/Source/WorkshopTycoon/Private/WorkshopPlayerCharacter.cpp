@@ -60,6 +60,7 @@ void AWorkshopPlayerCharacter::SetupPlayerInputComponent(UInputComponent* Player
     PlayerInputComponent->BindAxis(TEXT("LookUp"), this, &APawn::AddControllerPitchInput);
     PlayerInputComponent->BindAction(TEXT("Interact"), IE_Pressed, this, &AWorkshopPlayerCharacter::Interact);
     PlayerInputComponent->BindKey(EKeys::Escape, IE_Pressed, this, &AWorkshopPlayerCharacter::TogglePause);
+    PlayerInputComponent->BindKey(EKeys::Tab, IE_Pressed, this, &AWorkshopPlayerCharacter::ToggleUIInteractionMode);
 }
 
 void AWorkshopPlayerCharacter::MoveForward(float Value)
@@ -93,5 +94,33 @@ void AWorkshopPlayerCharacter::TogglePause()
     if (HUDWidget)
     {
         HUDWidget->TogglePauseMenu();
+    }
+}
+
+void AWorkshopPlayerCharacter::ToggleUIInteractionMode()
+{
+    if (!HUDWidget || !Controller || GetWorld()->IsPaused())
+    {
+        return;
+    }
+
+    APlayerController* PC = Cast<APlayerController>(Controller);
+    if (!PC)
+    {
+        return;
+    }
+
+    bUIInteractionMode = !bUIInteractionMode;
+    PC->bShowMouseCursor = bUIInteractionMode;
+    if (bUIInteractionMode)
+    {
+        FInputModeGameAndUI InputMode;
+        InputMode.SetWidgetToFocus(HUDWidget->TakeWidget());
+        InputMode.SetHideCursorDuringCapture(false);
+        PC->SetInputMode(InputMode);
+    }
+    else
+    {
+        PC->SetInputMode(FInputModeGameOnly());
     }
 }
