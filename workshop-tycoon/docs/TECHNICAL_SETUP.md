@@ -8,7 +8,7 @@
 - `Config/DefaultInput.ini` maps WASD, mouse look and E interaction; Escape and Tab are bound in the character code.
 - `Content/Python/generate_starter_workshop.py` generates a primitive test level in the Unreal Editor.
 
-This is a bootstrap shell, not a verified build. The source has not yet been compiled against an installed engine.
+This is a bootstrap shell, not a verified build. The source has not yet been compiled against an installed engine. A repository-level GitHub Actions workflow checks project JSON, Python syntax and required source-file presence; it does not compile Unreal C++.
 
 ## Build the editor target
 
