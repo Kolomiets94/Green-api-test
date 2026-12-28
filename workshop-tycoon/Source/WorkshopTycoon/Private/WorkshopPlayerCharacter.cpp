@@ -110,7 +110,7 @@ void AWorkshopPlayerCharacter::ToggleUIInteractionMode()
         return;
     }
 
-    bUIInteractionMode = !bUIInteractionMode;
+    bUIInteractionMode = !PC->bShowMouseCursor;
     PC->bShowMouseCursor = bUIInteractionMode;
     if (bUIInteractionMode)
     {
