@@ -265,6 +265,7 @@ void AWorkshopRepairableItem::TickFastenerAnimations(float DeltaSeconds)
         if (FastenerRemovalProgress[Index] >= 1.0f)
         {
             Fasteners[Index]->SetVisibility(false);
+            Fasteners[Index]->SetCollisionEnabled(ECollisionEnabled::NoCollision);
         }
     }
 }
@@ -360,6 +361,7 @@ void AWorkshopRepairableItem::UpdateVisualState()
             if (Fasteners[Index] && FastenerHomeTransforms.IsValidIndex(Index))
             {
                 Fasteners[Index]->SetRelativeTransform(FastenerHomeTransforms[Index]);
+                Fasteners[Index]->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);
                 Fasteners[Index]->SetVisibility(!bIsRepaired && Stage < 2);
                 if (bFastenerRemoved.IsValidIndex(Index)) bFastenerRemoved[Index] = false;
                 if (FastenerRemovalProgress.IsValidIndex(Index)) FastenerRemovalProgress[Index] = 0.0f;
