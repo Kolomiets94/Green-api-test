@@ -195,7 +195,7 @@ void AWorkshopRepairableItem::TickReplacementAnimation(float DeltaSeconds)
             {
                 const FTransform& Home = FastenerHomeTransforms[Index];
                 Fasteners[Index]->SetRelativeLocation(Home.GetLocation() + FastenerRemovalOffset * Alpha);
-                Fasteners[Index]->SetRelativeRotation((Home.GetRotation() * FastenerUnscrewRotation.Quaternion() * Alpha).Rotator());
+                Fasteners[Index]->SetRelativeRotation((Home.GetRotation() * (FastenerUnscrewRotation * Alpha).Quaternion()).Rotator());
             }
         }
     }
