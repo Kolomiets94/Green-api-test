@@ -105,7 +105,7 @@ void AWorkshopRepairableItem::Interact_Implementation(AActor* InteractingActor)
     {
         bIsRepaired = true;
         SetStatus(FText::Format(
-            NSLOCTEXT("WorkshopRepairableItem", "RepairedAndPaid", "REPAIRED  +0"),
+            NSLOCTEXT("WorkshopRepairableItem", "RepairedAndPaid", "REPAIRED  +{0}"),
             FText::AsNumber(EarnedAmount)));
     }
     else
