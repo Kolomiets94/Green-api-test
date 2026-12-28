@@ -11,7 +11,7 @@ enum class EWorkshopUpgradeType : uint8
     WorkshopExpansion UMETA(DisplayName = "Workshop Expansion")
 };
 
-/** Owns prototype cash, one active job, and permanent session upgrades. */
+/** Owns prototype cash, one active job, permanent upgrades, and save data. */
 UCLASS(ClassGroup=(Workshop), meta=(BlueprintSpawnableComponent))
 class WORKSHOPTYCOON_API UWorkshopEconomyComponent : public UActorComponent
 {
@@ -29,6 +29,12 @@ public:
     UFUNCTION(BlueprintCallable, Category = "Workshop|Economy")
     bool PurchaseUpgrade(EWorkshopUpgradeType UpgradeType, int32 Cost);
 
+    UFUNCTION(BlueprintCallable, Category = "Workshop|Save")
+    bool SaveProgress();
+
+    UFUNCTION(BlueprintCallable, Category = "Workshop|Save")
+    bool LoadProgress();
+
     UFUNCTION(BlueprintPure, Category = "Workshop|Economy")
     int32 GetBalance() const { return Balance; }
 
@@ -43,6 +49,7 @@ public:
 
 protected:
     virtual void BeginPlay() override;
+    virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
 
     UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Workshop|Economy", meta=(ClampMin="0"))
     int32 StartingBalance;
@@ -64,4 +71,8 @@ protected:
 
     UPROPERTY(VisibleInstanceOnly, BlueprintReadOnly, Category = "Workshop|Upgrades")
     int32 WorkshopExpansionLevel;
+
+private:
+    static const TCHAR* SaveSlotName;
+    static constexpr int32 SaveUserIndex = 0;
 };
