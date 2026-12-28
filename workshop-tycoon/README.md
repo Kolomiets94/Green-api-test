@@ -3,7 +3,7 @@
 A zero-budget, solo-developed first-person workshop management simulator built with Unreal Engine 5.
 
 ## Project status
-**Prototype source milestone.** The repository now includes first-person player scaffolding, interaction targets, a starter job/economy loop, upgrades, local save/load, a native HUD/pause menu, and a three-stage repair progression with required tool selection and a placeable repairable-item visual-state actor. The game has not yet been compiled or tested in Unreal Engine.
+**Prototype source milestone.** The repository includes first-person player scaffolding, interaction targets, a starter job/economy loop, upgrades, local save/load, a native HUD/pause menu, a three-stage repair progression, repairable-item visual states, first-person tool-mesh switching, and an optional repair-montage hook. The game has not yet been compiled or tested in Unreal Engine; tool meshes and animation assets still need to be assigned in the editor.
 
 ## Core loop
 1. Accept a repair/work order.
@@ -22,25 +22,26 @@ A zero-budget, solo-developed first-person workshop management simulator built w
 - Cash, upgrades, save/load, HUD, and pause menu.
 
 ## Repository layout
-- `docs/GAME_DESIGN.md` — game concept and MVP.
-- `docs/ROADMAP.md` — development milestones.
-- `docs/ASSET_PIPELINE.md` — SimReady asset handling and licensing checklist.
-- `docs/HUD_UI.md` — HUD, order controls, and pause menu.
-- `docs/SAVE_SYSTEM.md` — local progression persistence.
-- `docs/REPAIR_LOOP.md` — three-stage repair progression.
-- `docs/REPAIR_TOOLS.md` — tool selection and per-stage validation.
-- `docs/REPAIRABLE_ITEM_VISUALS.md` — repairable prop mesh states and editor setup.
-- `Source/WorkshopTycoon/` — initial Unreal C++ source scaffolding.
+- docs/GAME_DESIGN.md — game concept and MVP.
+- docs/ROADMAP.md — development milestones.
+- docs/ASSET_PIPELINE.md — SimReady asset handling and licensing checklist.
+- docs/HUD_UI.md — HUD, order controls, and pause menu.
+- docs/SAVE_SYSTEM.md — local progression persistence.
+- docs/REPAIR_LOOP.md — three-stage repair progression.
+- docs/REPAIR_TOOLS.md — tool selection, visible tool meshes, and animation setup.
+- docs/REPAIRABLE_ITEM_VISUALS.md — repairable prop mesh states and editor setup.
+- docs/FIRST_PERSON_TOOL_VISUALS.md — first-person tool mesh and montage setup.
+- Source/WorkshopTycoon/ — initial Unreal C++ source scaffolding.
 
 ## Important
-The Unreal project shell and source code are starting materials, not a verified packaged game. Create a matching UE5 C++ project named **WorkshopTycoon**, then copy the source folder into it. Build and test in the Unreal Editor before treating any feature as complete.
+The Unreal project shell and source code are starting materials, not a verified packaged game. Create a matching UE5 C++ project named WorkshopTycoon, then copy the source folder into it. Build and test in the Unreal Editor before treating any feature as complete.
 
 ## Zero-cost constraints
 Use free tools and the NVIDIA SimReady dataset selectively. Do not download the full dataset (about 506 GB) at the start. Check the dataset's current license, attribution requirements, and each asset's provenance before shipping.
 
 ## Suggested first local setup
 1. Install a compatible Unreal Engine 5 release through Epic Games Launcher.
-2. Create a Games → Blank → C++ project named `WorkshopTycoon`.
-3. Copy this repository's `Source/WorkshopTycoon` into the generated project.
+2. Create a Games → Blank → C++ project named WorkshopTycoon.
+3. Copy this repository's Source/WorkshopTycoon into the generated project.
 4. Regenerate project files and compile in the editor/IDE.
-5. Follow the first-playable checklist in `docs/ROADMAP.md`.
+5. Follow the first-playable checklist in docs/ROADMAP.md.
