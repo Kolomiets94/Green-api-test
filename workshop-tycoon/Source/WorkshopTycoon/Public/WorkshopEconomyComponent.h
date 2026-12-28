@@ -23,6 +23,9 @@ public:
     UFUNCTION(BlueprintCallable, Category = "Workshop|Economy")
     bool AcceptJob(const FText& JobTitle, int32 Reward);
 
+    UFUNCTION(BlueprintCallable, Category = "Workshop|Repair")
+    bool PerformRepairStep(FText& StepDescription, bool& bJobCompleted, int32& EarnedAmount);
+
     UFUNCTION(BlueprintCallable, Category = "Workshop|Economy")
     bool CompleteActiveJob(FText& CompletedJob, int32& EarnedAmount);
 
@@ -43,6 +46,15 @@ public:
 
     UFUNCTION(BlueprintPure, Category = "Workshop|Jobs")
     FText GetActiveJobTitle() const { return ActiveJobTitle; }
+
+    UFUNCTION(BlueprintPure, Category = "Workshop|Repair")
+    int32 GetRepairStep() const { return RepairStep; }
+
+    UFUNCTION(BlueprintPure, Category = "Workshop|Repair")
+    int32 GetRequiredRepairSteps() const { return 3; }
+
+    UFUNCTION(BlueprintPure, Category = "Workshop|Repair")
+    FText GetNextRepairStepDescription() const;
 
     UFUNCTION(BlueprintPure, Category = "Workshop|Upgrades")
     int32 GetUpgradeLevel(EWorkshopUpgradeType UpgradeType) const;
@@ -65,6 +77,9 @@ protected:
 
     UPROPERTY(VisibleInstanceOnly, BlueprintReadOnly, Category = "Workshop|Jobs")
     int32 ActiveJobReward;
+
+    UPROPERTY(VisibleInstanceOnly, BlueprintReadOnly, Category = "Workshop|Repair")
+    int32 RepairStep;
 
     UPROPERTY(VisibleInstanceOnly, BlueprintReadOnly, Category = "Workshop|Upgrades")
     int32 ToolQualityLevel;
