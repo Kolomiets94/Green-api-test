@@ -62,12 +62,11 @@ def spawn_light(class_type, label, location, rotation, intensity, radius=None):
         unreal.log_warning("Could not spawn light: " + label)
         return None
     actor.set_actor_label(label)
-    component = actor.get_component_by_class(class_type.static_class().get_default_object().get_class())
-    if not component:
-        # Light actors expose their light component through their component list.
-        for candidate in actor.get_components_by_class(unreal.LightComponent):
-            component = candidate
-            break
+    component = None
+    # Light actors expose their light component through their component list.
+    for candidate in actor.get_components_by_class(unreal.LightComponent):
+        component = candidate
+        break
     if component:
         try:
             component.set_editor_property("intensity", intensity)
