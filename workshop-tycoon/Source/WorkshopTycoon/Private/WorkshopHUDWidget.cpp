@@ -34,6 +34,12 @@ namespace WorkshopUI
         Parent->AddChildToVerticalBox(Button);
         return Button;
     }
+
+    static FText ToolName(EWorkshopRepairTool Tool)
+    {
+        const UEnum* Enum = StaticEnum<EWorkshopRepairTool>();
+        return Enum ? Enum->GetDisplayNameTextByValue(static_cast<int64>(Tool)) : FText::FromString(TEXT("Unknown"));
+    }
 }
 
 void UWorkshopHUDWidget::NativeConstruct()
@@ -51,29 +57,43 @@ void UWorkshopHUDWidget::NativeConstruct()
 
     UButton* AcceptJobButton = WorkshopUI::MakeButton(WidgetTree, StatusPanel, TEXT("Accept starter order  -  +$40"));
     AcceptJobButton->OnClicked.AddDynamic(this, &UWorkshopHUDWidget::AcceptStarterJob);
-    UButton* CompleteJobButton = WorkshopUI::MakeButton(WidgetTree, StatusPanel, TEXT("Perform next repair step"));
-    CompleteJobButton->OnClicked.AddDynamic(this, &UWorkshopHUDWidget::PerformRepairStepFromHUD);
+    UButton* RepairButton = WorkshopUI::MakeButton(WidgetTree, StatusPanel, TEXT("Perform repair action with selected tool"));
+    RepairButton->OnClicked.AddDynamic(this, &UWorkshopHUDWidget::PerformRepairStepFromHUD);
     UButton* SaveButton = WorkshopUI::MakeButton(WidgetTree, StatusPanel, TEXT("Save progress"));
     SaveButton->OnClicked.AddDynamic(this, &UWorkshopHUDWidget::SaveProgressFromHUD);
     if (UCanvasPanelSlot* Slot = RootCanvas->AddChildToCanvas(StatusPanel))
     {
         Slot->SetPosition(FVector2D(28.0f, 24.0f));
-        Slot->SetSize(FVector2D(520.0f, 260.0f));
+        Slot->SetSize(FVector2D(540.0f, 300.0f));
+    }
+
+    UVerticalBox* ToolPanel = WidgetTree->ConstructWidget<UVerticalBox>(UVerticalBox::StaticClass());
+    ToolPanel->AddChildToVerticalBox(WorkshopUI::MakeText(WidgetTree, TEXT("REPAIR TOOLS"), 20));
+    SelectedToolText = WorkshopUI::MakeText(WidgetTree, TEXT("Selected: Inspection Light"), 15);
+    ToolPanel->AddChildToVerticalBox(SelectedToolText);
+    UButton* LightButton = WorkshopUI::MakeButton(WidgetTree, ToolPanel, TEXT("Select inspection light"));
+    LightButton->OnClicked.AddDynamic(this, &UWorkshopHUDWidget::SelectInspectionLight);
+    UButton* WrenchButton = WorkshopUI::MakeButton(WidgetTree, ToolPanel, TEXT("Select socket wrench"));
+    WrenchButton->OnClicked.AddDynamic(this, &UWorkshopHUDWidget::SelectSocketWrench);
+    UButton* MeterButton = WorkshopUI::MakeButton(WidgetTree, ToolPanel, TEXT("Select multimeter"));
+    MeterButton->OnClicked.AddDynamic(this, &UWorkshopHUDWidget::SelectMultimeter);
+    if (UCanvasPanelSlot* Slot = RootCanvas->AddChildToCanvas(ToolPanel))
+    {
+        Slot->SetPosition(FVector2D(28.0f, 330.0f));
+        Slot->SetSize(FVector2D(300.0f, 250.0f));
     }
 
     UVerticalBox* ShopPanel = WidgetTree->ConstructWidget<UVerticalBox>(UVerticalBox::StaticClass());
     ShopPanel->AddChildToVerticalBox(WorkshopUI::MakeText(WidgetTree, TEXT("WORKSHOP STORE"), 22));
     UpgradeText = WorkshopUI::MakeText(WidgetTree, TEXT("Tools Lv. 0 | Expansion Lv. 0"), 15);
     ShopPanel->AddChildToVerticalBox(UpgradeText);
-
     UButton* ToolButton = WorkshopUI::MakeButton(WidgetTree, ShopPanel, TEXT("Buy tool kit  -  $150"));
     ToolButton->OnClicked.AddDynamic(this, &UWorkshopHUDWidget::BuyToolUpgrade);
     UButton* ExpansionButton = WorkshopUI::MakeButton(WidgetTree, ShopPanel, TEXT("Expand workshop  -  $300"));
     ExpansionButton->OnClicked.AddDynamic(this, &UWorkshopHUDWidget::BuyExpansionUpgrade);
-
     if (UCanvasPanelSlot* Slot = RootCanvas->AddChildToCanvas(ShopPanel))
     {
-        Slot->SetPosition(FVector2D(28.0f, 310.0f));
+        Slot->SetPosition(FVector2D(360.0f, 330.0f));
         Slot->SetSize(FVector2D(300.0f, 220.0f));
     }
 
@@ -81,9 +101,8 @@ void UWorkshopHUDWidget::NativeConstruct()
     PausePanel->AddChildToVerticalBox(WorkshopUI::MakeText(WidgetTree, TEXT("PAUSED"), 32));
     UButton* ResumeButton = WorkshopUI::MakeButton(WidgetTree, PausePanel, TEXT("Resume"));
     ResumeButton->OnClicked.AddDynamic(this, &UWorkshopHUDWidget::ResumeGame);
-    UButton* SaveButton = WorkshopUI::MakeButton(WidgetTree, PausePanel, TEXT("Save and resume"));
-    SaveButton->OnClicked.AddDynamic(this, &UWorkshopHUDWidget::SaveAndResume);
-
+    UButton* PauseSaveButton = WorkshopUI::MakeButton(WidgetTree, PausePanel, TEXT("Save and resume"));
+    PauseSaveButton->OnClicked.AddDynamic(this, &UWorkshopHUDWidget::SaveAndResume);
     if (UCanvasPanelSlot* Slot = RootCanvas->AddChildToCanvas(PausePanel))
     {
         Slot->SetAnchors(FAnchors(0.5f, 0.5f));
@@ -92,29 +111,29 @@ void UWorkshopHUDWidget::NativeConstruct()
         Slot->SetSize(FVector2D(300.0f, 180.0f));
     }
     PausePanel->SetVisibility(ESlateVisibility::Collapsed);
-
     GetEconomy();
 }
 
 void UWorkshopHUDWidget::NativeTick(const FGeometry& MyGeometry, float InDeltaTime)
 {
     Super::NativeTick(MyGeometry, InDeltaTime);
-
     if (UWorkshopEconomyComponent* Economy = GetEconomy())
     {
         BalanceText->SetText(FText::FromString(FString::Printf(TEXT("CASH  $%d"), Economy->GetBalance())));
         const FString JobLabel = Economy->HasActiveJob()
             ? FString::Printf(TEXT("JOB  %s"), *Economy->GetActiveJobTitle().ToString())
             : TEXT("JOB  No active job - use the job board");
-        JobText->SetText(FText::FromString(JobLabel));
-        if (Economy->HasActiveJob())
-        {
-            JobText->SetText(FText::Format(FText::FromString(TEXT("{0}  |  {1}")), FText::FromString(JobLabel), Economy->GetNextRepairStepDescription()));
-        }
+        JobText->SetText(Economy->HasActiveJob()
+            ? FText::Format(FText::FromString(TEXT("{0}  |  {1}")), FText::FromString(JobLabel), Economy->GetNextRepairStepDescription())
+            : FText::FromString(JobLabel));
         UpgradeText->SetText(FText::FromString(FString::Printf(
             TEXT("Tools Lv. %d  |  Expansion Lv. %d"),
             Economy->GetUpgradeLevel(EWorkshopUpgradeType::ToolQuality),
             Economy->GetUpgradeLevel(EWorkshopUpgradeType::WorkshopExpansion))));
+        SelectedToolText->SetText(FText::Format(
+            NSLOCTEXT("WorkshopUI", "SelectedTool", "Selected: {0}  |  Required: {1}"),
+            WorkshopUI::ToolName(Economy->GetSelectedRepairTool()),
+            WorkshopUI::ToolName(Economy->GetRequiredRepairTool())));
     }
 }
 
@@ -144,15 +163,6 @@ void UWorkshopHUDWidget::AcceptStarterJob()
     }
 }
 
-void UWorkshopHUDWidget::SaveProgressFromHUD()
-{
-    if (UWorkshopEconomyComponent* Economy = GetEconomy())
-    {
-        const bool bSaved = Economy->SaveProgress();
-        UE_LOG(LogTemp, Log, TEXT("Workshop save %s."), bSaved ? TEXT("completed") : TEXT("failed"));
-    }
-}
-
 void UWorkshopHUDWidget::PerformRepairStepFromHUD()
 {
     if (UWorkshopEconomyComponent* Economy = GetEconomy())
@@ -162,7 +172,7 @@ void UWorkshopHUDWidget::PerformRepairStepFromHUD()
         int32 EarnedAmount = 0;
         if (!Economy->PerformRepairStep(StepDescription, bCompleted, EarnedAmount))
         {
-            UE_LOG(LogTemp, Log, TEXT("Accept an order before repairing."));
+            UE_LOG(LogTemp, Log, TEXT("%s"), *StepDescription.ToString());
         }
         else
         {
@@ -172,6 +182,39 @@ void UWorkshopHUDWidget::PerformRepairStepFromHUD()
                 UE_LOG(LogTemp, Log, TEXT("Order paid: $%d."), EarnedAmount);
             }
         }
+    }
+}
+
+void UWorkshopHUDWidget::SelectInspectionLight()
+{
+    if (UWorkshopEconomyComponent* Economy = GetEconomy())
+    {
+        Economy->SelectRepairTool(EWorkshopRepairTool::InspectionLight);
+    }
+}
+
+void UWorkshopHUDWidget::SelectSocketWrench()
+{
+    if (UWorkshopEconomyComponent* Economy = GetEconomy())
+    {
+        Economy->SelectRepairTool(EWorkshopRepairTool::SocketWrench);
+    }
+}
+
+void UWorkshopHUDWidget::SelectMultimeter()
+{
+    if (UWorkshopEconomyComponent* Economy = GetEconomy())
+    {
+        Economy->SelectRepairTool(EWorkshopRepairTool::Multimeter);
+    }
+}
+
+void UWorkshopHUDWidget::SaveProgressFromHUD()
+{
+    if (UWorkshopEconomyComponent* Economy = GetEconomy())
+    {
+        const bool bSaved = Economy->SaveProgress();
+        UE_LOG(LogTemp, Log, TEXT("Workshop save %s."), bSaved ? TEXT("completed") : TEXT("failed"));
     }
 }
 
@@ -206,7 +249,6 @@ void UWorkshopHUDWidget::SetPaused(bool bPaused)
 {
     bPauseMenuOpen = bPaused;
     PausePanel->SetVisibility(bPaused ? ESlateVisibility::Visible : ESlateVisibility::Collapsed);
-
     if (APlayerController* PC = GetOwningPlayer())
     {
         PC->bShowMouseCursor = bPaused;
