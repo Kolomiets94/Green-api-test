@@ -60,6 +60,22 @@ void AWorkshopRepairableItem::BeginPlay()
         bFastenerRemoved.Add(false);
     }
 
+    if (CachedEconomy && CachedEconomy->HasActiveJob() && CachedEconomy->GetRepairStep() == 1)
+    {
+        const int32 SavedMask = CachedEconomy->GetRemovedFastenerMask();
+        for (int32 Index = 0; Index < Fasteners.Num(); ++Index)
+        {
+            const bool bWasRemoved = (SavedMask & (1 << Index)) != 0;
+            if (bFastenerRemoved.IsValidIndex(Index)) bFastenerRemoved[Index] = bWasRemoved;
+            if (bWasRemoved && Fasteners[Index])
+            {
+                Fasteners[Index]->SetVisibility(false);
+                Fasteners[Index]->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+                if (FastenerRemovalProgress.IsValidIndex(Index)) FastenerRemovalProgress[Index] = 1.0f;
+                ++RemovedFastenerCount;
+            }
+        }
+    }
     UpdateVisualState();
 }
 
@@ -208,6 +224,10 @@ void AWorkshopRepairableItem::RemoveTargetedFastener(AActor* InteractingActor, U
 
     if (bFastenerRemoved.IsValidIndex(FastenerIndex))
     {
+        if (!Economy->MarkFastenerRemoved(FastenerIndex))
+        {
+            return;
+        }
         bFastenerRemoved[FastenerIndex] = true;
         ++RemovedFastenerCount;
         SetStatus(FText::Format(
