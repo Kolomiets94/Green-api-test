@@ -17,6 +17,8 @@ A first-person workshop repair and management simulator prototype for Windows, b
 - `Config/` — default GameMode and first-person keyboard/mouse mappings.
 - `Source/WorkshopTycoon/` — C++ gameplay module, game/editor targets and default GameMode.
 - `Content/Python/generate_starter_workshop.py` — editor script for a primitive greybox level.
+- `Scripts/build_windows.ps1` — Windows Development Editor build and Shipping package helper.
+- `.github/workflows/validate-workshop-tycoon.yml` — GitHub Actions static validation (not an Unreal compile).
 - `docs/STEAM_RELEASE_PLAN.md` — gated Steam release checklist.
 - `docs/STEAM_STORE_PAGE_DRAFT.md` — store copy draft; verify all claims against the final build.
 - Other `docs/` files — design, economy, repair, HUD, save and asset-pipeline notes.
