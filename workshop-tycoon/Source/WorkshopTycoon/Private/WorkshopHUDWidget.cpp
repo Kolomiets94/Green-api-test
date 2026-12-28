@@ -4,6 +4,7 @@
 #include "Fonts/SlateFontInfo.h"
 
 #include "WorkshopEconomyComponent.h"
+#include "WorkshopPlayerCharacter.h"
 #include "Components/Button.h"
 #include "Components/CanvasPanel.h"
 #include "Components/CanvasPanelSlot.h"
@@ -190,6 +191,7 @@ void UWorkshopHUDWidget::SelectInspectionLight()
     if (UWorkshopEconomyComponent* Economy = GetEconomy())
     {
         Economy->SelectRepairTool(EWorkshopRepairTool::InspectionLight);
+        if (AWorkshopPlayerCharacter* Player = Cast<AWorkshopPlayerCharacter>(GetOwningPlayer()->GetPawn())) Player->RefreshHeldToolVisual();
     }
 }
 
@@ -198,6 +200,7 @@ void UWorkshopHUDWidget::SelectSocketWrench()
     if (UWorkshopEconomyComponent* Economy = GetEconomy())
     {
         Economy->SelectRepairTool(EWorkshopRepairTool::SocketWrench);
+        if (AWorkshopPlayerCharacter* Player = Cast<AWorkshopPlayerCharacter>(GetOwningPlayer()->GetPawn())) Player->RefreshHeldToolVisual();
     }
 }
 
@@ -206,6 +209,7 @@ void UWorkshopHUDWidget::SelectMultimeter()
     if (UWorkshopEconomyComponent* Economy = GetEconomy())
     {
         Economy->SelectRepairTool(EWorkshopRepairTool::Multimeter);
+        if (AWorkshopPlayerCharacter* Player = Cast<AWorkshopPlayerCharacter>(GetOwningPlayer()->GetPawn())) Player->RefreshHeldToolVisual();
     }
 }
 
