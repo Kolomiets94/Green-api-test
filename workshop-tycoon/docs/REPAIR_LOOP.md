@@ -2,32 +2,39 @@
 
 ## Core loop
 
-An accepted order must pass through three repair stages at the workbench:
+An accepted order must be completed on the repairable item in the workshop:
 
-1. **Inspect** the damaged item.
-2. **Replace** the faulty component.
-3. **Test** the repaired item.
+1. **Inspect** the damaged item with the inspection light.
+2. **Remove four fasteners** individually with the socket wrench.
+3. **Replace the faulty component**; the damaged part moves out and the replacement slides into place.
+4. **Test** the repaired item with the multimeter.
+5. Receive the job payout.
 
-Each successful interaction with the workbench advances exactly one stage. The HUD's **Perform next repair step** button is a convenience action for testing the same progression without walking to the workbench.
+The job board accepts an order. The workbench is an in-world navigation/interaction point and does not advance repair progress. The HUD is limited to order acceptance, tool selection, upgrades and save/pause controls; it cannot bypass physical repair actions.
+
+## Tool gating
+
+- Stage 1 (inspection): Inspection Light.
+- Stage 2 (fastener removal): Socket Wrench. Each of the four fastener mesh components must be hit directly by the interaction trace.
+- Stage 3 (test): Multimeter.
+
+Incorrect tools are rejected by the economy/repairable-item logic. All four fasteners must be removed before the repair stage advances and the replacement animation starts.
 
 ## Completion and payment
 
-- An order cannot be completed directly before all three stages are finished.
-- The third stage completes the order and pays its configured reward.
+- The economy component does not pay until the third repair stage completes.
 - Tool-quality and workshop-expansion bonuses are applied by the economy component.
-- The active stage is saved alongside the active order, so a player can resume partway through a repair after restarting.
+- The active stage is saved with the active order.
+- Fastener visual progress is currently actor-local and resets visually if the game is restarted mid-fastener stage; it is not yet persisted per bolt.
 
 ## Controls
 
-- Accept an order from the job board or the HUD.
-- Aim at the workbench and press **E** three times, following the prompt; or use the HUD's repair-step button.
-- The HUD shows the current order and the next required stage.
-- Cash and upgrade levels update after successful completion.
+- Accept an order at the job board or through the HUD.
+- Select the inspection light and interact with the repairable item.
+- Select the socket wrench and aim directly at each of the four fasteners; press **E** once per fastener.
+- Select the multimeter and interact with the repairable item to test.
+- Use the HUD to select tools, buy upgrades, save and pause.
 
-## Prototype scope
+## Prototype limitations
 
-This is a first repair-loop implementation. The stages are currently task progression, not yet physical simulation: there are no individual damaged mesh parts, tool animations, tool selection, timed skill checks, part inventory, or repair-quality scoring. Those are planned follow-up features. The workbench still needs a visible mesh and collision in the level, and the player needs to be configured as the active pawn.
-
-## Save data
-
-The save object now includes the current repair stage (0–3) in addition to cash, active order, reward and upgrade levels. The stage resets when an order is accepted or completed.
+This is still a greybox gameplay prototype. Meshes, materials, component positions, collision, first-person arms, sockets and animation montages must be configured and tested in Unreal Editor. The default generated level uses primitive engine meshes. No final art/audio or packaged build is included.
