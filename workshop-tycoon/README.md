@@ -24,6 +24,8 @@ A zero-budget, solo-developed first-person workshop management simulator built w
 ## Repository layout
 - docs/GAME_DESIGN.md — game concept and MVP.
 - docs/ROADMAP.md — development milestones.
+- docs/STEAM_RELEASE_PLAN.md — release gates and Steam submission checklist.
+- docs/STEAM_STORE_PAGE_DRAFT.md — draft store copy; claims require build verification.
 - docs/ASSET_PIPELINE.md — SimReady asset handling and licensing checklist.
 - docs/HUD_UI.md — HUD, order controls, and pause menu.
 - docs/SAVE_SYSTEM.md — local progression persistence.
@@ -34,7 +36,7 @@ A zero-budget, solo-developed first-person workshop management simulator built w
 - Source/WorkshopTycoon/ — initial Unreal C++ source scaffolding.
 
 ## Important
-The Unreal project shell and source code are starting materials, not a verified packaged game. Create a matching UE5 C++ project named WorkshopTycoon, then copy the source folder into it. Build and test in the Unreal Editor before treating any feature as complete.
+This repository is still source scaffolding, not a complete or verified game. It does not yet include a committed `.uproject`, a validated Unreal Editor build, a packaged Windows executable, or a tested content bundle. Existing feature code must be compiled and exercised in a matching UE5 C++ host project before any feature is treated as complete. See `docs/TECHNICAL_SETUP.md` and `docs/STEAM_RELEASE_PLAN.md`.
 
 ## Zero-cost constraints
 Use free tools and the NVIDIA SimReady dataset selectively. Do not download the full dataset (about 506 GB) at the start. Check the dataset's current license, attribution requirements, and each asset's provenance before shipping.
