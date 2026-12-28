@@ -122,17 +122,19 @@ void AWorkshopRepairableItem::UpdateVisualState()
         ? CachedEconomy->GetRepairStep()
         : 0;
 
-    FaultyPartMesh->SetVisibility(!bIsRepaired && Stage == 0);
-    ReplacementPartMesh->SetVisibility(!bIsRepaired && Stage >= 1);
+    FaultyPartMesh->SetVisibility(!bIsRepaired && Stage < 2);
+    ReplacementPartMesh->SetVisibility(!bIsRepaired && Stage >= 2);
     RepairedPartMesh->SetVisibility(bIsRepaired);
 
     if (bIsRepaired)
     {
         SetStatus(NSLOCTEXT("WorkshopRepairableItem", "StateRepaired", "REPAIRED"));
     }
-    else if (Stage == 0)
+    else if (Stage < 2)
     {
-        SetStatus(NSLOCTEXT("WorkshopRepairableItem", "StateDamaged", "DAMAGED — INSPECT"));
+        SetStatus(Stage == 0
+            ? NSLOCTEXT("WorkshopRepairableItem", "StateDamaged", "DAMAGED — INSPECT")
+            : NSLOCTEXT("WorkshopRepairableItem", "StateInspected", "INSPECTED — REPLACE PART"));
     }
     else
     {
