@@ -87,6 +87,21 @@ if '#include "Math/RotationMatrix.h"' not in player_source:
     raise SystemExit("Player character must include Math/RotationMatrix.h explicitly")
 print("PASS: player character includes the rotation matrix declaration")
 
+engine_config = ROOT / "Config" / "DefaultEngine.ini"
+if not engine_config.is_file():
+    raise SystemExit("Missing Unreal engine configuration: " + str(engine_config))
+engine_source = engine_config.read_text(encoding="utf-8")
+engine_checks = {
+    "Workshop is the editor startup map": "EditorStartupMap=/Game/Maps/Workshop" in engine_source,
+    "Workshop is the game default map": "GameDefaultMap=/Game/Maps/Workshop" in engine_source,
+    "WorkshopGameMode is the default game mode": "GlobalDefaultGameMode=/Script/WorkshopTycoon.WorkshopGameMode" in engine_source,
+}
+failed_engine = [name for name, passed in engine_checks.items() if not passed]
+for name, passed in engine_checks.items():
+    print(f"{'PASS' if passed else 'FAIL'}: {name}")
+if failed_engine:
+    raise SystemExit("Unreal engine configuration checks failed: " + "; ".join(failed_engine))
+
 project = ROOT / "WorkshopTycoon.uproject"
 descriptor = json.loads(project.read_text(encoding="utf-8"))
 assert descriptor.get("EngineAssociation") == "5.4"
