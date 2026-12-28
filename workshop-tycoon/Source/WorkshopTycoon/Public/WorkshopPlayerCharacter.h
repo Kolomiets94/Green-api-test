@@ -35,6 +35,7 @@ protected:
     void MoveRight(float Value);
     void Interact();
     void TogglePause();
+    void ToggleUIInteractionMode();
 
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Workshop|Camera")
     TObjectPtr<UCameraComponent> FirstPersonCamera;
@@ -47,4 +48,6 @@ protected:
 
     UPROPERTY(Transient)
     TObjectPtr<UWorkshopHUDWidget> HUDWidget;
+
+    bool bUIInteractionMode = false;
 };
