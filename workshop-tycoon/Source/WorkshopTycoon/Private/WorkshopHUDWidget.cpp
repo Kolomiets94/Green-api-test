@@ -58,7 +58,7 @@ void UWorkshopHUDWidget::NativeConstruct()
     if (UCanvasPanelSlot* Slot = RootCanvas->AddChildToCanvas(StatusPanel))
     {
         Slot->SetPosition(FVector2D(28.0f, 24.0f));
-        Slot->SetSize(FVector2D(520.0f, 100.0f));
+        Slot->SetSize(FVector2D(520.0f, 260.0f));
     }
 
     UVerticalBox* ShopPanel = WidgetTree->ConstructWidget<UVerticalBox>(UVerticalBox::StaticClass());
@@ -73,7 +73,7 @@ void UWorkshopHUDWidget::NativeConstruct()
 
     if (UCanvasPanelSlot* Slot = RootCanvas->AddChildToCanvas(ShopPanel))
     {
-        Slot->SetPosition(FVector2D(28.0f, 150.0f));
+        Slot->SetPosition(FVector2D(28.0f, 310.0f));
         Slot->SetSize(FVector2D(300.0f, 220.0f));
     }
 
