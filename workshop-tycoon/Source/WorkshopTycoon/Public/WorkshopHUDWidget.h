@@ -46,7 +46,7 @@ protected:
     void AcceptStarterJob();
 
     UFUNCTION()
-    void CompleteCurrentJob();
+    void PerformRepairStepFromHUD();
 
     UFUNCTION()
     void SaveProgressFromHUD();
