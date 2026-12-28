@@ -43,6 +43,15 @@ protected:
     TObjectPtr<UWorkshopEconomyComponent> CachedEconomy;
 
     UFUNCTION()
+    void AcceptStarterJob();
+
+    UFUNCTION()
+    void CompleteCurrentJob();
+
+    UFUNCTION()
+    void SaveProgressFromHUD();
+
+    UFUNCTION()
     void BuyToolUpgrade();
 
     UFUNCTION()
