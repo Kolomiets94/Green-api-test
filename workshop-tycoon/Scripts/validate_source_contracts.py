@@ -38,6 +38,19 @@ for name, passed in checks.items():
 if failed:
     raise SystemExit("Source contract checks failed: " + "; ".join(failed))
 
+input_config = ROOT / "Config" / "DefaultInput.ini"
+input_source = input_config.read_text(encoding="utf-8")
+input_checks = {
+    "WASD movement axes are configured": all(token in input_source for token in ('AxisName="MoveForward",Scale=1.000000,Key=W', 'AxisName="MoveForward",Scale=-1.000000,Key=S', 'AxisName="MoveRight",Scale=1.000000,Key=D', 'AxisName="MoveRight",Scale=-1.000000,Key=A')),
+    "mouse look axes are configured": 'AxisName="Turn",Scale=1.000000,Key=MouseX' in input_source and 'AxisName="LookUp",Scale=-1.000000,Key=MouseY' in input_source,
+    "E interaction action is configured": 'ActionName="Interact"' in input_source and "Key=E" in input_source,
+}
+failed_input = [name for name, passed in input_checks.items() if not passed]
+for name, passed in input_checks.items():
+    print(f"{'PASS' if passed else 'FAIL'}: {name}")
+if failed_input:
+    raise SystemExit("Input configuration checks failed: " + "; ".join(failed_input))
+
 generator = ROOT / "Content" / "Python" / "generate_starter_workshop.py"
 generator_source = generator.read_text(encoding="utf-8")
 ast.parse(generator_source, filename=str(generator))
