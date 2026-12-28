@@ -183,7 +183,13 @@ void UWorkshopHUDWidget::SelectSocketWrench()
     if (UWorkshopEconomyComponent* Economy = GetEconomy())
     {
         Economy->SelectRepairTool(EWorkshopRepairTool::SocketWrench);
-        if (AWorkshopPlayerCharacter* Player = Cast<AWorkshopPlayerCharacter>(GetOwningPlayer()->GetPawn())) Player->RefreshHeldToolVisual();
+        if (APlayerController* PC = GetOwningPlayer())
+        {
+            if (AWorkshopPlayerCharacter* Player = Cast<AWorkshopPlayerCharacter>(PC->GetPawn()))
+            {
+                Player->RefreshHeldToolVisual();
+            }
+        }
     }
 }
 
