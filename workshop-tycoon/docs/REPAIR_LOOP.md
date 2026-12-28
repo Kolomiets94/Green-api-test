@@ -24,8 +24,8 @@ Incorrect tools are rejected by the economy/repairable-item logic. All four fast
 
 - The economy component does not pay until the third repair stage completes.
 - Tool-quality and workshop-expansion bonuses are applied by the economy component.
-- The active stage is saved with the active order.
-- Fastener visual progress is currently actor-local and resets visually if the game is restarted mid-fastener stage; it is not yet persisted per bolt.
+- The active stage and four-fastener removal mask are saved with the active order.
+- Removed bolts are restored when the repair target is next interacted with after loading. If the fourth-bolt save was written just before a forced shutdown, the next interaction safely advances to the replacement stage.
 
 ## Controls
 
