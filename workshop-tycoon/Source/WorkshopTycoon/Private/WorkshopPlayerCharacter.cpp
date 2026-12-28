@@ -3,6 +3,9 @@
 #include "Camera/CameraComponent.h"
 #include "Components/CapsuleComponent.h"
 #include "Components/StaticMeshComponent.h"
+#include "Components/SkeletalMeshComponent.h"
+#include "Animation/AnimInstance.h"
+#include "Engine/SkeletalMesh.h"
 #include "Engine/StaticMesh.h"
 #include "Animation/AnimMontage.h"
 #include "GameFramework/CharacterMovementComponent.h"
@@ -30,6 +33,13 @@ AWorkshopPlayerCharacter::AWorkshopPlayerCharacter()
     FirstPersonCamera->SetRelativeLocation(FVector(0.0f, 0.0f, 64.0f));
     FirstPersonCamera->bUsePawnControlRotation = true;
 
+    FirstPersonArms = CreateDefaultSubobject<USkeletalMeshComponent>(TEXT("FirstPersonArms"));
+    FirstPersonArms->SetupAttachment(FirstPersonCamera);
+    FirstPersonArms->SetRelativeLocation(FVector(8.0f, 0.0f, -34.0f));
+    FirstPersonArms->SetOnlyOwnerSee(true);
+    FirstPersonArms->SetCastShadow(false);
+    FirstPersonArms->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+
     HeldToolMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("HeldToolMesh"));
     HeldToolMesh->SetupAttachment(FirstPersonCamera);
     HeldToolMesh->SetRelativeLocation(FVector(32.0f, 17.0f, -18.0f));
@@ -45,6 +55,15 @@ AWorkshopPlayerCharacter::AWorkshopPlayerCharacter()
 void AWorkshopPlayerCharacter::BeginPlay()
 {
     Super::BeginPlay();
+
+    if (FirstPersonArms && FirstPersonArmsAsset)
+    {
+        FirstPersonArms->SetSkeletalMesh(FirstPersonArmsAsset);
+    }
+    if (GetMesh() && bHideBodyMeshInFirstPerson)
+    {
+        GetMesh()->SetOwnerNoSee(true);
+    }
 
     RefreshHeldToolVisual();
 
@@ -131,6 +150,15 @@ void AWorkshopPlayerCharacter::RefreshHeldToolVisual()
 
 void AWorkshopPlayerCharacter::PlayRepairAnimation()
 {
+    if (FirstPersonArms && FirstPersonRepairMontage)
+    {
+        if (UAnimInstance* ArmsAnimInstance = FirstPersonArms->GetAnimInstance())
+        {
+            ArmsAnimInstance->Montage_Play(FirstPersonRepairMontage);
+            return;
+        }
+    }
+
     if (RepairMontage)
     {
         PlayAnimMontage(RepairMontage);
