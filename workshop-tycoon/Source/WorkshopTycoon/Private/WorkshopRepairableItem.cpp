@@ -97,6 +97,12 @@ void AWorkshopRepairableItem::Interact_Implementation(AActor* InteractingActor)
         return;
     }
 
+    if (bIsRepaired)
+    {
+        bIsRepaired = false;
+        UpdateVisualState();
+    }
+
     const int32 PreviousStage = Economy->GetRepairStep();
     FText StepDescription;
     bool bJobCompleted = false;
