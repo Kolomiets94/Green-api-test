@@ -118,8 +118,13 @@ bool UWorkshopEconomyComponent::MarkFastenerRemoved(int32 FastenerIndex)
     {
         return false;
     }
+    const int32 PreviousMask = RemovedFastenerMask;
     RemovedFastenerMask |= Bit;
-    SaveProgress();
+    if (!SaveProgress())
+    {
+        RemovedFastenerMask = PreviousMask;
+        return false;
+    }
     return true;
 }
 
