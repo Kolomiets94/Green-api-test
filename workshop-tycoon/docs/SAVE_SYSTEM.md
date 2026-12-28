@@ -5,6 +5,7 @@
 The first save-game implementation stores the player's:
 - cash balance;
 - active job title and reward (if a job is in progress);
+- repair stage and a four-bit mask tracking which fasteners have been removed;
 - Precision Tool Kit level;
 - Workshop Expansion level.
 
@@ -27,6 +28,6 @@ No additional save actor is required. Keep one `UWorkshopEconomyComponent` on th
 ## Current limitations
 
 - Saves are local to the machine and this slot; there is no cloud synchronization.
-- The save stores progression data, not actor transforms, placed equipment, workshop layout, or world state.
+- The save stores progression data, not actor transforms, placed equipment, workshop layout, or world state. The four fasteners on the current repair target are restored from the saved mask.
 - There is no save-slot menu, migration/versioning, or corruption-recovery UI yet.
 - A forced process termination can occur before the end-play backup save; important gameplay actions are saved immediately.
