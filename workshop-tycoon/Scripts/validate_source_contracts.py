@@ -17,7 +17,7 @@ interaction = read("Private/WorkshopInteractionComponent.cpp")
 save_header = read("Public/WorkshopSaveGame.h")
 
 checks = {
-    "each removed fastener is persisted": "RemovedFastenerMask |= Bit;" in economy and "SaveProgress();" in economy[economy.index("bool UWorkshopEconomyComponent::MarkFastenerRemoved"):economy.index("bool UWorkshopEconomyComponent::SelectRepairTool")],
+    "each removed fastener is persisted": "RemovedFastenerMask |= Bit;" in economy and "if (!SaveProgress())" in economy[economy.index("bool UWorkshopEconomyComponent::MarkFastenerRemoved"):economy.index("bool UWorkshopEconomyComponent::SelectRepairTool")],
     "failed fastener saves roll back in-memory progress": "if (!SaveProgress())" in economy[economy.index("bool UWorkshopEconomyComponent::MarkFastenerRemoved"):economy.index("bool UWorkshopEconomyComponent::SelectRepairTool")] and "RemovedFastenerMask = PreviousMask;" in economy,
     "job acceptance rolls back if saving fails": "if (!SaveProgress())" in economy[economy.index("bool UWorkshopEconomyComponent::AcceptJob"):economy.index("bool UWorkshopEconomyComponent::MarkFastenerRemoved")] and "bHasActiveJob = bPreviousActiveJob;" in economy,
     "repair stage changes roll back if saving fails": "else if (!SaveProgress())" in economy[economy.index("bool UWorkshopEconomyComponent::PerformRepairStep"):economy.index("bool UWorkshopEconomyComponent::CompleteActiveJob")] and "RepairStep = PreviousStep;" in economy,
