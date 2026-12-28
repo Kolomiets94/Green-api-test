@@ -6,7 +6,7 @@
 
 - The base item.
 - The faulty component (visible before inspection).
-- The replacement component (visible after the first successful stage).
+- The replacement component (visible after the replacement stage).
 - The repaired component (visible after the final test).
 
 A text-render status label provides feedback even before meshes are assigned. The actor looks up the interacting pawn's `UWorkshopEconomyComponent`, so it uses the selected tool and active order already managed by the prototype.
@@ -22,7 +22,7 @@ A text-render status label provides feedback even before meshes are assigned. Th
 7. Adjust relative transforms so the three part meshes occupy the same attachment location without z-fighting.
 8. Set `ItemName` for the prop.
 
-The faulty mesh is shown at the start; the replacement mesh appears after the inspection stage; the repaired mesh appears after the final test and payout.
+The faulty mesh remains visible through inspection; the replacement mesh appears after the replacement stage; the repaired mesh appears after the final test and payout.
 
 ## Current limitations
 
