@@ -51,8 +51,8 @@ void UWorkshopHUDWidget::NativeConstruct()
 
     UButton* AcceptJobButton = WorkshopUI::MakeButton(WidgetTree, StatusPanel, TEXT("Accept starter order  -  +$40"));
     AcceptJobButton->OnClicked.AddDynamic(this, &UWorkshopHUDWidget::AcceptStarterJob);
-    UButton* CompleteJobButton = WorkshopUI::MakeButton(WidgetTree, StatusPanel, TEXT("Complete active order"));
-    CompleteJobButton->OnClicked.AddDynamic(this, &UWorkshopHUDWidget::CompleteCurrentJob);
+    UButton* CompleteJobButton = WorkshopUI::MakeButton(WidgetTree, StatusPanel, TEXT("Perform next repair step"));
+    CompleteJobButton->OnClicked.AddDynamic(this, &UWorkshopHUDWidget::PerformRepairStepFromHUD);
     UButton* SaveButton = WorkshopUI::MakeButton(WidgetTree, StatusPanel, TEXT("Save progress"));
     SaveButton->OnClicked.AddDynamic(this, &UWorkshopHUDWidget::SaveProgressFromHUD);
     if (UCanvasPanelSlot* Slot = RootCanvas->AddChildToCanvas(StatusPanel))
@@ -107,6 +107,10 @@ void UWorkshopHUDWidget::NativeTick(const FGeometry& MyGeometry, float InDeltaTi
             ? FString::Printf(TEXT("JOB  %s"), *Economy->GetActiveJobTitle().ToString())
             : TEXT("JOB  No active job - use the job board");
         JobText->SetText(FText::FromString(JobLabel));
+        if (Economy->HasActiveJob())
+        {
+            JobText->SetText(FText::Format(FText::FromString(TEXT("{0}  |  {1}")), FText::FromString(JobLabel), Economy->GetNextRepairStepDescription()));
+        }
         UpgradeText->SetText(FText::FromString(FString::Printf(
             TEXT("Tools Lv. %d  |  Expansion Lv. %d"),
             Economy->GetUpgradeLevel(EWorkshopUpgradeType::ToolQuality),
@@ -140,30 +144,34 @@ void UWorkshopHUDWidget::AcceptStarterJob()
     }
 }
 
-void UWorkshopHUDWidget::CompleteCurrentJob()
-{
-    if (UWorkshopEconomyComponent* Economy = GetEconomy())
-    {
-        FText CompletedJob;
-        int32 EarnedAmount = 0;
-        if (!Economy->CompleteActiveJob(CompletedJob, EarnedAmount))
-        {
-            UE_LOG(LogTemp, Log, TEXT("There is no active order to complete."));
-        }
-        else
-        {
-            UE_LOG(LogTemp, Log, TEXT("Order completed: %s. Earned $%d."),
-                *CompletedJob.ToString(), EarnedAmount);
-        }
-    }
-}
-
 void UWorkshopHUDWidget::SaveProgressFromHUD()
 {
     if (UWorkshopEconomyComponent* Economy = GetEconomy())
     {
         const bool bSaved = Economy->SaveProgress();
         UE_LOG(LogTemp, Log, TEXT("Workshop save %s."), bSaved ? TEXT("completed") : TEXT("failed"));
+    }
+}
+
+void UWorkshopHUDWidget::PerformRepairStepFromHUD()
+{
+    if (UWorkshopEconomyComponent* Economy = GetEconomy())
+    {
+        FText StepDescription;
+        bool bCompleted = false;
+        int32 EarnedAmount = 0;
+        if (!Economy->PerformRepairStep(StepDescription, bCompleted, EarnedAmount))
+        {
+            UE_LOG(LogTemp, Log, TEXT("Accept an order before repairing."));
+        }
+        else
+        {
+            UE_LOG(LogTemp, Log, TEXT("%s"), *StepDescription.ToString());
+            if (bCompleted)
+            {
+                UE_LOG(LogTemp, Log, TEXT("Order paid: $%d."), EarnedAmount);
+            }
+        }
     }
 }
 
