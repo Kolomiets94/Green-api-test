@@ -21,6 +21,7 @@ A first-person workshop repair and management simulator prototype for Windows, b
 - `.github/workflows/validate-workshop-tycoon.yml` — GitHub Actions static validation (not an Unreal compile).
 - `docs/STEAM_RELEASE_PLAN.md` — gated Steam release checklist.
 - `docs/STEAM_STORE_PAGE_DRAFT.md` — store copy draft; verify all claims against the final build.
+- `docs/QA_CHECKLIST.md` — manual editor, repair, save/load and packaging test plan.
 - Other `docs/` files — design, economy, repair, HUD, save and asset-pipeline notes.
 
 ## Bootstrap
