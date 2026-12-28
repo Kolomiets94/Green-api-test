@@ -11,7 +11,15 @@ enum class EWorkshopUpgradeType : uint8
     WorkshopExpansion UMETA(DisplayName = "Workshop Expansion")
 };
 
-/** Owns prototype cash, one active job, permanent upgrades, and save data. */
+UENUM(BlueprintType)
+enum class EWorkshopRepairTool : uint8
+{
+    InspectionLight UMETA(DisplayName = "Inspection Light"),
+    SocketWrench UMETA(DisplayName = "Socket Wrench"),
+    Multimeter UMETA(DisplayName = "Multimeter")
+};
+
+/** Owns prototype cash, one active job, repair tool selection, upgrades, and save data. */
 UCLASS(ClassGroup=(Workshop), meta=(BlueprintSpawnableComponent))
 class WORKSHOPTYCOON_API UWorkshopEconomyComponent : public UActorComponent
 {
@@ -22,6 +30,9 @@ public:
 
     UFUNCTION(BlueprintCallable, Category = "Workshop|Economy")
     bool AcceptJob(const FText& JobTitle, int32 Reward);
+
+    UFUNCTION(BlueprintCallable, Category = "Workshop|Repair")
+    bool SelectRepairTool(EWorkshopRepairTool Tool);
 
     UFUNCTION(BlueprintCallable, Category = "Workshop|Repair")
     bool PerformRepairStep(FText& StepDescription, bool& bJobCompleted, int32& EarnedAmount);
@@ -56,6 +67,12 @@ public:
     UFUNCTION(BlueprintPure, Category = "Workshop|Repair")
     FText GetNextRepairStepDescription() const;
 
+    UFUNCTION(BlueprintPure, Category = "Workshop|Repair")
+    EWorkshopRepairTool GetRequiredRepairTool() const;
+
+    UFUNCTION(BlueprintPure, Category = "Workshop|Repair")
+    EWorkshopRepairTool GetSelectedRepairTool() const { return SelectedRepairTool; }
+
     UFUNCTION(BlueprintPure, Category = "Workshop|Upgrades")
     int32 GetUpgradeLevel(EWorkshopUpgradeType UpgradeType) const;
 
@@ -80,6 +97,9 @@ protected:
 
     UPROPERTY(VisibleInstanceOnly, BlueprintReadOnly, Category = "Workshop|Repair")
     int32 RepairStep;
+
+    UPROPERTY(VisibleInstanceOnly, BlueprintReadOnly, Category = "Workshop|Repair")
+    EWorkshopRepairTool SelectedRepairTool;
 
     UPROPERTY(VisibleInstanceOnly, BlueprintReadOnly, Category = "Workshop|Upgrades")
     int32 ToolQualityLevel;
