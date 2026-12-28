@@ -58,8 +58,6 @@ void UWorkshopHUDWidget::NativeConstruct()
 
     UButton* AcceptJobButton = WorkshopUI::MakeButton(WidgetTree, StatusPanel, TEXT("Accept starter order  -  +$40"));
     AcceptJobButton->OnClicked.AddDynamic(this, &UWorkshopHUDWidget::AcceptStarterJob);
-    UButton* RepairButton = WorkshopUI::MakeButton(WidgetTree, StatusPanel, TEXT("Perform repair action with selected tool"));
-    RepairButton->OnClicked.AddDynamic(this, &UWorkshopHUDWidget::PerformRepairStepFromHUD);
     UButton* SaveButton = WorkshopUI::MakeButton(WidgetTree, StatusPanel, TEXT("Save progress"));
     SaveButton->OnClicked.AddDynamic(this, &UWorkshopHUDWidget::SaveProgressFromHUD);
     if (UCanvasPanelSlot* Slot = RootCanvas->AddChildToCanvas(StatusPanel))
@@ -164,27 +162,6 @@ void UWorkshopHUDWidget::AcceptStarterJob()
     }
 }
 
-void UWorkshopHUDWidget::PerformRepairStepFromHUD()
-{
-    if (UWorkshopEconomyComponent* Economy = GetEconomy())
-    {
-        FText StepDescription;
-        bool bCompleted = false;
-        int32 EarnedAmount = 0;
-        if (!Economy->PerformRepairStep(StepDescription, bCompleted, EarnedAmount))
-        {
-            UE_LOG(LogTemp, Log, TEXT("%s"), *StepDescription.ToString());
-        }
-        else
-        {
-            UE_LOG(LogTemp, Log, TEXT("%s"), *StepDescription.ToString());
-            if (bCompleted)
-            {
-                UE_LOG(LogTemp, Log, TEXT("Order paid: $%d."), EarnedAmount);
-            }
-        }
-    }
-}
 
 void UWorkshopHUDWidget::SelectInspectionLight()
 {
