@@ -110,13 +110,13 @@ def build():
     for prop in ("faulty_part_mesh", "replacement_part_mesh", "repaired_part_mesh"):
         component = set_component_mesh(repairable, prop, CUBE)
         if component:
-            component.set_relative_location(unreal.Vector(0, -105, 0))
+            component.set_relative_location(unreal.Vector(0, -50, 0))
             component.set_relative_scale3d(unreal.Vector(0.32, 0.08, 0.32))
     bolt_layout = {
-        "fastener_one": unreal.Vector(-35, -105, -35),
-        "fastener_two": unreal.Vector(35, -105, -35),
-        "fastener_three": unreal.Vector(-35, -105, 35),
-        "fastener_four": unreal.Vector(35, -105, 35),
+        "fastener_one": unreal.Vector(-35, -62, -35),
+        "fastener_two": unreal.Vector(35, -62, -35),
+        "fastener_three": unreal.Vector(-35, -62, 35),
+        "fastener_four": unreal.Vector(35, -62, 35),
     }
     for prop, location in bolt_layout.items():
         component = set_component_mesh(repairable, prop, CYLINDER)
