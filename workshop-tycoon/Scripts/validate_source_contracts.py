@@ -1,4 +1,5 @@
 from pathlib import Path
+import ast
 import json
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -36,6 +37,22 @@ for name, passed in checks.items():
     print(f"{'PASS' if passed else 'FAIL'}: {name}")
 if failed:
     raise SystemExit("Source contract checks failed: " + "; ".join(failed))
+
+generator = ROOT / "Content" / "Python" / "generate_starter_workshop.py"
+generator_source = generator.read_text(encoding="utf-8")
+ast.parse(generator_source, filename=str(generator))
+generator_checks = {
+    "starter level creates the configured workshop map": 'LEVEL_PATH = "/Game/Maps/Workshop"' in generator_source and "EditorLevelLibrary.new_level(LEVEL_PATH)" in generator_source,
+    "starter level includes ambient and key lighting": "unreal.SkyLight" in generator_source and "unreal.DirectionalLight" in generator_source,
+    "workbench receives a focused task light": "unreal.PointLight" in generator_source and '"Workbench_Task_Light"' in generator_source,
+    "generated level save failure is reported": 'if not unreal.EditorLevelLibrary.save_current_level()' in generator_source and "Could not save generated level" in generator_source,
+}
+failed_generator = [name for name, passed in generator_checks.items() if not passed]
+for name, passed in generator_checks.items():
+    print(f"{'PASS' if passed else 'FAIL'}: {name}")
+if failed_generator:
+    raise SystemExit("Starter generator checks failed: " + "; ".join(failed_generator))
+print(f"PASS: starter workshop generator syntax and {len(generator_checks)} contracts")
 
 project = ROOT / "WorkshopTycoon.uproject"
 descriptor = json.loads(project.read_text(encoding="utf-8"))
