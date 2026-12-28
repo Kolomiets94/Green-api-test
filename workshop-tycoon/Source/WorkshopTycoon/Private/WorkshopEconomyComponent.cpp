@@ -11,6 +11,7 @@ UWorkshopEconomyComponent::UWorkshopEconomyComponent()
     Balance = 0;
     bHasActiveJob = false;
     ActiveJobReward = 0;
+    RepairStep = 0;
     ToolQualityLevel = 0;
     WorkshopExpansionLevel = 0;
 }
@@ -25,6 +26,7 @@ void UWorkshopEconomyComponent::BeginPlay()
         bHasActiveJob = false;
         ActiveJobTitle = FText::GetEmpty();
         ActiveJobReward = 0;
+        RepairStep = 0;
         ToolQualityLevel = 0;
         WorkshopExpansionLevel = 0;
         SaveProgress();
@@ -50,6 +52,7 @@ bool UWorkshopEconomyComponent::SaveProgress()
     SaveObject->bHasActiveJob = bHasActiveJob;
     SaveObject->ActiveJobTitle = ActiveJobTitle;
     SaveObject->ActiveJobReward = ActiveJobReward;
+    SaveObject->RepairStep = RepairStep;
     SaveObject->ToolQualityLevel = ToolQualityLevel;
     SaveObject->WorkshopExpansionLevel = WorkshopExpansionLevel;
 
@@ -74,6 +77,7 @@ bool UWorkshopEconomyComponent::LoadProgress()
     bHasActiveJob = SaveObject->bHasActiveJob;
     ActiveJobTitle = SaveObject->ActiveJobTitle;
     ActiveJobReward = FMath::Max(0, SaveObject->ActiveJobReward);
+    RepairStep = bHasActiveJob ? FMath::Clamp(SaveObject->RepairStep, 0, 3) : 0;
     ToolQualityLevel = FMath::Clamp(SaveObject->ToolQualityLevel, 0, 3);
     WorkshopExpansionLevel = FMath::Clamp(SaveObject->WorkshopExpansionLevel, 0, 3);
     return true;
@@ -88,14 +92,58 @@ bool UWorkshopEconomyComponent::AcceptJob(const FText& JobTitle, int32 Reward)
 
     ActiveJobTitle = JobTitle;
     ActiveJobReward = Reward;
+    RepairStep = 0;
     bHasActiveJob = true;
     SaveProgress();
     return true;
 }
 
+FText UWorkshopEconomyComponent::GetNextRepairStepDescription() const
+{
+    static const FText Steps[] = {
+        NSLOCTEXT("WorkshopRepair", "Inspect", "1/3  Inspect the damaged item"),
+        NSLOCTEXT("WorkshopRepair", "Replace", "2/3  Replace the faulty component"),
+        NSLOCTEXT("WorkshopRepair", "Test", "3/3  Test the repaired item")
+    };
+    if (!bHasActiveJob)
+    {
+        return NSLOCTEXT("WorkshopRepair", "NoOrder", "Accept an order before starting repairs");
+    }
+    return Steps[FMath::Clamp(RepairStep, 0, 2)];
+}
+
+bool UWorkshopEconomyComponent::PerformRepairStep(FText& StepDescription, bool& bJobCompleted, int32& EarnedAmount)
+{
+    bJobCompleted = false;
+    EarnedAmount = 0;
+    if (!bHasActiveJob || RepairStep >= 3)
+    {
+        return false;
+    }
+
+    StepDescription = GetNextRepairStepDescription();
+    ++RepairStep;
+    if (RepairStep == 3)
+    {
+        FText CompletedJob;
+        bJobCompleted = CompleteActiveJob(CompletedJob, EarnedAmount);
+        if (bJobCompleted)
+        {
+            StepDescription = FText::Format(
+                NSLOCTEXT("WorkshopRepair", "RepairComplete", "{0} — repair complete!"),
+                CompletedJob);
+        }
+    }
+    else
+    {
+        SaveProgress();
+    }
+    return true;
+}
+
 bool UWorkshopEconomyComponent::CompleteActiveJob(FText& CompletedJob, int32& EarnedAmount)
 {
-    if (!bHasActiveJob)
+    if (!bHasActiveJob || RepairStep < 3)
     {
         return false;
     }
@@ -109,6 +157,7 @@ bool UWorkshopEconomyComponent::CompleteActiveJob(FText& CompletedJob, int32& Ea
     bHasActiveJob = false;
     ActiveJobTitle = FText::GetEmpty();
     ActiveJobReward = 0;
+    RepairStep = 0;
     SaveProgress();
     return true;
 }
