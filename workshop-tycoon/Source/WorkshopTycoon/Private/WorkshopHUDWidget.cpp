@@ -1,5 +1,8 @@
 #include "WorkshopHUDWidget.h"
 
+#include "Blueprint/WidgetTree.h"
+#include "Fonts/SlateFontInfo.h"
+
 #include "WorkshopEconomyComponent.h"
 #include "Components/Button.h"
 #include "Components/CanvasPanel.h"
