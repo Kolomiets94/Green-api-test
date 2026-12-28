@@ -25,6 +25,7 @@ Configure the legacy input mappings documented in `TECHNICAL_SETUP.md`:
 - WASD: movement
 - Mouse: look
 - E: interact with world objects
+- Tab: toggle mouse cursor/UI interaction mode (use the cursor to click HUD buttons; press Tab again for mouse-look)
 - Escape: pause/resume
 
 ## Current limitations
