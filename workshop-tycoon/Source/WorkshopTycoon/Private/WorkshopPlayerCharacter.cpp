@@ -5,7 +5,11 @@
 #include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/PlayerController.h"
 #include "Components/InputComponent.h"
+#include "InputCoreTypes.h"
 #include "WorkshopInteractionComponent.h"
+#include "WorkshopEconomyComponent.h"
+#include "WorkshopHUDWidget.h"
+#include "Blueprint/UserWidget.h"
 
 AWorkshopPlayerCharacter::AWorkshopPlayerCharacter()
 {
@@ -24,6 +28,7 @@ AWorkshopPlayerCharacter::AWorkshopPlayerCharacter()
     FirstPersonCamera->bUsePawnControlRotation = true;
 
     InteractionComponent = CreateDefaultSubobject<UWorkshopInteractionComponent>(TEXT("InteractionComponent"));
+    EconomyComponent = CreateDefaultSubobject<UWorkshopEconomyComponent>(TEXT("EconomyComponent"));
 }
 
 void AWorkshopPlayerCharacter::BeginPlay()
@@ -34,6 +39,12 @@ void AWorkshopPlayerCharacter::BeginPlay()
     {
         PC->bShowMouseCursor = false;
         PC->SetInputMode(FInputModeGameOnly());
+
+        HUDWidget = CreateWidget<UWorkshopHUDWidget>(PC, UWorkshopHUDWidget::StaticClass());
+        if (HUDWidget)
+        {
+            HUDWidget->AddToViewport(0);
+        }
     }
 }
 
@@ -48,6 +59,7 @@ void AWorkshopPlayerCharacter::SetupPlayerInputComponent(UInputComponent* Player
     PlayerInputComponent->BindAxis(TEXT("Turn"), this, &APawn::AddControllerYawInput);
     PlayerInputComponent->BindAxis(TEXT("LookUp"), this, &APawn::AddControllerPitchInput);
     PlayerInputComponent->BindAction(TEXT("Interact"), IE_Pressed, this, &AWorkshopPlayerCharacter::Interact);
+    PlayerInputComponent->BindKey(EKeys::Escape, IE_Pressed, this, &AWorkshopPlayerCharacter::TogglePause);
 }
 
 void AWorkshopPlayerCharacter::MoveForward(float Value)
@@ -73,5 +85,13 @@ void AWorkshopPlayerCharacter::Interact()
     if (InteractionComponent)
     {
         InteractionComponent->Interact();
+    }
+}
+
+void AWorkshopPlayerCharacter::TogglePause()
+{
+    if (HUDWidget)
+    {
+        HUDWidget->TogglePauseMenu();
     }
 }
