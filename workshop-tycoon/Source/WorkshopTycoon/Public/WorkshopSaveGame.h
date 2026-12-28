@@ -24,6 +24,9 @@ public:
     int32 ActiveJobReward = 0;
 
     UPROPERTY(VisibleAnywhere, BlueprintReadWrite, Category = "Workshop|Save")
+    int32 RepairStep = 0;
+
+    UPROPERTY(VisibleAnywhere, BlueprintReadWrite, Category = "Workshop|Save")
     int32 ToolQualityLevel = 0;
 
     UPROPERTY(VisibleAnywhere, BlueprintReadWrite, Category = "Workshop|Save")
