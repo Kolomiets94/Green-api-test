@@ -60,7 +60,7 @@ void AWorkshopPlayerCharacter::BeginPlay()
     {
         FirstPersonArms->SetSkeletalMesh(FirstPersonArmsAsset);
     }
-    if (GetMesh() && bHideBodyMeshInFirstPerson)
+    if (GetMesh() && bHideBodyMeshInFirstPerson && FirstPersonArmsAsset)
     {
         GetMesh()->SetOwnerNoSee(true);
     }
