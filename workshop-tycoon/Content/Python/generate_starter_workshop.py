@@ -54,6 +54,30 @@ def set_component_mesh(actor, property_name, mesh):
     return None
 
 
+def spawn_light(class_type, label, location, rotation, intensity, radius=None):
+    actor = unreal.EditorLevelLibrary.spawn_actor_from_class(
+        class_type, location, rotation
+    )
+    if not actor:
+        unreal.log_warning("Could not spawn light: " + label)
+        return None
+    actor.set_actor_label(label)
+    component = actor.get_component_by_class(class_type.static_class().get_default_object().get_class())
+    if not component:
+        # Light actors expose their light component through their component list.
+        for candidate in actor.get_components_by_class(unreal.LightComponent):
+            component = candidate
+            break
+    if component:
+        try:
+            component.set_editor_property("intensity", intensity)
+            if radius is not None:
+                component.set_editor_property("attenuation_radius", radius)
+        except Exception as exc:
+            unreal.log_warning("Could not configure %s: %s" % (label, str(exc)))
+    return actor
+
+
 def build():
     require_asset(CUBE, "Cube")
     require_asset(CYLINDER, "Cylinder")
@@ -125,11 +149,26 @@ def build():
             component.set_relative_rotation(unreal.Rotator(90, 0, 0))
             component.set_relative_scale3d(unreal.Vector(0.2, 0.2, 0.2))
 
+    # Practical workshop lighting: soft ambient fill plus focused overhead light.
+    spawn_light(
+        unreal.SkyLight, "Workshop_Ambient_Sky",
+        unreal.Vector(0, 0, 480), unreal.Rotator(0, 0, 0), 0.8
+    )
+    spawn_light(
+        unreal.DirectionalLight, "Workshop_Key_Light",
+        unreal.Vector(0, 0, 500), unreal.Rotator(-35, -25, 0), 6.0
+    )
+    spawn_light(
+        unreal.PointLight, "Workbench_Task_Light",
+        unreal.Vector(0, 100, 430), unreal.Rotator(0, 0, 0), 3500.0, 1400.0
+    )
+
     # Add a few visual props to make the blockout legible.
     for x in (-500, 0, 500):
         spawn_mesh("Ceiling_Beam", unreal.Vector(x, 0, 490), unreal.Vector(0.12, 12, 0.12))
 
-    unreal.EditorLevelLibrary.save_current_level()
+    if not unreal.EditorLevelLibrary.save_current_level():
+        raise RuntimeError("Could not save generated level: " + LEVEL_PATH)
     unreal.log("Workshop Tycoon blockout saved: " + LEVEL_PATH)
     unreal.log_warning(
         "Greybox only: review actor overlaps, assign proper meshes/materials, "
