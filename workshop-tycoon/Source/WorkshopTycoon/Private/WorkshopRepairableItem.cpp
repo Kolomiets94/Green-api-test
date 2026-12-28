@@ -7,6 +7,7 @@
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
 #include "WorkshopEconomyComponent.h"
+#include "WorkshopPlayerCharacter.h"
 
 AWorkshopRepairableItem::AWorkshopRepairableItem()
 {
@@ -99,6 +100,11 @@ void AWorkshopRepairableItem::Interact_Implementation(AActor* InteractingActor)
             ? NSLOCTEXT("WorkshopRepairableItem", "RepairUnavailable", "Repair action unavailable")
             : StepDescription);
         return;
+    }
+
+    if (AWorkshopPlayerCharacter* Player = Cast<AWorkshopPlayerCharacter>(InteractingActor))
+    {
+        Player->PlayRepairAnimation();
     }
 
     if (bJobCompleted)
