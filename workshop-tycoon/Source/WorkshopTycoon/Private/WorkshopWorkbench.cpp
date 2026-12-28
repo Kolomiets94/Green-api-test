@@ -4,6 +4,7 @@
 #include "Engine/Engine.h"
 #include "GameFramework/PlayerController.h"
 #include "WorkshopEconomyComponent.h"
+#include "WorkshopPlayerCharacter.h"
 
 AWorkshopWorkbench::AWorkshopWorkbench()
 {
@@ -64,6 +65,11 @@ void AWorkshopWorkbench::Interact_Implementation(AActor* InteractingActor)
             GEngine->AddOnScreenDebugMessage(-1, 2.5f, FColor::Yellow, Message);
         }
         return;
+    }
+
+    if (AWorkshopPlayerCharacter* Player = Cast<AWorkshopPlayerCharacter>(InteractingActor))
+    {
+        Player->PlayRepairAnimation();
     }
 
     if (GEngine)
