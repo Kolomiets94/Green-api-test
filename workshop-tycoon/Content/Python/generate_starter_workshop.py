@@ -102,24 +102,27 @@ def build():
 
     repairable = spawn_class(
         "/Script/WorkshopTycoon.WorkshopRepairableItem",
-        "Repairable_Test_Unit", unreal.Vector(0, 160, 145)
+        "Repairable_Test_Unit", unreal.Vector(0, 160, 105)
     )
     if repairable:
         repairable.set_actor_scale3d(unreal.Vector(0.45, 0.45, 0.45))
     set_component_mesh(repairable, "item_mesh", CUBE)
-    set_component_mesh(repairable, "faulty_part_mesh", CUBE)
-    set_component_mesh(repairable, "replacement_part_mesh", CUBE)
-    set_component_mesh(repairable, "repaired_part_mesh", CUBE)
+    for prop in ("faulty_part_mesh", "replacement_part_mesh", "repaired_part_mesh"):
+        component = set_component_mesh(repairable, prop, CUBE)
+        if component:
+            component.set_relative_location(unreal.Vector(0, -56, 0))
+            component.set_relative_scale3d(unreal.Vector(0.32, 0.08, 0.32))
     bolt_layout = {
-        "fastener_one": unreal.Vector(-65, -65, 45),
-        "fastener_two": unreal.Vector(65, -65, 45),
-        "fastener_three": unreal.Vector(-65, 65, 45),
-        "fastener_four": unreal.Vector(65, 65, 45),
+        "fastener_one": unreal.Vector(-35, -56, -35),
+        "fastener_two": unreal.Vector(35, -56, -35),
+        "fastener_three": unreal.Vector(-35, -56, 35),
+        "fastener_four": unreal.Vector(35, -56, 35),
     }
     for prop, location in bolt_layout.items():
         component = set_component_mesh(repairable, prop, CYLINDER)
         if component:
             component.set_relative_location(location)
+            component.set_relative_rotation(unreal.Rotator(90, 0, 0))
             component.set_relative_scale3d(unreal.Vector(0.12, 0.12, 0.12))
 
     # Add a few visual props to make the blockout legible.
