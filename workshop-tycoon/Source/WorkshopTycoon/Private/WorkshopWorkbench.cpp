@@ -58,8 +58,10 @@ void AWorkshopWorkbench::Interact_Implementation(AActor* InteractingActor)
     {
         if (GEngine)
         {
-            GEngine->AddOnScreenDebugMessage(-1, 2.5f, FColor::Yellow,
-                TEXT("Accept an order first, then complete each repair step."));
+            const FString Message = StepDescription.IsEmpty()
+                ? TEXT("Accept an order first, then complete each repair step.")
+                : StepDescription.ToString();
+            GEngine->AddOnScreenDebugMessage(-1, 2.5f, FColor::Yellow, Message);
         }
         return;
     }
