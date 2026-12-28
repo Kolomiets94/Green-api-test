@@ -3,7 +3,7 @@
 A zero-budget, solo-developed first-person workshop management simulator built with Unreal Engine 5.
 
 ## Project status
-**Prototype source milestone.** The repository includes first-person player scaffolding, interaction targets, a starter job/economy loop, upgrades, local save/load, a native HUD/pause menu, a three-stage repair progression, repairable-item visual states, first-person tool-mesh switching, a configurable first-person arms component, and repair-montage playback hooks. The game has not yet been compiled or tested in Unreal Engine; arms, tool meshes, and animation assets still need to be assigned in the editor.
+**Prototype source milestone.** The repository includes first-person player scaffolding, interaction targets, a starter job/economy loop, upgrades, local save/load, a native HUD/pause menu, a three-stage repair progression, repairable-item visual states, first-person tool-mesh switching, a configurable first-person arms component, hand-socket tool attachment with camera fallback, and per-tool repair-montage hooks. The game has not yet been compiled or tested in Unreal Engine; arms, tool meshes, and animation assets still need to be assigned in the editor.
 
 ## Core loop
 1. Accept a repair/work order.
@@ -30,7 +30,7 @@ A zero-budget, solo-developed first-person workshop management simulator built w
 - docs/REPAIR_LOOP.md — three-stage repair progression.
 - docs/REPAIR_TOOLS.md — tool selection, visible tool meshes, and animation setup.
 - docs/REPAIRABLE_ITEM_VISUALS.md — repairable prop mesh states and editor setup.
-- docs/FIRST_PERSON_TOOL_VISUALS.md — arms, tool meshes, and montage setup.
+- docs/FIRST_PERSON_TOOL_VISUALS.md — arms, hand sockets, tool meshes, and per-tool montage setup.
 - Source/WorkshopTycoon/ — initial Unreal C++ source scaffolding.
 
 ## Important
