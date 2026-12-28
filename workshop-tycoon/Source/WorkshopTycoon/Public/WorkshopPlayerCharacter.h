@@ -71,11 +71,44 @@ protected:
     UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Workshop|Tools")
     TObjectPtr<UStaticMesh> SocketWrenchMesh;
 
-    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Workshop|Tools")
-    TObjectPtr<UStaticMesh> MultimeterMesh;
+    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Workshop|Tools|Sockets")
+    FName InspectionLightHandSocket = TEXT("hand_r");
+
+    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Workshop|Tools|Sockets")
+    FName SocketWrenchHandSocket = TEXT("hand_r");
+
+    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Workshop|Tools|Sockets")
+    FName MultimeterHandSocket = TEXT("hand_r");
+
+    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Workshop|Tools|Sockets")
+    FVector InspectionLightHandOffset = FVector::ZeroVector;
+
+    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Workshop|Tools|Sockets")
+    FRotator InspectionLightHandRotation = FRotator::ZeroRotator;
+
+    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Workshop|Tools|Sockets")
+    FVector SocketWrenchHandOffset = FVector::ZeroVector;
+
+    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Workshop|Tools|Sockets")
+    FRotator SocketWrenchHandRotation = FRotator::ZeroRotator;
+
+    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Workshop|Tools|Sockets")
+    FVector MultimeterHandOffset = FVector::ZeroVector;
+
+    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Workshop|Tools|Sockets")
+    FRotator MultimeterHandRotation = FRotator::ZeroRotator;
 
     UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Workshop|Repair")
     TObjectPtr<UAnimMontage> FirstPersonRepairMontage;
+
+    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Workshop|Repair|Animations")
+    TObjectPtr<UAnimMontage> InspectionLightRepairMontage;
+
+    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Workshop|Repair|Animations")
+    TObjectPtr<UAnimMontage> SocketWrenchRepairMontage;
+
+    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Workshop|Repair|Animations")
+    TObjectPtr<UAnimMontage> MultimeterRepairMontage;
 
     UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Workshop|Repair")
     TObjectPtr<UAnimMontage> RepairMontage;
