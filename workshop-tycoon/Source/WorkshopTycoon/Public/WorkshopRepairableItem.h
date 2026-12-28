@@ -9,10 +9,7 @@ class UStaticMeshComponent;
 class UTextRenderComponent;
 class UWorkshopEconomyComponent;
 
-/**
- * Placeable repair target with optional meshes for its faulty, replacement, and repaired states.
- * Assign matching meshes in the editor; the text label works as a fallback visual indicator.
- */
+/** Placeable repair target with optional meshes and a simple animated part replacement. */
 UCLASS()
 class WORKSHOPTYCOON_API AWorkshopRepairableItem : public AActor, public IWorkshopInteractable
 {
@@ -23,6 +20,7 @@ public:
 
     virtual FText GetInteractionPrompt_Implementation() const override;
     virtual void Interact_Implementation(AActor* InteractingActor) override;
+    virtual void Tick(float DeltaSeconds) override;
 
 protected:
     virtual void BeginPlay() override;
@@ -45,12 +43,29 @@ protected:
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Workshop|Repair")
     FText ItemName;
 
+    /** Local-space direction/distance that the faulty part moves when removed. */
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Workshop|Repair|Animation")
+    FVector FaultyPartRemovalOffset = FVector(0.0f, 0.0f, 24.0f);
+
+    /** Starting local-space offset for the replacement part before it slides into place. */
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Workshop|Repair|Animation")
+    FVector ReplacementPartStartOffset = FVector(0.0f, 0.0f, -32.0f);
+
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Workshop|Repair|Animation", meta = (ClampMin = "0.1"))
+    float PartReplacementDuration = 1.2f;
+
 private:
     UPROPERTY(Transient)
     TObjectPtr<UWorkshopEconomyComponent> CachedEconomy;
 
+    FVector FaultyPartHomeLocation = FVector::ZeroVector;
+    FVector ReplacementPartHomeLocation = FVector::ZeroVector;
+    float ReplacementAnimationElapsed = 0.0f;
+    bool bIsPlayingReplacementAnimation = false;
     bool bIsRepaired = false;
 
     void UpdateVisualState();
+    void StartReplacementAnimation();
+    void TickReplacementAnimation(float DeltaSeconds);
     void SetStatus(const FText& Status);
 };
