@@ -1,6 +1,7 @@
 #include "WorkshopRepairableItem.h"
 
 #include "Components/StaticMeshComponent.h"
+#include "Components/PrimitiveComponent.h"
 #include "Components/TextRenderComponent.h"
 #include "Engine/Engine.h"
 #include "Engine/World.h"
@@ -55,6 +56,8 @@ void AWorkshopRepairableItem::BeginPlay()
     for (UStaticMeshComponent* Fastener : Fasteners)
     {
         FastenerHomeTransforms.Add(Fastener ? Fastener->GetRelativeTransform() : FTransform::Identity);
+        FastenerRemovalProgress.Add(0.0f);
+        bFastenerRemoved.Add(false);
     }
 
     UpdateVisualState();
@@ -63,6 +66,7 @@ void AWorkshopRepairableItem::BeginPlay()
 void AWorkshopRepairableItem::Tick(float DeltaSeconds)
 {
     Super::Tick(DeltaSeconds);
+    TickFastenerAnimations(DeltaSeconds);
     if (bIsPlayingReplacementAnimation)
     {
         TickReplacementAnimation(DeltaSeconds);
@@ -90,6 +94,16 @@ FText AWorkshopRepairableItem::GetInteractionPrompt_Implementation() const
 
 void AWorkshopRepairableItem::Interact_Implementation(AActor* InteractingActor)
 {
+    InteractWithComponent(InteractingActor, nullptr);
+}
+
+void AWorkshopRepairableItem::InteractWithComponent(AActor* InteractingActor, UPrimitiveComponent* HitComponent)
+{
+    if (CachedEconomy && CachedEconomy->HasActiveJob() && CachedEconomy->GetRepairStep() == 1)
+    {
+        RemoveTargetedFastener(InteractingActor, HitComponent);
+        return;
+    }
     if (!IsValid(InteractingActor))
     {
         return;
@@ -153,19 +167,103 @@ void AWorkshopRepairableItem::Interact_Implementation(AActor* InteractingActor)
     UpdateVisualState();
 }
 
+void AWorkshopRepairableItem::RemoveTargetedFastener(AActor* InteractingActor, UPrimitiveComponent* HitComponent)
+{
+    UWorkshopEconomyComponent* Economy = IsValid(InteractingActor)
+        ? InteractingActor->FindComponentByClass<UWorkshopEconomyComponent>()
+        : nullptr;
+    if (!Economy || !Economy->HasActiveJob())
+    {
+        SetStatus(NSLOCTEXT("WorkshopRepairableItem", "NoActiveOrderForBolt", "Accept an order first"));
+        return;
+    }
+    CachedEconomy = Economy;
+
+    if (Economy->GetSelectedRepairTool() != EWorkshopRepairTool::SocketWrench)
+    {
+        SetStatus(NSLOCTEXT("WorkshopRepairableItem", "NeedSocketWrench", "Select the socket wrench to remove fasteners"));
+        return;
+    }
+
+    const int32 FastenerIndex = Fasteners.IndexOfByKey(Cast<UStaticMeshComponent>(HitComponent));
+    if (FastenerIndex == INDEX_NONE || !Fasteners.IsValidIndex(FastenerIndex))
+    {
+        SetStatus(NSLOCTEXT("WorkshopRepairableItem", "AimAtFastener", "Aim directly at one of the four fasteners"));
+        return;
+    }
+    if (bFastenerRemoved.IsValidIndex(FastenerIndex) && bFastenerRemoved[FastenerIndex])
+    {
+        SetStatus(NSLOCTEXT("WorkshopRepairableItem", "FastenerAlreadyRemoved", "This fastener is already removed"));
+        return;
+    }
+
+    if (bFastenerRemoved.IsValidIndex(FastenerIndex))
+    {
+        bFastenerRemoved[FastenerIndex] = true;
+        ++RemovedFastenerCount;
+        SetStatus(FText::Format(
+            NSLOCTEXT("WorkshopRepairableItem", "FastenersProgress", "FASTENERS {0}/4 — keep removing"),
+            FText::AsNumber(RemovedFastenerCount)));
+    }
+
+    if (AWorkshopPlayerCharacter* Player = Cast<AWorkshopPlayerCharacter>(InteractingActor))
+    {
+        Player->PlayRepairAnimation();
+    }
+
+    if (AreAllFastenersRemoved())
+    {
+        FText StepDescription;
+        bool bJobCompleted = false;
+        int32 EarnedAmount = 0;
+        if (Economy->PerformRepairStep(StepDescription, bJobCompleted, EarnedAmount))
+        {
+            StartReplacementAnimation();
+            SetStatus(NSLOCTEXT("WorkshopRepairableItem", "AllFastenersRemoved", "FASTENERS REMOVED — REPLACING PART"));
+        }
+        else
+        {
+            SetStatus(StepDescription);
+        }
+    }
+}
+
+bool AWorkshopRepairableItem::AreAllFastenersRemoved() const
+{
+    return Fasteners.Num() > 0 && RemovedFastenerCount >= Fasteners.Num();
+}
+
+void AWorkshopRepairableItem::TickFastenerAnimations(float DeltaSeconds)
+{
+    for (int32 Index = 0; Index < Fasteners.Num(); ++Index)
+    {
+        if (!Fasteners[Index] || !bFastenerRemoved.IsValidIndex(Index) || !bFastenerRemoved[Index]
+            || !FastenerRemovalProgress.IsValidIndex(Index) || !FastenerHomeTransforms.IsValidIndex(Index))
+        {
+            continue;
+        }
+
+        if (FastenerRemovalProgress[Index] >= 1.0f)
+        {
+            continue;
+        }
+
+        FastenerRemovalProgress[Index] = FMath::Min(1.0f, FastenerRemovalProgress[Index] + DeltaSeconds / 0.35f);
+        const float Alpha = FMath::SmoothStep(0.0f, 1.0f, FastenerRemovalProgress[Index]);
+        const FTransform& Home = FastenerHomeTransforms[Index];
+        Fasteners[Index]->SetRelativeLocation(Home.GetLocation() + FastenerRemovalOffset * Alpha);
+        Fasteners[Index]->SetRelativeRotation((Home.GetRotation() * (FastenerUnscrewRotation * Alpha).Quaternion()).Rotator());
+        if (FastenerRemovalProgress[Index] >= 1.0f)
+        {
+            Fasteners[Index]->SetVisibility(false);
+        }
+    }
+}
+
 void AWorkshopRepairableItem::StartReplacementAnimation()
 {
     ReplacementAnimationElapsed = 0.0f;
     bIsPlayingReplacementAnimation = true;
-
-    for (int32 Index = 0; Index < Fasteners.Num(); ++Index)
-    {
-        if (Fasteners[Index] && FastenerHomeTransforms.IsValidIndex(Index))
-        {
-            Fasteners[Index]->SetRelativeTransform(FastenerHomeTransforms[Index]);
-            Fasteners[Index]->SetVisibility(true);
-        }
-    }
 
     if (FaultyPartMesh)
     {
@@ -185,24 +283,10 @@ void AWorkshopRepairableItem::TickReplacementAnimation(float DeltaSeconds)
     ReplacementAnimationElapsed += DeltaSeconds;
     const float Progress = FMath::Clamp(ReplacementAnimationElapsed / Duration, 0.0f, 1.0f);
 
-    if (Progress < 0.25f)
+    if (Progress < 0.5f)
     {
-        // Phase 1: rotate and pull the four visible fasteners out of the housing.
-        const float Alpha = FMath::SmoothStep(0.0f, 1.0f, Progress * 4.0f);
-        for (int32 Index = 0; Index < Fasteners.Num(); ++Index)
-        {
-            if (Fasteners[Index] && FastenerHomeTransforms.IsValidIndex(Index))
-            {
-                const FTransform& Home = FastenerHomeTransforms[Index];
-                Fasteners[Index]->SetRelativeLocation(Home.GetLocation() + FastenerRemovalOffset * Alpha);
-                Fasteners[Index]->SetRelativeRotation((Home.GetRotation() * (FastenerUnscrewRotation * Alpha).Quaternion()).Rotator());
-            }
-        }
-    }
-    else if (Progress < 0.5f)
-    {
-        // Phase 2: lift the faulty component clear after the fasteners are removed.
-        const float Alpha = FMath::SmoothStep(0.0f, 1.0f, (Progress - 0.25f) * 4.0f);
+        // Phase 1: lift the faulty component after the player has removed each fastener individually.
+        const float Alpha = FMath::SmoothStep(0.0f, 1.0f, Progress * 2.0f);
         if (FaultyPartMesh)
         {
             FaultyPartMesh->SetRelativeLocation(FMath::Lerp(
@@ -214,13 +298,6 @@ void AWorkshopRepairableItem::TickReplacementAnimation(float DeltaSeconds)
     else
     {
         // Phase 3: hide the removed hardware and slide the replacement into place.
-        for (UStaticMeshComponent* Fastener : Fasteners)
-        {
-            if (Fastener)
-            {
-                Fastener->SetVisibility(false);
-            }
-        }
         if (FaultyPartMesh)
         {
             FaultyPartMesh->SetVisibility(false);
@@ -247,13 +324,6 @@ void AWorkshopRepairableItem::TickReplacementAnimation(float DeltaSeconds)
         {
             ReplacementPartMesh->SetRelativeLocation(ReplacementPartHomeLocation);
             ReplacementPartMesh->SetVisibility(true);
-        }
-        for (UStaticMeshComponent* Fastener : Fasteners)
-        {
-            if (Fastener)
-            {
-                Fastener->SetVisibility(false);
-            }
         }
     }
 }
@@ -282,8 +352,11 @@ void AWorkshopRepairableItem::UpdateVisualState()
             {
                 Fasteners[Index]->SetRelativeTransform(FastenerHomeTransforms[Index]);
                 Fasteners[Index]->SetVisibility(!bIsRepaired && Stage < 2);
+                if (bFastenerRemoved.IsValidIndex(Index)) bFastenerRemoved[Index] = false;
+                if (FastenerRemovalProgress.IsValidIndex(Index)) FastenerRemovalProgress[Index] = 0.0f;
             }
         }
+        RemovedFastenerCount = 0;
     }
 
     if (RepairedPartMesh)
