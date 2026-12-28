@@ -82,6 +82,21 @@ for name, passed in target_checks.items():
 if failed_targets:
     raise SystemExit("Unreal game target checks failed: " + "; ".join(failed_targets))
 
+editor_target = ROOT / "Source" / "WorkshopTycoonEditor.Target.cs"
+if not editor_target.is_file():
+    raise SystemExit("Missing Unreal Editor target: " + str(editor_target))
+editor_target_source = editor_target.read_text(encoding="utf-8")
+editor_target_checks = {
+    "editor target uses TargetType.Editor": "Type = TargetType.Editor;" in editor_target_source,
+    "editor target includes WorkshopTycoon module": 'ExtraModuleNames.Add("WorkshopTycoon");' in editor_target_source,
+    "editor target uses Unreal 5.4 include order": "EngineIncludeOrderVersion.Unreal5_4" in editor_target_source,
+}
+failed_editor_targets = [name for name, passed in editor_target_checks.items() if not passed]
+for name, passed in editor_target_checks.items():
+    print(f"{'PASS' if passed else 'FAIL'}: {name}")
+if failed_editor_targets:
+    raise SystemExit("Unreal Editor target checks failed: " + "; ".join(failed_editor_targets))
+
 player_source = read("Private/WorkshopPlayerCharacter.cpp")
 if '#include "Math/RotationMatrix.h"' not in player_source:
     raise SystemExit("Player character must include Math/RotationMatrix.h explicitly")
