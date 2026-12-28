@@ -39,6 +39,7 @@ jobs:
           required = [
               "Source/WorkshopTycoon/WorkshopTycoon.Build.cs",
               "Source/WorkshopTycoon.Target.cs",
+              "Source/WorkshopTycoonEditor.Target.cs",
               "Source/WorkshopTycoon/Private/WorkshopGameMode.cpp",
               "Source/WorkshopTycoon/Private/WorkshopPlayerCharacter.cpp",
               "Source/WorkshopTycoon/Private/WorkshopEconomyComponent.cpp",
