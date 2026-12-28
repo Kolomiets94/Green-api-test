@@ -8,6 +8,7 @@ on:
   pull_request:
     paths:
       - "workshop-tycoon/**"
+      - ".github/workflows/**"
   workflow_dispatch:
 
 jobs:
@@ -22,20 +23,13 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Validate Unreal project descriptor
-        run: |
-          python - <<'PY'
-          import json
-          from pathlib import Path
-          project = Path("workshop-tycoon/WorkshopTycoon.uproject")
-          data = json.loads(project.read_text(encoding="utf-8"))
-          assert data["EngineAssociation"] == "5.4"
-          assert any(m["Name"] == "WorkshopTycoon" for m in data["Modules"])
-          print("Unreal project descriptor: valid JSON; module and engine version present.")
-          PY
+      - name: Validate Unreal project descriptor and repair source contracts
+        run: python workshop-tycoon/Scripts/validate_source_contracts.py
 
-      - name: Check Python level generator syntax
-        run: python -m py_compile workshop-tycoon/Content/Python/generate_starter_workshop.py
+      - name: Check Python tooling syntax
+        run: |
+          python -m py_compile workshop-tycoon/Content/Python/generate_starter_workshop.py
+          python -m py_compile workshop-tycoon/Scripts/validate_source_contracts.py
 
       - name: Check required project source files
         run: |
@@ -50,6 +44,7 @@ jobs:
               "Source/WorkshopTycoon/Private/WorkshopRepairableItem.cpp",
               "Content/Python/generate_starter_workshop.py",
               "Scripts/build_windows.ps1",
+              "Scripts/validate_source_contracts.py",
           ]
           missing = [p for p in required if not (root / p).is_file()]
           if missing:
