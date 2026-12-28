@@ -12,6 +12,7 @@
 #include "GameFramework/PlayerController.h"
 #include "Components/InputComponent.h"
 #include "InputCoreTypes.h"
+#include "Math/RotationMatrix.h"
 #include "WorkshopInteractionComponent.h"
 #include "WorkshopEconomyComponent.h"
 #include "WorkshopHUDWidget.h"
