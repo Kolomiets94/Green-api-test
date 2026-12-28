@@ -17,6 +17,7 @@ save_header = read("Public/WorkshopSaveGame.h")
 
 checks = {
     "each removed fastener is persisted": "RemovedFastenerMask |= Bit;" in economy and "SaveProgress();" in economy[economy.index("bool UWorkshopEconomyComponent::MarkFastenerRemoved"):economy.index("bool UWorkshopEconomyComponent::SelectRepairTool")],
+    "failed fastener saves roll back in-memory progress": "if (!SaveProgress())" in economy[economy.index("bool UWorkshopEconomyComponent::MarkFastenerRemoved"):economy.index("bool UWorkshopEconomyComponent::SelectRepairTool")] and "RemovedFastenerMask = PreviousMask;" in economy,
     "replacement is blocked until all four fasteners are removed": "RemovedFastenerMask != 0x0F" in economy,
     "repair stages require the selected tool": "SelectedRepairTool != GetRequiredRepairTool()" in economy,
     "jobs cannot complete before the final repair stage": "RepairStep < 3" in economy[economy.index("bool UWorkshopEconomyComponent::CompleteActiveJob"):],
