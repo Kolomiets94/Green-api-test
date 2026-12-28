@@ -15,6 +15,7 @@ The save slot is `WorkshopTycoon_Save01`, using Unreal's local SaveGame slot for
 
 Progress is saved:
 - after accepting a job;
+- after each individual fastener is removed;
 - after completing a job;
 - after purchasing an upgrade;
 - when the economy component ends play.
