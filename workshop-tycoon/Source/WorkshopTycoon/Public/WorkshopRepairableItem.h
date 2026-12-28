@@ -6,6 +6,7 @@
 #include "WorkshopRepairableItem.generated.h"
 
 class UStaticMeshComponent;
+class UPrimitiveComponent;
 class UTextRenderComponent;
 class UWorkshopEconomyComponent;
 
@@ -20,6 +21,7 @@ public:
 
     virtual FText GetInteractionPrompt_Implementation() const override;
     virtual void Interact_Implementation(AActor* InteractingActor) override;
+    void InteractWithComponent(AActor* InteractingActor, UPrimitiveComponent* HitComponent);
     virtual void Tick(float DeltaSeconds) override;
 
 protected:
@@ -80,12 +82,18 @@ private:
     FVector ReplacementPartHomeLocation = FVector::ZeroVector;
     TArray<TObjectPtr<UStaticMeshComponent>> Fasteners;
     TArray<FTransform> FastenerHomeTransforms;
+    TArray<float> FastenerRemovalProgress;
+    TArray<bool> bFastenerRemoved;
+    int32 RemovedFastenerCount = 0;
     float ReplacementAnimationElapsed = 0.0f;
     bool bIsPlayingReplacementAnimation = false;
     bool bIsRepaired = false;
 
     void UpdateVisualState();
     void StartReplacementAnimation();
+    void RemoveTargetedFastener(AActor* InteractingActor, UPrimitiveComponent* HitComponent);
+    void TickFastenerAnimations(float DeltaSeconds);
+    bool AreAllFastenersRemoved() const;
     void TickReplacementAnimation(float DeltaSeconds);
     void SetStatus(const FText& Status);
 };
