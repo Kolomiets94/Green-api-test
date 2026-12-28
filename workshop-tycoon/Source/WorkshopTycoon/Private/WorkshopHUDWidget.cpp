@@ -198,7 +198,13 @@ void UWorkshopHUDWidget::SelectMultimeter()
     if (UWorkshopEconomyComponent* Economy = GetEconomy())
     {
         Economy->SelectRepairTool(EWorkshopRepairTool::Multimeter);
-        if (AWorkshopPlayerCharacter* Player = Cast<AWorkshopPlayerCharacter>(GetOwningPlayer()->GetPawn())) Player->RefreshHeldToolVisual();
+        if (APlayerController* PC = GetOwningPlayer())
+        {
+            if (AWorkshopPlayerCharacter* Player = Cast<AWorkshopPlayerCharacter>(PC->GetPawn()))
+            {
+                Player->RefreshHeldToolVisual();
+            }
+        }
     }
 }
 
