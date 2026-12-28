@@ -56,7 +56,7 @@ Status: **NOT READY FOR SUBMISSION**. This document tracks gates; it does not cl
 - [ ] Product owner explicitly approves pricing and release date, then completes final release actions.
 
 ## Steam fee and timing
-Valve's standard Steam Direct fee is USD 100 (regional equivalent may apply) per product. It is not refundable; it may be recouped after the product reaches the adjusted-gross-revenue threshold under Valve's rules. Valve also documents a 30-day wait after paying the fee before release and a public Coming Soon page for at least two weeks; first-time developers should verify current account-specific requirements in Steamworks. Re-check Valve's current documentation before payment or submission.
+Valve's standard Steam Direct fee is USD 100 (regional equivalent may apply) per product. It is not refundable; it may be recouped after the product reaches the adjusted-gross-revenue threshold under Valve's rules. Valve's current Steam Direct page documents a 21-day wait after paying the fee before release and a public Coming Soon page for at least two weeks. Identity, tax and bank verification may take additional time; first-time developers should verify current account-specific requirements in Steamworks. Re-check Valve's current documentation before payment or submission.
 
 ## Non-negotiable release rule
 Only claim features, languages, platforms, screenshots and system requirements that exist and work in the submitted build. Do not market concept art or planned features as gameplay.
