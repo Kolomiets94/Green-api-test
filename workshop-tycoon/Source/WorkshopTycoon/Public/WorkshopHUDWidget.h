@@ -35,6 +35,9 @@ protected:
     TObjectPtr<UTextBlock> JobText;
 
     UPROPERTY()
+    TObjectPtr<UTextBlock> InteractionPromptText;
+
+    UPROPERTY()
     TObjectPtr<UTextBlock> UpgradeText;
 
     UPROPERTY()
