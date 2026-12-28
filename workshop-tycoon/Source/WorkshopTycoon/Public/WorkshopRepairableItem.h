@@ -37,6 +37,18 @@ protected:
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Workshop|Repair")
     TObjectPtr<UStaticMeshComponent> RepairedPartMesh;
 
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Workshop|Repair|Fasteners")
+    TObjectPtr<UStaticMeshComponent> FastenerOne;
+
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Workshop|Repair|Fasteners")
+    TObjectPtr<UStaticMeshComponent> FastenerTwo;
+
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Workshop|Repair|Fasteners")
+    TObjectPtr<UStaticMeshComponent> FastenerThree;
+
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Workshop|Repair|Fasteners")
+    TObjectPtr<UStaticMeshComponent> FastenerFour;
+
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Workshop|Repair")
     TObjectPtr<UTextRenderComponent> StatusText;
 
@@ -51,6 +63,12 @@ protected:
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Workshop|Repair|Animation")
     FVector ReplacementPartStartOffset = FVector(0.0f, 0.0f, -32.0f);
 
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Workshop|Repair|Animation")
+    FVector FastenerRemovalOffset = FVector(0.0f, 0.0f, 18.0f);
+
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Workshop|Repair|Animation")
+    FRotator FastenerUnscrewRotation = FRotator(0.0f, 0.0f, 720.0f);
+
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Workshop|Repair|Animation", meta = (ClampMin = "0.1"))
     float PartReplacementDuration = 1.2f;
 
@@ -60,6 +78,8 @@ private:
 
     FVector FaultyPartHomeLocation = FVector::ZeroVector;
     FVector ReplacementPartHomeLocation = FVector::ZeroVector;
+    TArray<TObjectPtr<UStaticMeshComponent>> Fasteners;
+    TArray<FTransform> FastenerHomeTransforms;
     float ReplacementAnimationElapsed = 0.0f;
     bool bIsPlayingReplacementAnimation = false;
     bool bIsRepaired = false;
