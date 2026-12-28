@@ -50,9 +50,6 @@ protected:
     void AcceptStarterJob();
 
     UFUNCTION()
-    void PerformRepairStepFromHUD();
-
-    UFUNCTION()
     void SelectInspectionLight();
 
     UFUNCTION()
