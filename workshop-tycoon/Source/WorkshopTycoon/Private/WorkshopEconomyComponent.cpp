@@ -12,6 +12,7 @@ UWorkshopEconomyComponent::UWorkshopEconomyComponent()
     bHasActiveJob = false;
     ActiveJobReward = 0;
     RepairStep = 0;
+    RemovedFastenerMask = 0;
     SelectedRepairTool = EWorkshopRepairTool::InspectionLight;
     ToolQualityLevel = 0;
     WorkshopExpansionLevel = 0;
@@ -28,6 +29,7 @@ void UWorkshopEconomyComponent::BeginPlay()
         ActiveJobTitle = FText::GetEmpty();
         ActiveJobReward = 0;
         RepairStep = 0;
+        RemovedFastenerMask = 0;
         SelectedRepairTool = EWorkshopRepairTool::InspectionLight;
         ToolQualityLevel = 0;
         WorkshopExpansionLevel = 0;
@@ -55,6 +57,7 @@ bool UWorkshopEconomyComponent::SaveProgress()
     SaveObject->ActiveJobTitle = ActiveJobTitle;
     SaveObject->ActiveJobReward = ActiveJobReward;
     SaveObject->RepairStep = RepairStep;
+    SaveObject->RemovedFastenerMask = RemovedFastenerMask & 0x0F;
     SaveObject->ToolQualityLevel = ToolQualityLevel;
     SaveObject->WorkshopExpansionLevel = WorkshopExpansionLevel;
 
@@ -80,6 +83,7 @@ bool UWorkshopEconomyComponent::LoadProgress()
     ActiveJobTitle = SaveObject->ActiveJobTitle;
     ActiveJobReward = FMath::Max(0, SaveObject->ActiveJobReward);
     RepairStep = bHasActiveJob ? FMath::Clamp(SaveObject->RepairStep, 0, 3) : 0;
+    RemovedFastenerMask = (bHasActiveJob && RepairStep == 1) ? (SaveObject->RemovedFastenerMask & 0x0F) : 0;
     SelectedRepairTool = EWorkshopRepairTool::InspectionLight;
     ToolQualityLevel = FMath::Clamp(SaveObject->ToolQualityLevel, 0, 3);
     WorkshopExpansionLevel = FMath::Clamp(SaveObject->WorkshopExpansionLevel, 0, 3);
@@ -96,8 +100,25 @@ bool UWorkshopEconomyComponent::AcceptJob(const FText& JobTitle, int32 Reward)
     ActiveJobTitle = JobTitle;
     ActiveJobReward = Reward;
     RepairStep = 0;
+    RemovedFastenerMask = 0;
     SelectedRepairTool = EWorkshopRepairTool::InspectionLight;
     bHasActiveJob = true;
+    SaveProgress();
+    return true;
+}
+
+bool UWorkshopEconomyComponent::MarkFastenerRemoved(int32 FastenerIndex)
+{
+    if (!bHasActiveJob || RepairStep != 1 || FastenerIndex < 0 || FastenerIndex >= 4)
+    {
+        return false;
+    }
+    const int32 Bit = 1 << FastenerIndex;
+    if ((RemovedFastenerMask & Bit) != 0)
+    {
+        return false;
+    }
+    RemovedFastenerMask |= Bit;
     SaveProgress();
     return true;
 }
@@ -151,6 +172,12 @@ bool UWorkshopEconomyComponent::PerformRepairStep(FText& StepDescription, bool& 
         return false;
     }
 
+    if (RepairStep == 1 && RemovedFastenerMask != 0x0F)
+    {
+        StepDescription = NSLOCTEXT("WorkshopRepair", "RemoveAllFasteners", "Remove all four fasteners before replacing the part.");
+        return false;
+    }
+
     if (SelectedRepairTool != GetRequiredRepairTool())
     {
         const UEnum* ToolEnum = StaticEnum<EWorkshopRepairTool>();
@@ -165,6 +192,10 @@ bool UWorkshopEconomyComponent::PerformRepairStep(FText& StepDescription, bool& 
 
     StepDescription = GetNextRepairStepDescription();
     ++RepairStep;
+    if (RepairStep != 1)
+    {
+        RemovedFastenerMask = 0;
+    }
     if (RepairStep == 3)
     {
         FText CompletedJob;
@@ -200,6 +231,7 @@ bool UWorkshopEconomyComponent::CompleteActiveJob(FText& CompletedJob, int32& Ea
     ActiveJobTitle = FText::GetEmpty();
     ActiveJobReward = 0;
     RepairStep = 0;
+    RemovedFastenerMask = 0;
     SelectedRepairTool = EWorkshopRepairTool::InspectionLight;
     SaveProgress();
     return true;
