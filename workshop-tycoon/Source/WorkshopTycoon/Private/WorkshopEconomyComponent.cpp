@@ -12,6 +12,7 @@ UWorkshopEconomyComponent::UWorkshopEconomyComponent()
     bHasActiveJob = false;
     ActiveJobReward = 0;
     RepairStep = 0;
+    SelectedRepairTool = EWorkshopRepairTool::InspectionLight;
     ToolQualityLevel = 0;
     WorkshopExpansionLevel = 0;
 }
@@ -27,6 +28,7 @@ void UWorkshopEconomyComponent::BeginPlay()
         ActiveJobTitle = FText::GetEmpty();
         ActiveJobReward = 0;
         RepairStep = 0;
+        SelectedRepairTool = EWorkshopRepairTool::InspectionLight;
         ToolQualityLevel = 0;
         WorkshopExpansionLevel = 0;
         SaveProgress();
@@ -78,6 +80,7 @@ bool UWorkshopEconomyComponent::LoadProgress()
     ActiveJobTitle = SaveObject->ActiveJobTitle;
     ActiveJobReward = FMath::Max(0, SaveObject->ActiveJobReward);
     RepairStep = bHasActiveJob ? FMath::Clamp(SaveObject->RepairStep, 0, 3) : 0;
+    SelectedRepairTool = EWorkshopRepairTool::InspectionLight;
     ToolQualityLevel = FMath::Clamp(SaveObject->ToolQualityLevel, 0, 3);
     WorkshopExpansionLevel = FMath::Clamp(SaveObject->WorkshopExpansionLevel, 0, 3);
     return true;
@@ -93,9 +96,35 @@ bool UWorkshopEconomyComponent::AcceptJob(const FText& JobTitle, int32 Reward)
     ActiveJobTitle = JobTitle;
     ActiveJobReward = Reward;
     RepairStep = 0;
+    SelectedRepairTool = EWorkshopRepairTool::InspectionLight;
     bHasActiveJob = true;
     SaveProgress();
     return true;
+}
+
+bool UWorkshopEconomyComponent::SelectRepairTool(EWorkshopRepairTool Tool)
+{
+    switch (Tool)
+    {
+    case EWorkshopRepairTool::InspectionLight:
+    case EWorkshopRepairTool::SocketWrench:
+    case EWorkshopRepairTool::Multimeter:
+        SelectedRepairTool = Tool;
+        return true;
+    default:
+        return false;
+    }
+}
+
+EWorkshopRepairTool UWorkshopEconomyComponent::GetRequiredRepairTool() const
+{
+    switch (RepairStep)
+    {
+    case 0: return EWorkshopRepairTool::InspectionLight;
+    case 1: return EWorkshopRepairTool::SocketWrench;
+    case 2: return EWorkshopRepairTool::Multimeter;
+    default: return EWorkshopRepairTool::InspectionLight;
+    }
 }
 
 FText UWorkshopEconomyComponent::GetNextRepairStepDescription() const
@@ -118,6 +147,18 @@ bool UWorkshopEconomyComponent::PerformRepairStep(FText& StepDescription, bool& 
     EarnedAmount = 0;
     if (!bHasActiveJob || RepairStep >= 3)
     {
+        return false;
+    }
+
+    if (SelectedRepairTool != GetRequiredRepairTool())
+    {
+        const UEnum* ToolEnum = StaticEnum<EWorkshopRepairTool>();
+        const FText RequiredToolName = ToolEnum
+            ? ToolEnum->GetDisplayNameTextByValue(static_cast<int64>(GetRequiredRepairTool()))
+            : FText::FromString(TEXT("the correct tool"));
+        StepDescription = FText::Format(
+            NSLOCTEXT("WorkshopRepair", "WrongTool", "Wrong tool. Select {0} for this stage."),
+            RequiredToolName);
         return false;
     }
 
@@ -158,6 +199,7 @@ bool UWorkshopEconomyComponent::CompleteActiveJob(FText& CompletedJob, int32& Ea
     ActiveJobTitle = FText::GetEmpty();
     ActiveJobReward = 0;
     RepairStep = 0;
+    SelectedRepairTool = EWorkshopRepairTool::InspectionLight;
     SaveProgress();
     return true;
 }
