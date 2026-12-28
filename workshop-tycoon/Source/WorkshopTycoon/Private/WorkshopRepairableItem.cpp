@@ -4,8 +4,6 @@
 #include "Components/TextRenderComponent.h"
 #include "Engine/Engine.h"
 #include "Engine/World.h"
-#include "GameFramework/Pawn.h"
-#include "GameFramework/PlayerController.h"
 #include "WorkshopEconomyComponent.h"
 #include "WorkshopPlayerCharacter.h"
 
@@ -27,6 +25,17 @@ AWorkshopRepairableItem::AWorkshopRepairableItem()
     RepairedPartMesh->SetupAttachment(ItemMesh);
     RepairedPartMesh->SetVisibility(false);
 
+    FastenerOne = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("FastenerOne"));
+    FastenerOne->SetupAttachment(ItemMesh);
+    FastenerTwo = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("FastenerTwo"));
+    FastenerTwo->SetupAttachment(ItemMesh);
+    FastenerThree = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("FastenerThree"));
+    FastenerThree->SetupAttachment(ItemMesh);
+    FastenerFour = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("FastenerFour"));
+    FastenerFour->SetupAttachment(ItemMesh);
+
+    Fasteners = { FastenerOne, FastenerTwo, FastenerThree, FastenerFour };
+
     StatusText = CreateDefaultSubobject<UTextRenderComponent>(TEXT("RepairStatusText"));
     StatusText->SetupAttachment(ItemMesh);
     StatusText->SetRelativeLocation(FVector(0.0f, 0.0f, 65.0f));
@@ -39,8 +48,15 @@ AWorkshopRepairableItem::AWorkshopRepairableItem()
 void AWorkshopRepairableItem::BeginPlay()
 {
     Super::BeginPlay();
+
     FaultyPartHomeLocation = FaultyPartMesh->GetRelativeLocation();
     ReplacementPartHomeLocation = ReplacementPartMesh->GetRelativeLocation();
+    FastenerHomeTransforms.Reset();
+    for (UStaticMeshComponent* Fastener : Fasteners)
+    {
+        FastenerHomeTransforms.Add(Fastener ? Fastener->GetRelativeTransform() : FTransform::Identity);
+    }
+
     UpdateVisualState();
 }
 
@@ -63,10 +79,6 @@ FText AWorkshopRepairableItem::GetInteractionPrompt_Implementation() const
     }
 
     const UEnum* ToolEnum = StaticEnum<EWorkshopRepairTool>();
-    const FText RequiredTool = ToolEnum
-        ? ToolEnum->GetDisplayNameTextByValue(static_cast<int64>(CachedEconomy->GetRequiredRepairTool()))
-        : FText::FromString(TEXT("required tool"));
-
     return FText::Format(
         NSLOCTEXT("WorkshopRepairableItem", "UseItemWithTool", "Repair {0} — {1} | Select: {2}"),
         ItemName,
@@ -146,6 +158,15 @@ void AWorkshopRepairableItem::StartReplacementAnimation()
     ReplacementAnimationElapsed = 0.0f;
     bIsPlayingReplacementAnimation = true;
 
+    for (int32 Index = 0; Index < Fasteners.Num(); ++Index)
+    {
+        if (Fasteners[Index] && FastenerHomeTransforms.IsValidIndex(Index))
+        {
+            Fasteners[Index]->SetRelativeTransform(FastenerHomeTransforms[Index]);
+            Fasteners[Index]->SetVisibility(true);
+        }
+    }
+
     if (FaultyPartMesh)
     {
         FaultyPartMesh->SetRelativeLocation(FaultyPartHomeLocation);
@@ -164,10 +185,24 @@ void AWorkshopRepairableItem::TickReplacementAnimation(float DeltaSeconds)
     ReplacementAnimationElapsed += DeltaSeconds;
     const float Progress = FMath::Clamp(ReplacementAnimationElapsed / Duration, 0.0f, 1.0f);
 
-    // First half: pull the faulty component out. Second half: slide the new part in.
-    if (Progress < 0.5f)
+    if (Progress < 0.25f)
     {
-        const float Alpha = FMath::SmoothStep(0.0f, 1.0f, Progress * 2.0f);
+        // Phase 1: rotate and pull the four visible fasteners out of the housing.
+        const float Alpha = FMath::SmoothStep(0.0f, 1.0f, Progress * 4.0f);
+        for (int32 Index = 0; Index < Fasteners.Num(); ++Index)
+        {
+            if (Fasteners[Index] && FastenerHomeTransforms.IsValidIndex(Index))
+            {
+                const FTransform& Home = FastenerHomeTransforms[Index];
+                Fasteners[Index]->SetRelativeLocation(Home.GetLocation() + FastenerRemovalOffset * Alpha);
+                Fasteners[Index]->SetRelativeRotation((Home.GetRotation() * FastenerUnscrewRotation.Quaternion() * Alpha).Rotator());
+            }
+        }
+    }
+    else if (Progress < 0.5f)
+    {
+        // Phase 2: lift the faulty component clear after the fasteners are removed.
+        const float Alpha = FMath::SmoothStep(0.0f, 1.0f, (Progress - 0.25f) * 4.0f);
         if (FaultyPartMesh)
         {
             FaultyPartMesh->SetRelativeLocation(FMath::Lerp(
@@ -178,6 +213,14 @@ void AWorkshopRepairableItem::TickReplacementAnimation(float DeltaSeconds)
     }
     else
     {
+        // Phase 3: hide the removed hardware and slide the replacement into place.
+        for (UStaticMeshComponent* Fastener : Fasteners)
+        {
+            if (Fastener)
+            {
+                Fastener->SetVisibility(false);
+            }
+        }
         if (FaultyPartMesh)
         {
             FaultyPartMesh->SetVisibility(false);
@@ -205,6 +248,13 @@ void AWorkshopRepairableItem::TickReplacementAnimation(float DeltaSeconds)
             ReplacementPartMesh->SetRelativeLocation(ReplacementPartHomeLocation);
             ReplacementPartMesh->SetVisibility(true);
         }
+        for (UStaticMeshComponent* Fastener : Fasteners)
+        {
+            if (Fastener)
+            {
+                Fastener->SetVisibility(false);
+            }
+        }
     }
 }
 
@@ -226,7 +276,16 @@ void AWorkshopRepairableItem::UpdateVisualState()
             ReplacementPartMesh->SetRelativeLocation(ReplacementPartHomeLocation);
             ReplacementPartMesh->SetVisibility(!bIsRepaired && Stage >= 2);
         }
+        for (int32 Index = 0; Index < Fasteners.Num(); ++Index)
+        {
+            if (Fasteners[Index] && FastenerHomeTransforms.IsValidIndex(Index))
+            {
+                Fasteners[Index]->SetRelativeTransform(FastenerHomeTransforms[Index]);
+                Fasteners[Index]->SetVisibility(!bIsRepaired && Stage < 2);
+            }
+        }
     }
+
     if (RepairedPartMesh)
     {
         RepairedPartMesh->SetVisibility(bIsRepaired);
@@ -240,7 +299,7 @@ void AWorkshopRepairableItem::UpdateVisualState()
     {
         SetStatus(Stage == 0
             ? NSLOCTEXT("WorkshopRepairableItem", "StateDamaged", "DAMAGED — INSPECT")
-            : NSLOCTEXT("WorkshopRepairableItem", "StateInspected", "INSPECTED — REPLACE PART"));
+            : NSLOCTEXT("WorkshopRepairableItem", "StateInspected", "INSPECTED — REMOVE FASTENERS"));
     }
     else
     {
