@@ -1,64 +1,62 @@
 # Unreal Engine Project Bootstrap
 
-## Current repository status
+## Project shell now in the repository
 
-This repository contains Unreal Engine C++ source scaffolding and documentation. It is not yet a complete Unreal project:
-- No `.uproject` descriptor is committed.
-- No generated Visual Studio project files or packaged Windows build are committed.
-- No production workshop level, final mesh library, sound bank, or animation library is included.
-- The C++ source has not been compiled or runtime-tested in this environment.
+- `WorkshopTycoon.uproject` targets Unreal Engine **5.4**.
+- `Source/WorkshopTycoon.Target.cs` and `WorkshopTycoonEditor.Target.cs` define Game and Editor targets.
+- `AWorkshopGameMode` selects `AWorkshopPlayerCharacter` as the default pawn.
+- `Config/DefaultInput.ini` maps WASD, mouse look and E interaction; Escape and Tab are bound in the character code.
+- `Content/Python/generate_starter_workshop.py` generates a primitive test level in the Unreal Editor.
 
-## Required host environment
+This is a bootstrap shell, not a verified build. The source has not yet been compiled against an installed engine.
 
-1. Install a supported Unreal Engine 5 version through Epic Games Launcher.
-2. Install the matching C++ toolchain for that UE version (Visual Studio with the game development workload on Windows).
-3. Create a **Games → Blank → C++** project named `WorkshopTycoon`.
-4. Target Desktop. Use Scalable quality for initial development.
-5. Close the editor and copy this repository's `Source/WorkshopTycoon` directory into the generated project's `Source/` directory.
-6. Ensure the generated project's module name is `WorkshopTycoon` and its target files include the module.
-7. Regenerate project files, compile the Development Editor target, and open the project.
-8. Fix all compile errors against the selected UE5 minor version before adding content.
+## Build the editor target
 
-## Source systems currently represented
+1. Install Unreal Engine 5.4 through Epic Games Launcher.
+2. On Windows, install Visual Studio with the C++ game-development workload and the Windows SDK required by UE 5.4.
+3. Clone the repository and open `WorkshopTycoon.uproject`.
+4. Allow Unreal to generate IDE project files, or use the context menu's Generate Visual Studio project files command.
+5. Build `WorkshopTycoonEditor` in Development Editor / Win64.
+6. Open the project. Resolve all compile or UHT errors before content work.
 
-- First-person player character, camera, interaction component and interactable interface.
-- Workbench and repairable-item actors.
-- Job/economy component with job progression and upgrades.
-- Save-game class for local progression.
-- Native C++ HUD and pause menu.
-- Repair stages, tool selection and first-person tool/arms animation hooks.
-- Configurable repairable-part and fastener visual components.
+## Generate a starter workshop blockout
 
-The exact behavior and editor setup for each system is documented in the relevant files under `docs/`.
+1. In Unreal Editor, enable **Python Editor Script Plugin** if it is not already enabled, then restart the editor if requested.
+2. Open the Output Log and switch to the Python console.
+3. Run the script at `Content/Python/generate_starter_workshop.py` (use its absolute local path in the `py` command).
+4. The script creates and saves `/Game/Maps/Workshop`, with floor/walls, simple work areas, PlayerStart, workbench, job board, upgrade station and a repairable test unit.
+5. Open the generated map and use Play-in-Editor. Inspect the actors and collision; the script uses engine cube/cylinder meshes as temporary greybox geometry.
 
-## First integration pass
+If the Python script reports an API/property error, fix it for the installed editor version and commit the corrected script. The script has not been executed in this environment.
 
-- [ ] Build the module in Development Editor.
-- [ ] Create a test map and GameMode using the player character.
-- [ ] Configure input mappings for movement, look, interaction, pause and tool selection.
-- [ ] Place a workbench, job board, upgrade station and repairable item.
-- [ ] Assign placeholder meshes to all visible components; verify missing optional meshes do not crash.
-- [ ] Configure the required tool meshes, first-person arms skeletal mesh, hand sockets and animation montages.
-- [ ] Run one full job using in-world interactions (not only HUD buttons).
-- [ ] Save, restart the game and verify restored job/economy state.
-- [ ] Record any version-specific compiler/runtime issues and fix them before content production.
+## First integration test
+
+- [ ] Editor target compiles with no errors.
+- [ ] Generated map opens and Play-in-Editor starts at PlayerStart.
+- [ ] WASD and mouse look work; E interacts; Escape pauses; Tab toggles UI interaction.
+- [ ] Accept one order and complete the repair sequence using in-world targets.
+- [ ] Verify correct-tool gating and fastener selection/removal.
+- [ ] Verify reward, upgrade purchase and HUD update.
+- [ ] Save, restart PIE/game and verify progression restore.
+- [ ] Test missing optional meshes and missing montages without crashes.
+- [ ] Record and fix any runtime warnings or softlocks.
 
 ## Packaging baseline
 
-Do not create a Steam depot until a packaged build is verified:
-1. Set a Shipping configuration for Windows 64-bit.
-2. Configure project name, version, icon, splash screen, input, maps and packaging settings.
-3. Package a Development build first for debugging, then Shipping.
-4. Test the packaged build on a clean Windows machine without the editor.
-5. Verify launch, exit, save/load, graphics settings, input focus and all advertised gameplay.
-6. Keep build artifacts and large binary assets out of Git unless there is a deliberate LFS/release-artifact policy.
+Do not upload a Steam depot until a packaged build is verified:
+1. Set a Windows 64-bit Shipping configuration.
+2. Configure project version, maps, icon, splash, input and packaging.
+3. Package Development first for debugging, then Shipping.
+4. Test on a clean Windows PC without Unreal Editor installed.
+5. Verify launch/exit, save/load, input, display settings, performance and every advertised feature.
+6. Keep large binaries out of Git unless Git LFS or a release-artifact policy is intentionally configured.
 
-## Known integration risks
+## Known limitations
 
-- UE5 APIs can differ between minor versions; this code must be compiled against one pinned version.
-- Native HUD controls are prototype UI and need accessibility, resolution and input testing.
-- Meshes, materials, collision, sockets and montages must be assigned in editor content.
-- Save compatibility/version migration is not yet a release-grade guarantee.
-- Steamworks integration, achievements, cloud saves, controller support, localization and crash reporting are not confirmed implemented.
+- UE5 minor versions can change APIs; this project is currently pinned to 5.4 and may require migration for a different engine version.
+- The greybox generator is editor-only and uses primitive placeholder geometry.
+- Production meshes, materials, collision tuning, skeletal arms, hand sockets, tool meshes, montages, sound and music are not included.
+- Native HUD is prototype UI and needs resolution, accessibility and input testing.
+- Save migration, Steamworks, achievements, cloud saves, controller support, localization and crash reporting are not confirmed implemented.
 
-See `STEAM_RELEASE_PLAN.md` for the release gates. Never describe a source-only milestone as a finished or Steam-ready game.
+See `STEAM_RELEASE_PLAN.md`. Never describe source-only or greybox milestones as a finished Steam-ready game.
