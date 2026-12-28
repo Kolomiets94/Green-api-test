@@ -48,6 +48,13 @@ void UWorkshopHUDWidget::NativeConstruct()
     JobText = WorkshopUI::MakeText(WidgetTree, TEXT("JOB  No active job"), 18);
     StatusPanel->AddChildToVerticalBox(BalanceText);
     StatusPanel->AddChildToVerticalBox(JobText);
+
+    UButton* AcceptJobButton = WorkshopUI::MakeButton(WidgetTree, StatusPanel, TEXT("Accept starter order  -  +$40"));
+    AcceptJobButton->OnClicked.AddDynamic(this, &UWorkshopHUDWidget::AcceptStarterJob);
+    UButton* CompleteJobButton = WorkshopUI::MakeButton(WidgetTree, StatusPanel, TEXT("Complete active order"));
+    CompleteJobButton->OnClicked.AddDynamic(this, &UWorkshopHUDWidget::CompleteCurrentJob);
+    UButton* SaveButton = WorkshopUI::MakeButton(WidgetTree, StatusPanel, TEXT("Save progress"));
+    SaveButton->OnClicked.AddDynamic(this, &UWorkshopHUDWidget::SaveProgressFromHUD);
     if (UCanvasPanelSlot* Slot = RootCanvas->AddChildToCanvas(StatusPanel))
     {
         Slot->SetPosition(FVector2D(28.0f, 24.0f));
@@ -120,6 +127,44 @@ UWorkshopEconomyComponent* UWorkshopHUDWidget::GetEconomy()
         }
     }
     return CachedEconomy;
+}
+
+void UWorkshopHUDWidget::AcceptStarterJob()
+{
+    if (UWorkshopEconomyComponent* Economy = GetEconomy())
+    {
+        if (!Economy->AcceptJob(FText::FromString(TEXT("Repair a customer toolbox")), 40))
+        {
+            UE_LOG(LogTemp, Log, TEXT("Cannot accept order: finish the current order first."));
+        }
+    }
+}
+
+void UWorkshopHUDWidget::CompleteCurrentJob()
+{
+    if (UWorkshopEconomyComponent* Economy = GetEconomy())
+    {
+        FText CompletedJob;
+        int32 EarnedAmount = 0;
+        if (!Economy->CompleteActiveJob(CompletedJob, EarnedAmount))
+        {
+            UE_LOG(LogTemp, Log, TEXT("There is no active order to complete."));
+        }
+        else
+        {
+            UE_LOG(LogTemp, Log, TEXT("Order completed: %s. Earned $%d."),
+                *CompletedJob.ToString(), EarnedAmount);
+        }
+    }
+}
+
+void UWorkshopHUDWidget::SaveProgressFromHUD()
+{
+    if (UWorkshopEconomyComponent* Economy = GetEconomy())
+    {
+        const bool bSaved = Economy->SaveProgress();
+        UE_LOG(LogTemp, Log, TEXT("Workshop save %s."), bSaved ? TEXT("completed") : TEXT("failed"));
+    }
 }
 
 void UWorkshopHUDWidget::BuyToolUpgrade()
