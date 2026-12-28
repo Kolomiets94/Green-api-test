@@ -1,6 +1,8 @@
 #include "WorkshopInteractionComponent.h"
 
 #include "WorkshopInteractable.h"
+#include "WorkshopRepairableItem.h"
+#include "Components/PrimitiveComponent.h"
 #include "Engine/World.h"
 #include "GameFramework/Actor.h"
 
@@ -10,7 +12,7 @@ UWorkshopInteractionComponent::UWorkshopInteractionComponent()
     TraceDistance = 300.0f;
 }
 
-AActor* UWorkshopInteractionComponent::FindInteractable() const
+AActor* UWorkshopInteractionComponent::FindInteractable(UPrimitiveComponent** OutHitComponent) const
 {
     const AActor* Owner = GetOwner();
     if (!IsValid(Owner))
@@ -32,6 +34,11 @@ AActor* UWorkshopInteractionComponent::FindInteractable() const
         return nullptr;
     }
 
+    if (OutHitComponent)
+    {
+        *OutHitComponent = Hit.GetComponent();
+    }
+
     AActor* HitActor = Hit.GetActor();
     return IsValid(HitActor) && HitActor->GetClass()->ImplementsInterface(UWorkshopInteractable::StaticClass())
         ? HitActor
@@ -40,12 +47,20 @@ AActor* UWorkshopInteractionComponent::FindInteractable() const
 
 void UWorkshopInteractionComponent::Interact()
 {
-    AActor* Target = FindInteractable();
+    UPrimitiveComponent* HitComponent = nullptr;
+    AActor* Target = FindInteractable(&HitComponent);
     AActor* Owner = GetOwner();
 
     if (IsValid(Target) && IsValid(Owner))
     {
-        IWorkshopInteractable::Execute_Interact(Target, Owner);
+        if (AWorkshopRepairableItem* Repairable = Cast<AWorkshopRepairableItem>(Target))
+        {
+            Repairable->InteractWithComponent(Owner, HitComponent);
+        }
+        else
+        {
+            IWorkshopInteractable::Execute_Interact(Target, Owner);
+        }
     }
 }
 
