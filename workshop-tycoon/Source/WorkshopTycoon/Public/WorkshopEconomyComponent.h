@@ -4,7 +4,14 @@
 #include "Components/ActorComponent.h"
 #include "WorkshopEconomyComponent.generated.h"
 
-/** Owns the player's prototype cash balance and one active job. */
+UENUM(BlueprintType)
+enum class EWorkshopUpgradeType : uint8
+{
+    ToolQuality UMETA(DisplayName = "Precision Tool Kit"),
+    WorkshopExpansion UMETA(DisplayName = "Workshop Expansion")
+};
+
+/** Owns prototype cash, one active job, and permanent session upgrades. */
 UCLASS(ClassGroup=(Workshop), meta=(BlueprintSpawnableComponent))
 class WORKSHOPTYCOON_API UWorkshopEconomyComponent : public UActorComponent
 {
@@ -19,14 +26,20 @@ public:
     UFUNCTION(BlueprintCallable, Category = "Workshop|Economy")
     bool CompleteActiveJob(FText& CompletedJob, int32& EarnedAmount);
 
+    UFUNCTION(BlueprintCallable, Category = "Workshop|Economy")
+    bool PurchaseUpgrade(EWorkshopUpgradeType UpgradeType, int32 Cost);
+
     UFUNCTION(BlueprintPure, Category = "Workshop|Economy")
     int32 GetBalance() const { return Balance; }
 
-    UFUNCTION(BlueprintPure, Category = "Workshop|Economy")
+    UFUNCTION(BlueprintPure, Category = "Workshop|Jobs")
     bool HasActiveJob() const { return bHasActiveJob; }
 
-    UFUNCTION(BlueprintPure, Category = "Workshop|Economy")
+    UFUNCTION(BlueprintPure, Category = "Workshop|Jobs")
     FText GetActiveJobTitle() const { return ActiveJobTitle; }
+
+    UFUNCTION(BlueprintPure, Category = "Workshop|Upgrades")
+    int32 GetUpgradeLevel(EWorkshopUpgradeType UpgradeType) const;
 
 protected:
     virtual void BeginPlay() override;
@@ -45,4 +58,10 @@ protected:
 
     UPROPERTY(VisibleInstanceOnly, BlueprintReadOnly, Category = "Workshop|Jobs")
     int32 ActiveJobReward;
+
+    UPROPERTY(VisibleInstanceOnly, BlueprintReadOnly, Category = "Workshop|Upgrades")
+    int32 ToolQualityLevel;
+
+    UPROPERTY(VisibleInstanceOnly, BlueprintReadOnly, Category = "Workshop|Upgrades")
+    int32 WorkshopExpansionLevel;
 };
