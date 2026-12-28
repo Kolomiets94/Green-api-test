@@ -147,6 +147,7 @@ bool UWorkshopEconomyComponent::PerformRepairStep(FText& StepDescription, bool& 
     EarnedAmount = 0;
     if (!bHasActiveJob || RepairStep >= 3)
     {
+        StepDescription = GetNextRepairStepDescription();
         return false;
     }
 
