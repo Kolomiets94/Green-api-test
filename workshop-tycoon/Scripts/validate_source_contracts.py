@@ -16,6 +16,7 @@ repair_item = read("Private/WorkshopRepairableItem.cpp")
 interaction = read("Private/WorkshopInteractionComponent.cpp")
 hud = read("Private/WorkshopHUDWidget.cpp")
 upgrade_station = read("Private/WorkshopUpgradeStation.cpp")
+job_board = read("Private/WorkshopJobBoard.cpp")
 save_header = read("Public/WorkshopSaveGame.h")
 
 checks = {
@@ -48,6 +49,8 @@ checks = {
     "active orders for already completed repair targets are discarded": "if (bHasActiveJob && CompletedRepairItemIds.Contains(ActiveJobItemId))" in economy and "bHasActiveJob = false;" in economy[economy.index("if (bHasActiveJob && CompletedRepairItemIds.Contains(ActiveJobItemId))"):economy.index("ActiveJobTitle = bHasActiveJob ? SaveObject->ActiveJobTitle") ] and "ActiveJobItemId = NAME_None;" in economy[economy.index("if (bHasActiveJob && CompletedRepairItemIds.Contains(ActiveJobItemId))"):economy.index("ActiveJobTitle = bHasActiveJob ? SaveObject->ActiveJobTitle")],
     "repairable actors reject orders for a different item": "WrongRepairTarget" in repair_item and "HasActiveJobForItem(RepairItemId)" in repair_item,
     "job board offers the next incomplete repair item": "GetNextAvailableOffer" in read("Private/WorkshopJobBoard.cpp") and "AcceptRepairJob(Offer->RepairItemId, Offer->JobTitle, Offer->Reward)" in read("Private/WorkshopJobBoard.cpp") and "IsRepairItemIdCompleted(Offer.RepairItemId)" in read("Private/WorkshopJobBoard.cpp"),
+    "job board skips invalid and duplicate configured offers": "Offer.RepairItemId.IsNone()" in job_board and "Offer.JobTitle.IsEmpty()" in job_board and "Offer.Reward < 0" in job_board and "SeenRepairItemIds.Contains(Offer.RepairItemId)" in job_board and "SeenRepairItemIds.Add(Offer.RepairItemId);" in job_board,
+    "job board warns when configured offers are invalid": "Skipping invalid or duplicate workshop job offer" in job_board,
     "fourth fastener advances repair to replacement stage": "if (AreAllFastenersRemoved())" in repair_item and "Economy->PerformRepairStep(StepDescription, bJobCompleted, EarnedAmount)" in repair_item and "StartReplacementAnimation();" in repair_item,
     "jobs cannot complete before the final repair stage": "RepairStep < 3" in economy[economy.index("bool UWorkshopEconomyComponent::CompleteActiveJob"):],
     "save data persists completed repair target state": "bRepairItemCompleted" in save_header and "bRepairItemCompleted" in economy,
