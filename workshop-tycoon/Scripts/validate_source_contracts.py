@@ -35,7 +35,7 @@ checks = {
     "replacement animation must finish before testing can proceed": "if (bIsPlayingReplacementAnimation)" in repair_item and "ReplacementInProgressPrompt" in repair_item and "Installing replacement component — please wait" in repair_item,
     "job board reports order outcomes through player HUD": "ShowPlayerFeedback(Message, true)" in read("Private/WorkshopJobBoard.cpp") and "ShowPlayerFeedback(Message)" in read("Private/WorkshopJobBoard.cpp"),
     "upgrade station reports purchase outcomes through player HUD": "ShowPlayerFeedback(Message, true)" in upgrade_station and "ShowPlayerFeedback(Message)" in upgrade_station,
-    "upgrade station prompt reflects maxed and unaffordable states": "UpgradeAlreadyMaxedPrompt" in upgrade_station and "UpgradeUnaffordablePrompt" in upgrade_station and "UpgradeCost - Economy->GetBalance()" in upgrade_station,
+    "upgrade station prompt reflects maxed and unaffordable states": "UpgradeAlreadyMaxedPrompt" in upgrade_station and "UpgradeUnaffordablePrompt" in upgrade_station and "const int64 Shortfall = static_cast<int64>(UpgradeCost) - static_cast<int64>(Economy->GetBalance());" in upgrade_station,
     "upgrade station rejects invalid configured prices": "if (UpgradeCost <= 0)" in upgrade_station and "UpgradeInvalidCostPrompt" in upgrade_station and "UpgradeInvalidCost" in upgrade_station,
     "upgrade station computes affordability shortfall with 64-bit arithmetic": "const int64 Shortfall = static_cast<int64>(UpgradeCost) - static_cast<int64>(Economy->GetBalance());" in upgrade_station,
     "upgrade purchase feedback formats the resulting balance": "{0} purchased — level {1}, balance {2}" in upgrade_station,
