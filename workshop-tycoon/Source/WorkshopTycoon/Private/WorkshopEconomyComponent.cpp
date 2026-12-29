@@ -11,6 +11,8 @@ UWorkshopEconomyComponent::UWorkshopEconomyComponent()
     Balance = 0;
     bHasActiveJob = false;
     bRepairItemCompleted = false;
+    ActiveJobItemId = NAME_None;
+    CompletedRepairItemIds.Reset();
     ActiveJobReward = 0;
     RepairStep = 0;
     RemovedFastenerMask = 0;
@@ -28,6 +30,8 @@ void UWorkshopEconomyComponent::BeginPlay()
         Balance = StartingBalance;
         bHasActiveJob = false;
         bRepairItemCompleted = false;
+        ActiveJobItemId = NAME_None;
+        CompletedRepairItemIds.Reset();
         ActiveJobTitle = FText::GetEmpty();
         ActiveJobReward = 0;
         RepairStep = 0;
@@ -56,7 +60,9 @@ bool UWorkshopEconomyComponent::SaveProgress()
 
     SaveObject->Balance = Balance;
     SaveObject->bHasActiveJob = bHasActiveJob;
-    SaveObject->bRepairItemCompleted = bRepairItemCompleted;
+    SaveObject->bRepairItemCompleted = false; // New saves persist completion by item ID.
+    SaveObject->ActiveJobItemId = ActiveJobItemId;
+    SaveObject->CompletedRepairItemIds = CompletedRepairItemIds;
     SaveObject->ActiveJobTitle = ActiveJobTitle;
     SaveObject->ActiveJobReward = ActiveJobReward;
     SaveObject->RepairStep = RepairStep;
@@ -84,6 +90,17 @@ bool UWorkshopEconomyComponent::LoadProgress()
     Balance = FMath::Max(0, SaveObject->Balance);
     bHasActiveJob = SaveObject->bHasActiveJob;
     bRepairItemCompleted = SaveObject->bRepairItemCompleted;
+    ActiveJobItemId = bHasActiveJob ? SaveObject->ActiveJobItemId : NAME_None;
+    CompletedRepairItemIds = SaveObject->CompletedRepairItemIds;
+    if (bHasActiveJob && ActiveJobItemId.IsNone())
+    {
+        ActiveJobItemId = FName(TEXT("Toolbox"));
+    }
+    if (bRepairItemCompleted && !CompletedRepairItemIds.Contains(FName(TEXT("Toolbox"))))
+    {
+        // Migrate old single-item saves to the stable Toolbox item ID.
+        CompletedRepairItemIds.Add(FName(TEXT("Toolbox")));
+    }
     ActiveJobTitle = SaveObject->ActiveJobTitle;
     ActiveJobReward = FMath::Max(0, SaveObject->ActiveJobReward);
     RepairStep = bHasActiveJob ? FMath::Clamp(SaveObject->RepairStep, 0, 3) : 0;
@@ -96,7 +113,12 @@ bool UWorkshopEconomyComponent::LoadProgress()
 
 bool UWorkshopEconomyComponent::AcceptJob(const FText& JobTitle, int32 Reward)
 {
-    if (bHasActiveJob || JobTitle.IsEmpty() || Reward < 0)
+    return AcceptRepairJob(FName(TEXT("Toolbox")), JobTitle, Reward);
+}
+
+bool UWorkshopEconomyComponent::AcceptRepairJob(FName RepairItemId, const FText& JobTitle, int32 Reward)
+{
+    if (bHasActiveJob || RepairItemId.IsNone() || CompletedRepairItemIds.Contains(RepairItemId) || JobTitle.IsEmpty() || Reward < 0)
     {
         return false;
     }
@@ -108,7 +130,9 @@ bool UWorkshopEconomyComponent::AcceptJob(const FText& JobTitle, int32 Reward)
     const EWorkshopRepairTool PreviousTool = SelectedRepairTool;
     const bool bPreviousActiveJob = bHasActiveJob;
     const bool bPreviousRepairCompleted = bRepairItemCompleted;
+    const FName PreviousItemId = ActiveJobItemId;
 
+    ActiveJobItemId = RepairItemId;
     ActiveJobTitle = JobTitle;
     ActiveJobReward = Reward;
     RepairStep = 0;
@@ -125,9 +149,15 @@ bool UWorkshopEconomyComponent::AcceptJob(const FText& JobTitle, int32 Reward)
         SelectedRepairTool = PreviousTool;
         bHasActiveJob = bPreviousActiveJob;
         bRepairItemCompleted = bPreviousRepairCompleted;
+        ActiveJobItemId = PreviousItemId;
         return false;
     }
     return true;
+}
+
+bool UWorkshopEconomyComponent::HasActiveJobForItem(FName RepairItemId) const
+{
+    return bHasActiveJob && !RepairItemId.IsNone() && ActiveJobItemId == RepairItemId;
 }
 
 bool UWorkshopEconomyComponent::MarkFastenerRemoved(int32 FastenerIndex)
@@ -263,6 +293,8 @@ bool UWorkshopEconomyComponent::CompleteActiveJob(FText& CompletedJob, int32& Ea
     const int32 PreviousBalance = Balance;
     const bool bPreviousActiveJob = bHasActiveJob;
     const bool bPreviousRepairCompleted = bRepairItemCompleted;
+    const FName PreviousItemId = ActiveJobItemId;
+    const TArray<FName> PreviousCompletedItems = CompletedRepairItemIds;
     const FText PreviousTitle = ActiveJobTitle;
     const int32 PreviousReward = ActiveJobReward;
     const int32 PreviousStep = RepairStep;
@@ -277,6 +309,11 @@ bool UWorkshopEconomyComponent::CompleteActiveJob(FText& CompletedJob, int32& Ea
 
     bHasActiveJob = false;
     bRepairItemCompleted = true;
+    if (!ActiveJobItemId.IsNone() && !CompletedRepairItemIds.Contains(ActiveJobItemId))
+    {
+        CompletedRepairItemIds.Add(ActiveJobItemId);
+    }
+    ActiveJobItemId = NAME_None;
     ActiveJobTitle = FText::GetEmpty();
     ActiveJobReward = 0;
     RepairStep = 0;
@@ -287,6 +324,8 @@ bool UWorkshopEconomyComponent::CompleteActiveJob(FText& CompletedJob, int32& Ea
         Balance = PreviousBalance;
         bHasActiveJob = bPreviousActiveJob;
         bRepairItemCompleted = bPreviousRepairCompleted;
+        ActiveJobItemId = PreviousItemId;
+        CompletedRepairItemIds = PreviousCompletedItems;
         ActiveJobTitle = PreviousTitle;
         ActiveJobReward = PreviousReward;
         RepairStep = PreviousStep;
