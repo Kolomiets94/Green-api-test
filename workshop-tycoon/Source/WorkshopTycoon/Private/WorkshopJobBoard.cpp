@@ -3,6 +3,7 @@
 #include "Components/StaticMeshComponent.h"
 #include "Engine/Engine.h"
 #include "WorkshopEconomyComponent.h"
+#include "WorkshopPlayerCharacter.h"
 
 AWorkshopJobBoard::AWorkshopJobBoard()
 {
@@ -36,20 +37,33 @@ void AWorkshopJobBoard::Interact_Implementation(AActor* InteractingActor)
         return;
     }
 
+    AWorkshopPlayerCharacter* Player = Cast<AWorkshopPlayerCharacter>(InteractingActor);
     if (!Economy->AcceptJob(JobTitle, JobReward))
     {
-        if (GEngine)
+        const FText Message = NSLOCTEXT(
+            "WorkshopJobBoard", "AcceptJobFailed",
+            "Cannot accept this order. Finish the active order first or check save availability.");
+        if (Player)
         {
-            GEngine->AddOnScreenDebugMessage(-1, 2.5f, FColor::Yellow,
-                TEXT("Finish your current job before accepting another."));
+            Player->ShowPlayerFeedback(Message, true);
+        }
+        else if (GEngine)
+        {
+            GEngine->AddOnScreenDebugMessage(-1, 2.5f, FColor::Yellow, Message.ToString());
         }
         return;
     }
 
-    if (GEngine)
+    const FText Message = FText::Format(
+        NSLOCTEXT("WorkshopJobBoard", "AcceptJobSuccess", "Order accepted: {0} — reward 1"),
+        JobTitle,
+        FText::AsNumber(JobReward));
+    if (Player)
     {
-        GEngine->AddOnScreenDebugMessage(-1, 3.0f, FColor::Cyan,
-            FString::Printf(TEXT("Job accepted: %s | Reward: $%d"),
-                *JobTitle.ToString(), JobReward));
+        Player->ShowPlayerFeedback(Message);
+    }
+    else if (GEngine)
+    {
+        GEngine->AddOnScreenDebugMessage(-1, 3.0f, FColor::Cyan, Message.ToString());
     }
 }
