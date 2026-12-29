@@ -50,4 +50,5 @@ protected:
 
 private:
     const FWorkshopJobOffer* GetNextAvailableOffer(const UWorkshopEconomyComponent* Economy) const;
+    bool HasAnyValidOffer() const;
 };
