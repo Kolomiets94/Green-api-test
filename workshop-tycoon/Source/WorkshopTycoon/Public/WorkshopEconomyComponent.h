@@ -141,8 +141,8 @@ protected:
     int32 WorkshopExpansionLevel;
 
 private:
-    /** Prevents an older build from overwriting a save created by a newer build. */
-    bool bUnsupportedSaveVersion = false;
+    /** Blocks writes when an existing save cannot be safely loaded or interpreted. */
+    bool bSaveLoadBlocked = false;
     static constexpr int32 CurrentSaveVersion = 1;
     static const TCHAR* SaveSlotName;
     static constexpr int32 SaveUserIndex = 0;
