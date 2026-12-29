@@ -270,6 +270,29 @@ bool UWorkshopEconomyComponent::HasActiveJobForItem(FName RepairItemId) const
     return bHasActiveJob && !RepairItemId.IsNone() && ActiveJobItemId == RepairItemId;
 }
 
+bool UWorkshopEconomyComponent::StartNextOrderCycle()
+{
+    if (bSaveLoadBlocked || bHasActiveJob || CompletedRepairItemIds.IsEmpty())
+    {
+        return false;
+    }
+
+    const TArray<FName> PreviousCompletedItems = CompletedRepairItemIds;
+    const bool bPreviousLegacyCompleted = bRepairItemCompleted;
+    CompletedRepairItemIds.Reset();
+    bRepairItemCompleted = false;
+
+    if (!SaveProgress())
+    {
+        CompletedRepairItemIds = PreviousCompletedItems;
+        bRepairItemCompleted = bPreviousLegacyCompleted;
+        UE_LOG(LogTemp, Warning, TEXT("Could not start the next workshop order cycle because progress could not be saved."));
+        return false;
+    }
+
+    return true;
+}
+
 bool UWorkshopEconomyComponent::MarkFastenerRemoved(int32 FastenerIndex)
 {
     if (!bHasActiveJob || RepairStep != 1 || RemovedFastenerMask < 0 ||
