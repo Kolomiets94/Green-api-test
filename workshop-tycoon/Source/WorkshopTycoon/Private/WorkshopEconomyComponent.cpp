@@ -52,7 +52,7 @@ void UWorkshopEconomyComponent::EndPlay(const EEndPlayReason::Type EndPlayReason
 
 bool UWorkshopEconomyComponent::SaveProgress()
 {
-    // Never overwrite a save created by a newer build with this older schema.
+    // Never overwrite an existing save that could not be safely loaded.
     if (bSaveLoadBlocked)
     {
         return false;
