@@ -91,6 +91,8 @@ checks = {
     "upgrade failures are visible in HUD and orders are handled by the job board": "Cannot buy tool kit" in hud and "Cannot expand:" in hud and "Accept starter order" not in hud and "AcceptStarterJob" not in hud,
     "repair prompts resolve player economy before first interaction": "PlayerController->GetPawn()" in repair_item and "GetNextRepairStepDescription()" in repair_item,
     "fasteners explicitly block the interaction visibility trace": "Fastener->SetCollisionResponseToChannel(ECC_Visibility, ECR_Block);" in repair_item and "Fastener->SetCollisionEnabled(ECollisionEnabled::QueryOnly);" in repair_item,
+    "interaction trace uses player view and a bounded visibility ray": "Owner->GetActorEyesViewPoint(ViewLocation, ViewRotation);" in interaction and "ViewRotation.Vector() * TraceDistance" in interaction and "LineTraceSingleByChannel(Hit, ViewLocation, End, ECC_Visibility, Params)" in interaction and "TraceDistance = 300.0f;" in read("Public/WorkshopInteractionComponent.h"),
+    "interaction preserves the exact hit component for fastener targeting": "if (OutHitComponent)" in interaction and "*OutHitComponent = Hit.GetComponent();" in interaction and "Repairable->InteractWithComponent(Owner, HitComponent);" in interaction,
     "repair overlays and status text are collision-free while fasteners are query-only": "FaultyPartMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);" in repair_item and "ReplacementPartMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);" in repair_item and "RepairedPartMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);" in repair_item and "StatusText->SetCollisionEnabled(ECollisionEnabled::NoCollision);" in repair_item and "Fasteners[Index]->SetCollisionEnabled(bShouldBeVisible" in repair_item and "ECollisionEnabled::QueryOnly" in repair_item and "bHasActiveJob && Stage == 1 ? ECR_Ignore : ECR_Block" in repair_item,
 }
 
@@ -148,12 +150,43 @@ repair_detail_geometry_valid = (
     and -12.0 <= radio_antenna_bottom - (repair_target_z + repair_target_half) <= 0.1
 )
 
+workbench_leg_x = (-190.0, 190.0)
+workbench_leg_half_x = 50.0 * 0.18
+workbench_leg_half_y = 50.0 * 1.1
+workbench_leg_half_z = 50.0 * 0.97
+workbench_leg_center_z = 48.5
+workbench_bottom_z = 105.0 - 50.0 * 0.18
+workbench_legs_fit = (
+    all(abs(x) + workbench_leg_half_x <= workbench_half_x for x in workbench_leg_x)
+    and 160.0 + workbench_leg_half_y <= 160.0 + workbench_half_y
+    and 160.0 - workbench_leg_half_y >= 160.0 - workbench_half_y
+    and abs((workbench_leg_center_z - workbench_leg_half_z)) < 0.01
+    and abs((workbench_leg_center_z + workbench_leg_half_z) - workbench_bottom_z) < 0.2
+)
+player_capsule_radius = 42.0
+player_stand_y = 90.0 - player_capsule_radius
+nearest_fastener_y = 160.0 - 62.0 * 0.45
+nearest_fastener_z = 136.5 + 35.0 * 0.45
+camera_eye_z = 160.0
+repair_trace_distance = ((nearest_fastener_y - player_stand_y) ** 2 + (nearest_fastener_z - camera_eye_z) ** 2) ** 0.5
+board_front_y = 180.0 - 50.0
+station_front_y = 180.0 - 50.0
+player_service_spots_fit_floor = all(abs(x) + player_capsule_radius <= 900.0 for x in (-620.0, 0.0, 620.0))
+service_points_reachable = (
+    repair_trace_distance <= 300.0
+    and abs(player_stand_y - board_front_y + player_capsule_radius) < 0.01
+    and abs(player_stand_y - station_front_y + player_capsule_radius) < 0.01
+    and player_service_spots_fit_floor
+)
+
 generator_checks = {
     "starter level creates the configured workshop map": 'LEVEL_PATH = "/Game/Maps/Workshop"' in generator_source and "EditorLevelLibrary.new_level(LEVEL_PATH)" in generator_source,
     "starter level spawns three individually identified repair targets": all(token in generator_source for token in ('("Toolbox", "Customer_Toolbox"', '("Radio", "Vintage_Radio"', '("DeskLamp", "Desk_Lamp"', 'set_editor_property("repair_item_id", item_id)')),
     "repair targets are centered within the workbench tabletop": '("Toolbox", "Customer_Toolbox", -150)' in generator_source and '("Radio", "Vintage_Radio", 0)' in generator_source and '("DeskLamp", "Desk_Lamp", 150)' in generator_source,
     "repair target bodies sit on the tabletop and remain separated": repair_targets_rest_on_table and repair_targets_fit_table and repair_targets_do_not_overlap and "unreal.Vector(x_offset, 160, 136.5)" in generator_source,
     "lamp and radio details connect to their support surfaces": repair_detail_geometry_valid and "unreal.Vector(x_offset, 160, 116.75)" in generator_source and "unreal.Vector(x_offset, 160, 157.5)" in generator_source and "unreal.Vector(x_offset - 8, 160, 166.5)" in generator_source and "unreal.Vector(x_offset + 17, 160, 164.0)" in generator_source,
+    "workbench legs support the tabletop without extending through the floor": workbench_legs_fit and "for x in (-190, 190)" in generator_source and "unreal.Vector(x, 160, 48.5)" in generator_source and "unreal.Vector(0.18, 1.1, 0.97)" in generator_source,
+    "player approach positions and repair bolts fit interaction range": service_points_reachable and "unreal.Vector(0, -420, 110)" in generator_source and "unreal.Vector(-620, 180, 130)" in generator_source and "unreal.Vector(620, 180, 120)" in generator_source and "unreal.Vector(-35, -62, -35)" in generator_source,
     "starter level rejects duplicate repair target IDs": "len(repair_item_ids) != len(set(repair_item_ids))" in generator_source and "Repair targets must have unique repair item IDs" in generator_source,
     "required gameplay classes fail generation when missing": "Could not load required gameplay class" in generator_source and "Could not spawn required gameplay actor" in generator_source,
     "starter level requires a valid player start": "if not player_start:" in generator_source and "Could not spawn required PlayerStart" in generator_source,
