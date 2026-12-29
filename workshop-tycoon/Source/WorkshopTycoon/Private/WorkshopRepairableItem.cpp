@@ -28,11 +28,11 @@ AWorkshopRepairableItem::AWorkshopRepairableItem()
     RepairedPartMesh->SetupAttachment(ItemMesh);
     RepairedPartMesh->SetVisibility(false);
 
-    // Only the root item (outside the fastener-removal stage) and fasteners
-    // should block the interaction trace. Part meshes must not steal fastener hits.
-    FaultyPartMesh->SetCollisionResponseToChannel(ECC_Visibility, ECR_Ignore);
-    ReplacementPartMesh->SetCollisionResponseToChannel(ECC_Visibility, ECR_Ignore);
-    RepairedPartMesh->SetCollisionResponseToChannel(ECC_Visibility, ECR_Ignore);
+    // These meshes are visual overlays only: they must never block the player,
+    // interaction traces, or physics while overlapping the root item.
+    FaultyPartMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    ReplacementPartMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    RepairedPartMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 
     FastenerOne = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("FastenerOne"));
     FastenerOne->SetupAttachment(ItemMesh);
@@ -60,6 +60,7 @@ AWorkshopRepairableItem::AWorkshopRepairableItem()
     StatusText->SetRelativeLocation(FVector(0.0f, 0.0f, 65.0f));
     StatusText->SetHorizontalAlignment(EHTA_Center);
     StatusText->SetWorldSize(18.0f);
+    StatusText->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 
     ItemName = NSLOCTEXT("WorkshopRepair", "DefaultRepairableItem", "Customer Toolbox");
     RepairItemId = FName(TEXT("Toolbox"));
@@ -551,7 +552,7 @@ void AWorkshopRepairableItem::UpdateVisualState()
             const bool bShouldBeVisible = !bIsRepaired && Stage < 2 && !bPersistedRemoved;
             Fasteners[Index]->SetVisibility(bShouldBeVisible);
             Fasteners[Index]->SetCollisionEnabled(bShouldBeVisible
-                ? ECollisionEnabled::QueryAndPhysics
+                ? ECollisionEnabled::QueryOnly
                 : ECollisionEnabled::NoCollision);
         }
     }
