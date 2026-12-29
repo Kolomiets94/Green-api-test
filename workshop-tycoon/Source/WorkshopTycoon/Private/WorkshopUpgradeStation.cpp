@@ -3,6 +3,8 @@
 #include "Components/StaticMeshComponent.h"
 #include "Engine/Engine.h"
 #include "WorkshopPlayerCharacter.h"
+#include "GameFramework/Pawn.h"
+#include "GameFramework/PlayerController.h"
 
 AWorkshopUpgradeStation::AWorkshopUpgradeStation()
 {
@@ -17,11 +19,38 @@ AWorkshopUpgradeStation::AWorkshopUpgradeStation()
 
 FText AWorkshopUpgradeStation::GetInteractionPrompt_Implementation() const
 {
+    const UWorkshopEconomyComponent* Economy = nullptr;
+    if (UWorld* World = GetWorld())
+    {
+        if (APlayerController* PC = World->GetFirstPlayerController())
+        {
+            if (APawn* Pawn = PC->GetPawn())
+            {
+                Economy = Pawn->FindComponentByClass<UWorkshopEconomyComponent>();
+            }
+        }
+    }
+
+    if (Economy && Economy->GetUpgradeLevel(UpgradeType) >= 3)
+    {
+        return FText::Format(
+            NSLOCTEXT("WorkshopTycoon", "UpgradeAlreadyMaxedPrompt", "{0} — maximum level reached"),
+            UpgradeName);
+    }
+
+    if (Economy && Economy->GetBalance() < UpgradeCost)
+    {
+        const int32 Shortfall = UpgradeCost - Economy->GetBalance();
+        return FText::Format(
+            NSLOCTEXT("WorkshopTycoon", "UpgradeUnaffordablePrompt", "{0} — need ${1} more"),
+            UpgradeName,
+            FText::AsNumber(Shortfall));
+    }
+
     return FText::Format(
         NSLOCTEXT("WorkshopTycoon", "BuyUpgradePrompt", "Buy {0} for ${1}"),
         UpgradeName,
-        FText::AsNumber(UpgradeCost)
-    );
+        FText::AsNumber(UpgradeCost));
 }
 
 void AWorkshopUpgradeStation::Interact_Implementation(AActor* InteractingActor)
