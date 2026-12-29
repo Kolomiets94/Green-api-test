@@ -11,6 +11,14 @@ This checklist is for the first Unreal Engine 5.4 editor integration pass. It is
 - [ ] Confirm WASD, mouse look, E, Tab, and Escape work as documented.
 - [ ] Confirm missing optional arm meshes, tool meshes, sockets, and montages do not crash the game.
 
+## Workshop lighting
+
+- [ ] Generate the level and confirm the ambient skylight, directional key light, and workbench point light are present in the Outliner.
+- [ ] Open the generated level in the editor and confirm the workshop floor, repair targets, and workbench are readable without severe overexposure or unlit areas.
+- [ ] Confirm the workbench point light illuminates the repair area and does not leave the player spawn excessively bright or dark.
+- [ ] Review the Output Log for light-component configuration warnings or errors.
+- [ ] Confirm a failed required light spawn aborts generation with a clear error instead of saving a level with missing required lighting.
+
 ## Greybox geometry and decorative collision
 
 - [ ] Walk into the workshop floor, walls, workbench, shelf, and tool cabinet; confirm structural geometry blocks movement as intended.
