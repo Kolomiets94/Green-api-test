@@ -114,9 +114,10 @@ def build():
 
     # Work areas and shelving, built from engine primitives.
     spawn_mesh("Main_Workbench_Top", unreal.Vector(0, 160, 105), unreal.Vector(4.2, 1.4, 0.18))
-    # Legs sit just inside the tabletop footprint and meet its underside.
-    for x in (-190, 190):
-        spawn_mesh("Workbench_Leg", unreal.Vector(x, 160, 48), unreal.Vector(0.18, 1.1, 0.96))
+    spawn_mesh("Secondary_Workbench_Top", unreal.Vector(0, 420, 105), unreal.Vector(4.2, 1.4, 0.18))
+    for bench_y in (160, 420):
+        for x in (-190, 190):
+            spawn_mesh("Workbench_Leg", unreal.Vector(x, bench_y, 48), unreal.Vector(0.18, 1.1, 0.96))
     spawn_mesh("Parts_Shelf", unreal.Vector(-620, 420, 150), unreal.Vector(1.0, 0.35, 1.5))
     spawn_mesh("Tool_Cabinet", unreal.Vector(620, 420, 120), unreal.Vector(0.8, 0.8, 1.2))
 
@@ -148,9 +149,12 @@ def build():
     set_component_mesh(upgrade, "station_mesh", CUBE)
 
     repair_items = [
-        ("Toolbox", "Customer_Toolbox", -150),
-        ("Radio", "Vintage_Radio", 0),
-        ("DeskLamp", "Desk_Lamp", 150),
+        ("Toolbox", "Customer_Toolbox", -150, 160),
+        ("Radio", "Vintage_Radio", 0, 160),
+        ("DeskLamp", "Desk_Lamp", 150, 160),
+        ("CoffeeMaker", "Customer_Coffee_Maker", -150, 420),
+        ("GameController", "Game_Controller", 0, 420),
+        ("DeskFan", "Desk_Fan", 150, 420),
     ]
     repair_item_ids = [item_id for item_id, _, _ in repair_items]
     if len(repair_item_ids) != len(set(repair_item_ids)):
@@ -161,17 +165,17 @@ def build():
         "fastener_three": unreal.Vector(-35, -62, 35),
         "fastener_four": unreal.Vector(35, -62, 35),
     }
-    for item_id, label, x_offset in repair_items:
+    for item_id, label, x_offset, bench_y in repair_items:
         repairable = spawn_class(
             "/Script/WorkshopTycoon.WorkshopRepairableItem",
-            label, unreal.Vector(x_offset, 160, 136.5)
+            label, unreal.Vector(x_offset, bench_y, 136.5)
         )
         repairable.set_editor_property("repair_item_id", item_id)
         repairable.set_editor_property("item_name", unreal.Text(label.replace("_", " ")))
         if repairable.get_editor_property("repair_item_id") != item_id:
             raise RuntimeError("Repair target ID was not assigned: " + item_id)
         repairable.set_actor_scale3d(unreal.Vector(0.45, 0.45, 0.45))
-        item_shape = CYLINDER if item_id == "DeskLamp" else CUBE
+        item_shape = CYLINDER if item_id in ("DeskLamp", "CoffeeMaker", "DeskFan") else CUBE
         set_component_mesh(repairable, "item_mesh", item_shape)
         for prop in ("faulty_part_mesh", "replacement_part_mesh", "repaired_part_mesh"):
             component = set_component_mesh(repairable, prop, CUBE)
@@ -189,7 +193,7 @@ def build():
         if item_id == "Toolbox":
             for side in (-1, 1):
                 spawn_decoration(
-                    "Toolbox_Latch", unreal.Vector(x_offset + side * 12, 105, 136.5),
+                    "Toolbox_Latch", unreal.Vector(x_offset + side * 12, bench_y - 55, 136.5),
                     unreal.Vector(0.035, 0.035, 0.11), CYLINDER,
                     unreal.Rotator(0, 0, 90)
                 )
@@ -200,30 +204,30 @@ def build():
         elif item_id == "Radio":
             for side in (-1, 1):
                 spawn_decoration(
-                    "Radio_Tuning_Knob", unreal.Vector(x_offset + side * 13, 105, 136.5),
+                    "Radio_Tuning_Knob", unreal.Vector(x_offset + side * 13, bench_y - 55, 136.5),
                     unreal.Vector(0.075, 0.075, 0.075), SPHERE
                 )
             spawn_decoration(
-                "Radio_Display", unreal.Vector(x_offset, 104, 142.5),
+                "Radio_Display", unreal.Vector(x_offset, bench_y - 56, 142.5),
                 unreal.Vector(0.18, 0.018, 0.055), CUBE
             )
             spawn_decoration(
-                "Radio_Antenna", unreal.Vector(x_offset + 17, 160, 164.0),
+                "Radio_Antenna", unreal.Vector(x_offset + 17, bench_y, 164.0),
                 unreal.Vector(0.012, 0.012, 0.22), CYLINDER,
                 unreal.Rotator(0, 0, 12)
             )
         else:
             spawn_decoration(
-                "DeskLamp_Base", unreal.Vector(x_offset, 160, 116.75),
+                "DeskLamp_Base", unreal.Vector(x_offset, bench_y, 116.75),
                 unreal.Vector(0.28, 0.28, 0.055), CYLINDER
             )
             spawn_decoration(
-                "DeskLamp_Arm", unreal.Vector(x_offset, 160, 157.5),
+                "DeskLamp_Arm", unreal.Vector(x_offset, bench_y, 157.5),
                 unreal.Vector(0.045, 0.045, 0.28), CYLINDER,
                 unreal.Rotator(0, 0, -18)
             )
             spawn_decoration(
-                "DeskLamp_Shade", unreal.Vector(x_offset - 8, 160, 166.5),
+                "DeskLamp_Shade", unreal.Vector(x_offset - 8, bench_y, 166.5),
                 unreal.Vector(0.18, 0.18, 0.13), CONE,
                 unreal.Rotator(180, 0, 0)
             )
