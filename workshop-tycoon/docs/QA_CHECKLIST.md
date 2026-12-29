@@ -105,6 +105,7 @@ This checklist is for the first Unreal Engine 5.4 editor integration pass. It is
 ## Economy and UI
 
 - [ ] Confirm the starter order reward and starting cash are correct.
+- [ ] Accept an order and confirm the HUD displays its reward; during fastener removal, confirm the bolt counter updates from 0/4 through 4/4 and resets when the order stage advances.
 - [ ] Confirm tool upgrade costs $150, expansion costs $300, and insufficient funds are rejected.
 - [ ] Confirm both upgrade types stop at level 3.
 - [ ] Confirm Escape pauses/resumes and Tab toggles HUD interaction without leaving the cursor stuck.
