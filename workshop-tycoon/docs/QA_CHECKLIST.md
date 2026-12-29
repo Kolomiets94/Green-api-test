@@ -55,6 +55,8 @@ This checklist is for the first Unreal Engine 5.4 editor integration pass. It is
 - [ ] Load a legacy save with the old single-item completion flag set; confirm the Toolbox is treated as completed and the next available order is offered.
 - [ ] Load a save with an older supported format version; confirm its progress migrates and the next save writes the current format version.
 - [ ] In a test copy only, set the save version higher than the current build; confirm the game reports the incompatibility and does not overwrite that save with starter progress on startup or exit.
+- [ ] In a test copy only, replace the save contents with invalid data so the save slot exists but cannot be deserialized; confirm startup logs an error and does not write starter progress over the existing file.
+- [ ] In a test copy only, place a different `USaveGame` subclass in the workshop save slot; confirm the class mismatch is logged and the existing save is not overwritten on startup or exit.
 - [ ] Load a save containing duplicate completed repair IDs and an empty ID; confirm each valid completed target appears only once and the empty ID is ignored.
 - [ ] Load a save marked as an active job with an empty job title; confirm no active order is restored, the repair stage and fastener mask reset, and the job board remains usable.
 - [ ] Load an active job saved with an out-of-range repair stage; confirm the stage is clamped to the last actionable stage and the order can still be completed.
