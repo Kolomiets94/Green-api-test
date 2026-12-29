@@ -24,8 +24,12 @@ def spawn_mesh(name, location, scale, mesh=CUBE, rotation=unreal.Rotator(0, 0, 0
     actor = unreal.EditorLevelLibrary.spawn_actor_from_class(
         unreal.StaticMeshActor, location, rotation
     )
+    if not actor:
+        raise RuntimeError("Could not spawn required blockout mesh: " + name)
     actor.set_actor_label(name)
     component = actor.get_editor_property("static_mesh_component")
+    if not component:
+        raise RuntimeError("Static mesh component is missing on: " + name)
     component.set_static_mesh(require_asset(mesh, name))
     component.set_collision_profile_name("NoCollision")
     actor.set_actor_scale3d(scale)
@@ -45,17 +49,19 @@ def spawn_class(path, label, location, rotation=unreal.Rotator(0, 0, 0)):
 
 def set_component_mesh(actor, property_name, mesh):
     if not actor:
-        return None
+        raise RuntimeError("Cannot assign %s: gameplay actor is missing" % property_name)
     try:
         component = actor.get_editor_property(property_name)
-        if component:
-            component.set_static_mesh(mesh)
-            return component
     except Exception as exc:
-        unreal.log_warning("Could not assign %s on %s: %s" % (
+        raise RuntimeError("Could not access required mesh component %s on %s: %s" % (
             property_name, actor.get_name(), str(exc)
         ))
-    return None
+    if not component:
+        raise RuntimeError("Required mesh component %s is missing on %s" % (
+            property_name, actor.get_name()
+        ))
+    component.set_static_mesh(require_asset(mesh, property_name))
+    return component
 
 
 def spawn_light(class_type, label, location, rotation, intensity, radius=None):
@@ -71,13 +77,16 @@ def spawn_light(class_type, label, location, rotation, intensity, radius=None):
     for candidate in actor.get_components_by_class(unreal.LightComponent):
         component = candidate
         break
-    if component:
-        try:
-            component.set_editor_property("intensity", intensity)
-            if radius is not None:
-                component.set_editor_property("attenuation_radius", radius)
-        except Exception as exc:
-            unreal.log_warning("Could not configure %s: %s" % (label, str(exc)))
+    if not component:
+        raise RuntimeError("Spawned light has no light component: " + label)
+    try:
+        component.set_editor_property("intensity", intensity)
+        if radius is not None:
+            component.set_editor_property("attenuation_radius", radius)
+    except Exception as exc:
+        raise RuntimeError("Could not configure required light %s: %s" % (
+            label, str(exc)
+        ))
     return actor
 
 
