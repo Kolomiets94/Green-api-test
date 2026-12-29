@@ -34,6 +34,8 @@ This checklist is for the first Unreal Engine 5.4 editor integration pass. It is
 - [ ] Select the inspection light and interact with the repair target; confirm the stage advances once.
 - [ ] Attempt replacement before removing fasteners; confirm the stage does not advance.
 - [ ] Select the socket wrench and remove each of the four bolts individually.
+- [ ] In a test-only runtime scenario, inject a negative fastener mask or bits outside the four supported fasteners; confirm fastener interaction is rejected and no progression is saved.
+- [ ] In a test-only runtime scenario, inject a repair stage below zero or above the final actionable stage; confirm repair progression is rejected without payout or state changes.
 - [ ] Try clicking the same bolt twice; confirm the count does not increase twice.
 - [ ] Try interacting with the main item mesh instead of a bolt while fasteners remain; confirm it cannot bypass bolt removal.
 - [ ] Remove all four bolts; confirm the replacement animation starts exactly once.
@@ -101,6 +103,7 @@ This checklist is for the first Unreal Engine 5.4 editor integration pass. It is
 - [ ] Attempt an upgrade with insufficient funds; confirm neither the balance nor upgrade level changes.
 - [ ] Attempt an upgrade with a zero or negative configured cost; confirm the purchase is rejected without changing state.
 - [ ] Attempt to purchase an upgrade already at level 3; confirm no money is deducted.
+- [ ] In a test-only runtime scenario, inject a negative upgrade level; confirm the purchase is rejected and neither balance nor level changes.
 - [ ] Simulate a save failure during an upgrade purchase; confirm both balance and upgrade level roll back.
 - [ ] Force save-object creation to fail in a test build; confirm the operation reports failure in the Output Log and does not claim the save succeeded.
 - [ ] Force the platform save write to fail in a test build; confirm the Output Log identifies the save slot, the calling economy operation rolls back its in-memory changes, and no success feedback is shown.
