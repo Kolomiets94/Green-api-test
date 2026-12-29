@@ -31,7 +31,9 @@ def spawn_mesh(name, location, scale, mesh=CUBE, rotation=unreal.Rotator(0, 0, 0
     if not component:
         raise RuntimeError("Static mesh component is missing on: " + name)
     component.set_static_mesh(require_asset(mesh, name))
-    component.set_collision_profile_name("NoCollision")
+    # Keep structural meshes solid; only small decorative details are non-blocking.
+    if name.startswith(("Toolbox_", "Radio_", "DeskLamp_")):
+        component.set_collision_profile_name("NoCollision")
     actor.set_actor_scale3d(scale)
     return actor
 
