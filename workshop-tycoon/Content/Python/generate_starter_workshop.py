@@ -113,11 +113,9 @@ def build():
     spawn_mesh("Ceiling_Light_Blockout", unreal.Vector(0, 0, 520), unreal.Vector(2, 1, 0.08))
 
     # Work areas and shelving, built from engine primitives.
-    spawn_mesh("Main_Workbench_Top", unreal.Vector(0, 160, 105), unreal.Vector(4.2, 1.4, 0.18))
-    spawn_mesh("Secondary_Workbench_Top", unreal.Vector(0, 420, 105), unreal.Vector(4.2, 1.4, 0.18))
-    for bench_y in (160, 420):
-        for x in (-190, 190):
-            spawn_mesh("Workbench_Leg", unreal.Vector(x, bench_y, 48), unreal.Vector(0.18, 1.1, 0.96))
+    spawn_mesh("Main_Workbench_Top", unreal.Vector(0, 160, 105), unreal.Vector(7.2, 1.4, 0.18))
+    for x in (-330, -110, 110, 330):
+        spawn_mesh("Workbench_Leg", unreal.Vector(x, 160, 48), unreal.Vector(0.18, 1.1, 0.96))
     spawn_mesh("Parts_Shelf", unreal.Vector(-620, 420, 150), unreal.Vector(1.0, 0.35, 1.5))
     spawn_mesh("Tool_Cabinet", unreal.Vector(620, 420, 120), unreal.Vector(0.8, 0.8, 1.2))
 
@@ -134,7 +132,7 @@ def build():
         "Interactive_Workbench", unreal.Vector(0, 160, 70)
     )
     set_component_mesh(workbench, "workbench_mesh", CUBE)
-    workbench.set_actor_scale3d(unreal.Vector(4.2, 1.4, 0.25))
+    workbench.set_actor_scale3d(unreal.Vector(7.2, 1.4, 0.25))
 
     board = spawn_class(
         "/Script/WorkshopTycoon.WorkshopJobBoard",
@@ -149,12 +147,12 @@ def build():
     set_component_mesh(upgrade, "station_mesh", CUBE)
 
     repair_items = [
-        ("Toolbox", "Customer_Toolbox", -150, 160),
-        ("Radio", "Vintage_Radio", 0, 160),
-        ("DeskLamp", "Desk_Lamp", 150, 160),
-        ("CoffeeMaker", "Customer_Coffee_Maker", -150, 420),
-        ("GameController", "Game_Controller", 0, 420),
-        ("DeskFan", "Desk_Fan", 150, 420),
+        ("Toolbox", "Customer_Toolbox", -250, 160),
+        ("Radio", "Vintage_Radio", -150, 160),
+        ("DeskLamp", "Desk_Lamp", -50, 160),
+        ("CoffeeMaker", "Customer_Coffee_Maker", 50, 160),
+        ("GameController", "Game_Controller", 150, 160),
+        ("DeskFan", "Desk_Fan", 250, 160),
     ]
     repair_item_ids = [item_id for item_id, _, _ in repair_items]
     if len(repair_item_ids) != len(set(repair_item_ids)):
@@ -256,10 +254,6 @@ def build():
     spawn_light(
         unreal.PointLight, "Workbench_Task_Light",
         unreal.Vector(0, 100, 430), unreal.Rotator(0, 0, 0), 3500.0, 1400.0
-    )
-    spawn_light(
-        unreal.PointLight, "Secondary_Workbench_Task_Light",
-        unreal.Vector(0, 360, 430), unreal.Rotator(0, 0, 0), 3000.0, 1200.0
     )
 
     # Add a few visual props to make the blockout legible.
