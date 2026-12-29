@@ -11,6 +11,14 @@ This checklist is for the first Unreal Engine 5.4 editor integration pass. It is
 - [ ] Confirm WASD, mouse look, E, Tab, and Escape work as documented.
 - [ ] Confirm missing optional arm meshes, tool meshes, sockets, and montages do not crash the game.
 
+## Greybox geometry and decorative collision
+
+- [ ] Walk into the workshop floor, walls, workbench, shelf, and tool cabinet; confirm structural geometry blocks movement as intended.
+- [ ] Walk around and across the toolbox handle/latches, radio knobs/display/antenna, and desk-lamp base/arm/shade; confirm decorative props never block player movement.
+- [ ] Aim the interaction trace through decorative details at each repair target; confirm decorations do not intercept interaction with the repairable item or its fasteners.
+- [ ] Confirm the four fasteners remain individually targetable after decorative props are present.
+- [ ] Inspect the generated level after saving and reopening; confirm all decorative details remain visible and structural collision is unchanged.
+
 ## Repair sequence and anti-bypass
 
 - [ ] Accept one order; confirm a second order cannot be accepted while it is active.
