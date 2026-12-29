@@ -171,6 +171,22 @@ for name, passed in editor_target_checks.items():
 if failed_editor_targets:
     raise SystemExit("Unreal Editor target checks failed: " + "; ".join(failed_editor_targets))
 
+build_script = ROOT / "Scripts" / "build_windows.ps1"
+if not build_script.is_file():
+    raise SystemExit("Missing Windows build script: " + str(build_script))
+build_script_source = build_script.read_text(encoding="utf-8")
+build_script_checks = {
+    "Windows packaging configuration is restricted to supported Unreal build types": '[ValidateSet("Development", "Shipping", "Test")]' in build_script_source,
+    "Windows build script checks the generated workshop map before packaging": 'Content\\\\Maps\\\\Workshop.umap' in build_script_source and "Workshop map is missing." in build_script_source,
+    "Windows build script checks Unreal build and packaging tools": '"Engine\\\\Build\\\\BatchFiles\\\\Build.bat"' in build_script_source and '"Engine\\\\Build\\\\BatchFiles\\\\RunUAT.bat"' in build_script_source,
+    "Windows build script checks both editor build and package exit codes": 'if ($LASTEXITCODE -ne 0)' in build_script_source and 'Editor target build failed' in build_script_source and 'Packaging failed' in build_script_source,
+}
+failed_build_script = [name for name, passed in build_script_checks.items() if not passed]
+for name, passed in build_script_checks.items():
+    print(f"{'PASS' if passed else 'FAIL'}: {name}")
+if failed_build_script:
+    raise SystemExit("Windows build script checks failed: " + "; ".join(failed_build_script))
+
 player_source = read("Private/WorkshopPlayerCharacter.cpp")
 if '#include "Math/RotationMatrix.h"' not in player_source:
     raise SystemExit("Player character must include Math/RotationMatrix.h explicitly")
