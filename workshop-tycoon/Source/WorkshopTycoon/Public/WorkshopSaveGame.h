@@ -17,6 +17,10 @@ public:
     UPROPERTY(VisibleAnywhere, BlueprintReadWrite, Category = "Workshop|Save")
     bool bHasActiveJob = false;
 
+    /** Whether the single prototype repair target has been completed. */
+    UPROPERTY(VisibleAnywhere, BlueprintReadWrite, Category = "Workshop|Save")
+    bool bRepairItemCompleted = false;
+
     UPROPERTY(VisibleAnywhere, BlueprintReadWrite, Category = "Workshop|Save")
     FText ActiveJobTitle;
 
