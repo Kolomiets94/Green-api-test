@@ -14,6 +14,7 @@
 #include "Components/VerticalBoxSlot.h"
 #include "GameFramework/PlayerController.h"
 #include "Kismet/GameplayStatics.h"
+#include "InputCoreTypes.h"
 
 namespace WorkshopUI
 {
@@ -47,6 +48,7 @@ namespace WorkshopUI
 void UWorkshopHUDWidget::NativeConstruct()
 {
     Super::NativeConstruct();
+    SetIsFocusable(true);
 
     RootCanvas = WidgetTree->ConstructWidget<UCanvasPanel>(UCanvasPanel::StaticClass());
     WidgetTree->RootWidget = RootCanvas;
@@ -151,6 +153,17 @@ void UWorkshopHUDWidget::NativeTick(const FGeometry& MyGeometry, float InDeltaTi
             WorkshopUI::ToolName(Economy->GetSelectedRepairTool()),
             WorkshopUI::ToolName(Economy->GetRequiredRepairTool())));
     }
+}
+
+FReply UWorkshopHUDWidget::NativeOnKeyDown(const FGeometry& InGeometry, const FKeyEvent& InKeyEvent)
+{
+    if (bPauseMenuOpen && InKeyEvent.GetKey() == EKeys::Escape)
+    {
+        ResumeGame();
+        return FReply::Handled();
+    }
+
+    return Super::NativeOnKeyDown(InGeometry, InKeyEvent);
 }
 
 void UWorkshopHUDWidget::ReportFeedback(const FText& Message, bool bIsError)
@@ -285,7 +298,7 @@ void UWorkshopHUDWidget::SetPaused(bool bPaused)
         if (bPaused)
         {
             FInputModeGameAndUI InputMode;
-            InputMode.SetWidgetToFocus(PausePanel->TakeWidget());
+            InputMode.SetWidgetToFocus(TakeWidget());
             InputMode.SetHideCursorDuringCapture(false);
             PC->SetInputMode(InputMode);
         }
