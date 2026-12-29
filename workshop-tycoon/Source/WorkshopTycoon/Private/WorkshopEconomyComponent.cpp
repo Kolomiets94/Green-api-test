@@ -65,8 +65,16 @@ bool UWorkshopEconomyComponent::SaveProgress()
         return false;
     }
 
-    // Serialize only normalized, internally consistent progression values.
-    const bool bPersistActiveJob = bHasActiveJob && !ActiveJobItemId.IsNone() && !ActiveJobTitle.IsEmpty();
+    // Do not silently drop a malformed live order while saving unrelated progression.
+    if (bHasActiveJob && (ActiveJobItemId.IsNone() || ActiveJobTitle.IsEmpty() ||
+        ActiveJobReward < 0 || CompletedRepairItemIds.Contains(ActiveJobItemId)))
+    {
+        UE_LOG(LogTemp, Error, TEXT("Cannot save workshop progress: the active order is inconsistent. Existing save data was not modified."));
+        return false;
+    }
+
+    // Serialize only normalized progression values after validating the active order.
+    const bool bPersistActiveJob = bHasActiveJob;
     SaveObject->SaveVersion = CurrentSaveVersion;
     SaveObject->Balance = FMath::Max(0, Balance);
     SaveObject->bHasActiveJob = bPersistActiveJob;
