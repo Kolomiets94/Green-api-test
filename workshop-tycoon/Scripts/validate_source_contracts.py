@@ -100,10 +100,15 @@ if failed:
 
 input_config = ROOT / "Config" / "DefaultInput.ini"
 input_source = input_config.read_text(encoding="utf-8")
+player_input_source = read("Private/WorkshopPlayerCharacter.cpp")
 input_checks = {
     "WASD movement axes are configured": all(token in input_source for token in ('AxisName="MoveForward",Scale=1.000000,Key=W', 'AxisName="MoveForward",Scale=-1.000000,Key=S', 'AxisName="MoveRight",Scale=1.000000,Key=D', 'AxisName="MoveRight",Scale=-1.000000,Key=A')),
     "mouse look axes are configured": 'AxisName="Turn",Scale=1.000000,Key=MouseX' in input_source and 'AxisName="LookUp",Scale=-1.000000,Key=MouseY' in input_source,
     "E interaction action is configured": 'ActionName="Interact"' in input_source and "Key=E" in input_source,
+    "C++ movement bindings match configured movement axes": all(token in player_input_source for token in ('BindAxis(TEXT("MoveForward")', 'BindAxis(TEXT("MoveRight")')),
+    "C++ mouse-look bindings match configured look axes": all(token in player_input_source for token in ('BindAxis(TEXT("Turn")', 'BindAxis(TEXT("LookUp")')),
+    "C++ interaction binding matches the configured E action": 'BindAction(TEXT("Interact")' in player_input_source and 'ActionName="Interact"' in input_source and "Key=E" in input_source,
+    "pause and UI cursor shortcuts are bound in C++": all(token in player_input_source for token in ("BindKey(EKeys::Escape", "BindKey(EKeys::Tab")),
 }
 failed_input = [name for name, passed in input_checks.items() if not passed]
 for name, passed in input_checks.items():
