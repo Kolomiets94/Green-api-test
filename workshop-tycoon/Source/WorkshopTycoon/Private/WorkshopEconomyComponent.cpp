@@ -95,10 +95,10 @@ bool UWorkshopEconomyComponent::LoadProgress()
         return false;
     }
 
-    if (SaveObject->SaveVersion > CurrentSaveVersion)
+    if (SaveObject->SaveVersion < 0 || SaveObject->SaveVersion > CurrentSaveVersion)
     {
         bUnsupportedSaveVersion = true;
-        UE_LOG(LogTemp, Error, TEXT("Workshop save version %d is newer than supported version %d. Preserving the existing save without overwriting it."), SaveObject->SaveVersion, CurrentSaveVersion);
+        UE_LOG(LogTemp, Error, TEXT("Workshop save version %d is invalid or newer than supported version %d. Preserving the existing save without overwriting it."), SaveObject->SaveVersion, CurrentSaveVersion);
         return false;
     }
 
