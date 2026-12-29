@@ -242,8 +242,10 @@ bool UWorkshopEconomyComponent::HasActiveJobForItem(FName RepairItemId) const
 
 bool UWorkshopEconomyComponent::MarkFastenerRemoved(int32 FastenerIndex)
 {
-    if (!bHasActiveJob || RepairStep != 1 || FastenerIndex < 0 || FastenerIndex >= 4)
+    if (!bHasActiveJob || RepairStep != 1 || RemovedFastenerMask < 0 ||
+        (RemovedFastenerMask & ~0x0F) != 0 || FastenerIndex < 0 || FastenerIndex >= 4)
     {
+        UE_LOG(LogTemp, Warning, TEXT("Refusing fastener update because the repair state or fastener mask is invalid."));
         return false;
     }
     const int32 Bit = 1 << FastenerIndex;
@@ -304,9 +306,10 @@ bool UWorkshopEconomyComponent::PerformRepairStep(FText& StepDescription, bool& 
 {
     bJobCompleted = false;
     EarnedAmount = 0;
-    if (!bHasActiveJob || RepairStep >= 3)
+    if (!bHasActiveJob || RepairStep < 0 || RepairStep > 2)
     {
         StepDescription = GetNextRepairStepDescription();
+        UE_LOG(LogTemp, Warning, TEXT("Refusing repair progression because the active repair stage is invalid."));
         return false;
     }
 
@@ -451,8 +454,9 @@ bool UWorkshopEconomyComponent::PurchaseUpgrade(EWorkshopUpgradeType UpgradeType
         return false;
     }
 
-    if (*Level >= 3)
+    if (*Level < 0 || *Level >= 3)
     {
+        UE_LOG(LogTemp, Warning, TEXT("Refusing upgrade purchase because the current upgrade level is invalid or already maxed."));
         return false;
     }
 
