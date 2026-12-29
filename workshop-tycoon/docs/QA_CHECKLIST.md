@@ -29,6 +29,8 @@ This checklist is for the first Unreal Engine 5.4 editor integration pass. It is
 - [ ] Approach the workbench, job board, and upgrade station from the player start; confirm each can be targeted with E from a natural standing position without clipping through structural meshes.
 - [ ] Walk around and across the toolbox handle/latches, radio knobs/display/antenna, and desk-lamp base/arm/shade; confirm decorative props never block player movement.
 - [ ] Aim the interaction trace through decorative details at each repair target; confirm decorations do not intercept interaction with the repairable item or its fasteners.
+- [ ] Confirm the expanded workbench has room for all six targets without overlap, and each target is reachable from the normal standing position.
+- [ ] Confirm coffee maker handle/spout/carafe, controller thumbsticks/buttons, and desk-fan base/stand/guard are visible and do not block interaction traces.
 - [ ] Confirm the four fasteners remain individually targetable after decorative props are present.
 - [ ] Stand at the front edge of the workbench and aim at each of the four bolts; confirm all are reachable within the 300 cm visibility trace and none are hidden behind the workbench body or tabletop.
 - [ ] Inspect the generated level after saving and reopening; confirm all decorative details remain visible and structural collision is unchanged.
@@ -36,6 +38,7 @@ This checklist is for the first Unreal Engine 5.4 editor integration pass. It is
 ## Repair sequence and anti-bypass
 
 - [ ] Accept one order; confirm a second order cannot be accepted while it is active.
+- [ ] Complete orders for Toolbox, Radio, DeskLamp, CoffeeMaker, GameController, and DeskFan; confirm each offer has a matching spawned target and repairs independently.
 - [ ] Attempt inspection with the socket wrench and multimeter; confirm both are rejected.
 - [ ] Select the inspection light and interact with the repair target; confirm the stage advances once.
 - [ ] Attempt replacement before removing fasteners; confirm the stage does not advance.
