@@ -17,9 +17,15 @@ public:
     UPROPERTY(VisibleAnywhere, BlueprintReadWrite, Category = "Workshop|Save")
     bool bHasActiveJob = false;
 
-    /** Whether the single prototype repair target has been completed. */
+    /** Legacy completion flag migrated to the default Toolbox item on load. */
     UPROPERTY(VisibleAnywhere, BlueprintReadWrite, Category = "Workshop|Save")
     bool bRepairItemCompleted = false;
+
+    UPROPERTY(VisibleAnywhere, BlueprintReadWrite, Category = "Workshop|Save")
+    FName ActiveJobItemId = NAME_None;
+
+    UPROPERTY(VisibleAnywhere, BlueprintReadWrite, Category = "Workshop|Save")
+    TArray<FName> CompletedRepairItemIds;
 
     UPROPERTY(VisibleAnywhere, BlueprintReadWrite, Category = "Workshop|Save")
     FText ActiveJobTitle;
