@@ -313,6 +313,16 @@ bool UWorkshopEconomyComponent::PerformRepairStep(FText& StepDescription, bool& 
         return false;
     }
 
+    // The fastener mask is meaningful only during the replacement stage.
+    // Reject corrupt masks rather than carrying stale bolt state into a later stage.
+    if (RemovedFastenerMask < 0 || (RemovedFastenerMask & ~0x0F) != 0 ||
+        (RepairStep != 1 && RemovedFastenerMask != 0))
+    {
+        StepDescription = NSLOCTEXT("WorkshopRepair", "InvalidFastenerState", "Repair progress is inconsistent. The order cannot advance.");
+        UE_LOG(LogTemp, Warning, TEXT("Refusing repair progression because the fastener mask is invalid for the current stage."));
+        return false;
+    }
+
     if (RepairStep == 1 && RemovedFastenerMask != 0x0F)
     {
         StepDescription = NSLOCTEXT("WorkshopRepair", "RemoveAllFasteners", "Remove all four fasteners before replacing the part.");
