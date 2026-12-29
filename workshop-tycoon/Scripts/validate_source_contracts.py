@@ -32,6 +32,8 @@ checks = {
     "repair item restores persisted fastener state": "GetRemovedFastenerMask()" in repair_item,
     "interaction forwards the hit component": "Repairable->InteractWithComponent(Owner, HitComponent);" in interaction,
     "HUD displays contextual interaction prompts": "InteractionPromptText->SetText(Prompt.IsEmpty()" in hud and "GetCurrentPrompt()" in hud,
+    "repair prompts resolve player economy before first interaction": "PlayerController->GetPawn()" in repair_item and "GetNextRepairStepDescription()" in repair_item,
+    "fasteners explicitly block the interaction visibility trace": "Fastener->SetCollisionResponseToChannel(ECC_Visibility, ECR_Block);" in repair_item and "Fastener->SetCollisionEnabled(ECollisionEnabled::QueryOnly);" in repair_item,
 }
 
 failed = [name for name, passed in checks.items() if not passed]
