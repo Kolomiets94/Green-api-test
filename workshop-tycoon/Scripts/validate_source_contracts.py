@@ -32,6 +32,9 @@ checks = {
     "repair item restores persisted fastener state": "GetRemovedFastenerMask()" in repair_item,
     "interaction forwards the hit component": "Repairable->InteractWithComponent(Owner, HitComponent);" in interaction,
     "HUD displays contextual interaction prompts": "InteractionPromptText->SetText(Prompt.IsEmpty()" in hud and "GetCurrentPrompt()" in hud,
+    "HUD exposes player-facing feedback": "FeedbackText->SetText(Message);" in hud and "void UWorkshopHUDWidget::ShowFeedback" in hud,
+    "save failures are visible in HUD": "Save failed. Check available disk space and permissions." in hud and "Save failed. Resuming without a confirmed save." in hud,
+    "upgrade and order failures are visible in HUD": "Cannot buy tool kit" in hud and "Cannot expand:" in hud and "Cannot accept order." in hud,
     "repair prompts resolve player economy before first interaction": "PlayerController->GetPawn()" in repair_item and "GetNextRepairStepDescription()" in repair_item,
     "fasteners explicitly block the interaction visibility trace": "Fastener->SetCollisionResponseToChannel(ECC_Visibility, ECR_Block);" in repair_item and "Fastener->SetCollisionEnabled(ECollisionEnabled::QueryOnly);" in repair_item,
 }
