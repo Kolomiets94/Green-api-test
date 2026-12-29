@@ -148,7 +148,18 @@ bool UWorkshopEconomyComponent::LoadProgress()
     }
     if (bHasActiveJob && ActiveJobItemId.IsNone())
     {
-        ActiveJobItemId = FName(TEXT("Toolbox"));
+        if (SaveObject->SaveVersion == 0)
+        {
+            // Legacy single-target saves did not persist an item ID.
+            ActiveJobItemId = FName(TEXT("Toolbox"));
+        }
+        else
+        {
+            // A current-format active order without an item ID is malformed, not legacy data.
+            UE_LOG(LogTemp, Warning, TEXT("Discarding current-format workshop order with a missing repair item ID."));
+            bHasActiveJob = false;
+            ActiveJobItemId = NAME_None;
+        }
     }
     if (bRepairItemCompleted && !CompletedRepairItemIds.Contains(FName(TEXT("Toolbox"))))
     {
