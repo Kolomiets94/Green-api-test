@@ -109,6 +109,7 @@ This checklist is for the first Unreal Engine 5.4 editor integration pass. It is
 - [ ] Confirm tool upgrade costs $150, expansion costs $300, and insufficient funds are rejected.
 - [ ] Confirm both upgrade types stop at level 3.
 - [ ] Confirm the store explains the tool kit as +15% order reward per level and the expansion bonus as +$10 per completed order per level; verify the HUD displays the accumulated current bonuses at levels 0 through 3.
+- [ ] Attempt each upgrade with insufficient funds; confirm the HUD reports the exact shortfall. At level 3, confirm it reports the upgrade is maxed. After a successful purchase, confirm feedback states the new level and exact resulting bonus.
 - [ ] Confirm Escape pauses/resumes and Tab toggles HUD interaction without leaving the cursor stuck.
 - [ ] While the pause menu is open, press Escape; confirm the game resumes, the cursor is hidden, and movement/look input returns without clicking a button.
 - [ ] Confirm save failures are visible in the Output Log and do not falsely report success.
