@@ -43,6 +43,10 @@ public:
     UFUNCTION(BlueprintPure, Category = "Workshop|Jobs")
     bool IsRepairItemIdCompleted(FName RepairItemId) const { return CompletedRepairItemIds.Contains(RepairItemId); }
 
+    /** Clears the completed target list so the configured order board can start another cycle. */
+    UFUNCTION(BlueprintCallable, Category = "Workshop|Jobs")
+    bool StartNextOrderCycle();
+
     UFUNCTION(BlueprintCallable, Category = "Workshop|Repair")
     bool SelectRepairTool(EWorkshopRepairTool Tool);
 
