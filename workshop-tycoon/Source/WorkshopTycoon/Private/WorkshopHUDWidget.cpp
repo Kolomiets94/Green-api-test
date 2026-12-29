@@ -62,8 +62,6 @@ void UWorkshopHUDWidget::NativeConstruct()
     FeedbackText->SetColorAndOpacity(FSlateColor(FLinearColor(0.35f, 0.9f, 0.55f)));
     StatusPanel->AddChildToVerticalBox(FeedbackText);
 
-    UButton* AcceptJobButton = WorkshopUI::MakeButton(WidgetTree, StatusPanel, TEXT("Accept starter order  -  +$40"));
-    AcceptJobButton->OnClicked.AddDynamic(this, &UWorkshopHUDWidget::AcceptStarterJob);
     UButton* SaveButton = WorkshopUI::MakeButton(WidgetTree, StatusPanel, TEXT("Save progress"));
     SaveButton->OnClicked.AddDynamic(this, &UWorkshopHUDWidget::SaveProgressFromHUD);
     if (UCanvasPanelSlot* Slot = RootCanvas->AddChildToCanvas(StatusPanel))
@@ -185,22 +183,6 @@ UWorkshopEconomyComponent* UWorkshopHUDWidget::GetEconomy()
     }
     return CachedEconomy;
 }
-
-void UWorkshopHUDWidget::AcceptStarterJob()
-{
-    if (UWorkshopEconomyComponent* Economy = GetEconomy())
-    {
-        if (!Economy->AcceptRepairJob(FName(TEXT("Toolbox")), FText::FromString(TEXT("Repair a customer toolbox")), 40))
-        {
-            ShowFeedback(NSLOCTEXT("WorkshopUI", "AcceptJobFailed", "Cannot accept order. Finish the current order first."), true);
-        }
-        else
-        {
-            ShowFeedback(NSLOCTEXT("WorkshopUI", "AcceptJobSuccess", "Order accepted. Head to the workbench."));
-        }
-    }
-}
-
 
 void UWorkshopHUDWidget::SelectInspectionLight()
 {
