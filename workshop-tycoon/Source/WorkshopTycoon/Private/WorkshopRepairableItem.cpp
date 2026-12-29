@@ -148,6 +148,14 @@ FText AWorkshopRepairableItem::GetInteractionPrompt_Implementation() const
             ItemName);
     }
 
+    if (bIsPlayingReplacementAnimation)
+    {
+        return NSLOCTEXT(
+            "WorkshopRepairableItem",
+            "ReplacementInProgressPrompt",
+            "Installing replacement component — please wait");
+    }
+
     const UEnum* ToolEnum = StaticEnum<EWorkshopRepairTool>();
     return FText::Format(
         NSLOCTEXT("WorkshopRepairableItem", "UseItemWithTool", "Repair {0} — {1} | Select: {2}"),
@@ -177,6 +185,17 @@ void AWorkshopRepairableItem::InteractWithComponent(AActor* InteractingActor, UP
         return;
     }
     CachedEconomy = Economy;
+
+    // Do not allow the test stage to complete before the replacement animation
+    // has visibly finished installing the new component.
+    if (bIsPlayingReplacementAnimation)
+    {
+        SetStatus(NSLOCTEXT(
+            "WorkshopRepairableItem",
+            "ReplacementInProgress",
+            "Installing replacement component — please wait"));
+        return;
+    }
 
     if (Economy->HasActiveJob() && Economy->GetRepairStep() == 1)
     {
