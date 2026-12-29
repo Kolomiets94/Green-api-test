@@ -58,18 +58,19 @@ bool UWorkshopEconomyComponent::SaveProgress()
         return false;
     }
 
-    UWorkshopSaveGame* SaveObject = Cast<UWorkshopSaveGame>(
-        UGameplayStatics::CreateSaveGameObject(UWorkshopSaveGame::StaticClass()));
-    if (!SaveObject)
-    {
-        return false;
-    }
-
     // Do not silently drop a malformed live order while saving unrelated progression.
     if (bHasActiveJob && (ActiveJobItemId.IsNone() || ActiveJobTitle.IsEmpty() ||
         ActiveJobReward < 0 || CompletedRepairItemIds.Contains(ActiveJobItemId)))
     {
         UE_LOG(LogTemp, Error, TEXT("Cannot save workshop progress: the active order is inconsistent. Existing save data was not modified."));
+        return false;
+    }
+
+    UWorkshopSaveGame* SaveObject = Cast<UWorkshopSaveGame>(
+        UGameplayStatics::CreateSaveGameObject(UWorkshopSaveGame::StaticClass()));
+    if (!SaveObject)
+    {
+        UE_LOG(LogTemp, Error, TEXT("Cannot save workshop progress: failed to create the save-game object."));
         return false;
     }
 
@@ -97,7 +98,13 @@ bool UWorkshopEconomyComponent::SaveProgress()
     SaveObject->ToolQualityLevel = FMath::Clamp(ToolQualityLevel, 0, 3);
     SaveObject->WorkshopExpansionLevel = FMath::Clamp(WorkshopExpansionLevel, 0, 3);
 
-    return UGameplayStatics::SaveGameToSlot(SaveObject, SaveSlotName, SaveUserIndex);
+    if (!UGameplayStatics::SaveGameToSlot(SaveObject, SaveSlotName, SaveUserIndex))
+    {
+        UE_LOG(LogTemp, Error, TEXT("Failed to write workshop progress to save slot '%s'."), SaveSlotName);
+        return false;
+    }
+
+    return true;
 }
 
 bool UWorkshopEconomyComponent::LoadProgress()
