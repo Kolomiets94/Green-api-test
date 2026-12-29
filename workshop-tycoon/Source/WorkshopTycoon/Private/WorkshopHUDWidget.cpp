@@ -138,12 +138,30 @@ void UWorkshopHUDWidget::NativeTick(const FGeometry& MyGeometry, float InDeltaTi
     if (UWorkshopEconomyComponent* Economy = GetEconomy())
     {
         BalanceText->SetText(FText::FromString(FString::Printf(TEXT("CASH  $%d"), Economy->GetBalance())));
-        const FString JobLabel = Economy->HasActiveJob()
-            ? FString::Printf(TEXT("JOB  %s"), *Economy->GetActiveJobTitle().ToString())
-            : TEXT("JOB  No active job - use the job board");
-        JobText->SetText(Economy->HasActiveJob()
-            ? FText::Format(FText::FromString(TEXT("{0}  |  {1}")), FText::FromString(JobLabel), Economy->GetNextRepairStepDescription())
-            : FText::FromString(JobLabel));
+        FString JobLabel = TEXT("JOB  No active job - use the job board");
+        if (Economy->HasActiveJob())
+        {
+            JobLabel = FString::Printf(
+                TEXT("JOB  %s  |  REWARD  $%d"),
+                *Economy->GetActiveJobTitle().ToString(),
+                Economy->GetActiveJobReward());
+            FString StepLabel = Economy->GetNextRepairStepDescription().ToString();
+            if (Economy->GetRepairStep() == 1)
+            {
+                int32 RemovedFastenerCount = 0;
+                const int32 FastenerMask = Economy->GetRemovedFastenerMask();
+                for (int32 Index = 0; Index < 4; ++Index)
+                {
+                    if ((FastenerMask & (1 << Index)) != 0)
+                    {
+                        ++RemovedFastenerCount;
+                    }
+                }
+                StepLabel += FString::Printf(TEXT("  |  BOLTS  %d/4"), RemovedFastenerCount);
+            }
+            JobLabel += FString::Printf(TEXT("  |  %s"), *StepLabel);
+        }
+        JobText->SetText(FText::FromString(JobLabel));
         UpgradeText->SetText(FText::FromString(FString::Printf(
             TEXT("Tools Lv. %d  |  Expansion Lv. %d"),
             Economy->GetUpgradeLevel(EWorkshopUpgradeType::ToolQuality),
