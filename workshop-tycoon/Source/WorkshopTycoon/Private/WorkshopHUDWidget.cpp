@@ -92,9 +92,9 @@ void UWorkshopHUDWidget::NativeConstruct()
     ShopPanel->AddChildToVerticalBox(WorkshopUI::MakeText(WidgetTree, TEXT("WORKSHOP STORE"), 22));
     UpgradeText = WorkshopUI::MakeText(WidgetTree, TEXT("Tools Lv. 0 | Expansion Lv. 0"), 15);
     ShopPanel->AddChildToVerticalBox(UpgradeText);
-    UButton* ToolButton = WorkshopUI::MakeButton(WidgetTree, ShopPanel, TEXT("Buy tool kit  -  $150"));
+    UButton* ToolButton = WorkshopUI::MakeButton(WidgetTree, ShopPanel, TEXT("Tool kit: +15% order reward  -  $150"));
     ToolButton->OnClicked.AddDynamic(this, &UWorkshopHUDWidget::BuyToolUpgrade);
-    UButton* ExpansionButton = WorkshopUI::MakeButton(WidgetTree, ShopPanel, TEXT("Expand workshop  -  $300"));
+    UButton* ExpansionButton = WorkshopUI::MakeButton(WidgetTree, ShopPanel, TEXT("Expansion bonus: +$10/order  -  $300"));
     ExpansionButton->OnClicked.AddDynamic(this, &UWorkshopHUDWidget::BuyExpansionUpgrade);
     if (UCanvasPanelSlot* Slot = RootCanvas->AddChildToCanvas(ShopPanel))
     {
@@ -162,10 +162,14 @@ void UWorkshopHUDWidget::NativeTick(const FGeometry& MyGeometry, float InDeltaTi
             JobLabel += FString::Printf(TEXT("  |  %s"), *StepLabel);
         }
         JobText->SetText(FText::FromString(JobLabel));
+        const int32 ToolLevel = Economy->GetUpgradeLevel(EWorkshopUpgradeType::ToolQuality);
+        const int32 ExpansionLevel = Economy->GetUpgradeLevel(EWorkshopUpgradeType::WorkshopExpansion);
         UpgradeText->SetText(FText::FromString(FString::Printf(
-            TEXT("Tools Lv. %d  |  Expansion Lv. %d"),
-            Economy->GetUpgradeLevel(EWorkshopUpgradeType::ToolQuality),
-            Economy->GetUpgradeLevel(EWorkshopUpgradeType::WorkshopExpansion))));
+            TEXT("TOOL KIT  Lv. %d/3  |  +%d%% order reward\\nEXPANSION BONUS  Lv. %d/3  |  +$%d per order"),
+            ToolLevel,
+            ToolLevel * 15,
+            ExpansionLevel,
+            ExpansionLevel * 10)));
         SelectedToolText->SetText(FText::Format(
             NSLOCTEXT("WorkshopUI", "SelectedTool", "Selected: {0}  |  Required: {1}"),
             WorkshopUI::ToolName(Economy->GetSelectedRepairTool()),
