@@ -258,6 +258,10 @@ void AWorkshopRepairableItem::RemoveTargetedFastener(AActor* InteractingActor, U
     {
         if (!Economy->MarkFastenerRemoved(FastenerIndex))
         {
+            SetStatus(NSLOCTEXT(
+                "WorkshopRepairableItem",
+                "FastenerSaveFailed",
+                "Could not save fastener progress. The fastener was not removed."));
             return;
         }
         bFastenerRemoved[FastenerIndex] = true;
