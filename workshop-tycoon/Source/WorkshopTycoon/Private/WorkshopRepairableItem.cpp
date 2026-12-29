@@ -264,7 +264,22 @@ void AWorkshopRepairableItem::RemoveTargetedFastener(AActor* InteractingActor, U
         return;
     }
     CachedEconomy = Economy;
-    UpdateVisualState();
+    const bool bHasActiveJob = Economy->HasActiveJob();
+    const bool bRepairCompleted = Economy->IsRepairItemCompleted();
+    const int32 RepairStage = bHasActiveJob ? Economy->GetRepairStep() : 0;
+    const int32 FastenerMask = bHasActiveJob && RepairStage == 1
+        ? Economy->GetRemovedFastenerMask()
+        : 0;
+    // Refresh only for a genuine persisted-state transition. Calling this on
+    // every bolt click would snap previously removed fasteners out of animation.
+    if (!bHasVisualStateSnapshot
+        || bLastVisualHasActiveJob != bHasActiveJob
+        || bLastVisualRepairCompleted != bRepairCompleted
+        || LastVisualRepairStep != RepairStage
+        || LastVisualFastenerMask != FastenerMask)
+    {
+        UpdateVisualState();
+    }
 
     if (Economy->GetSelectedRepairTool() != Economy->GetRequiredRepairTool())
     {
