@@ -188,6 +188,13 @@ bool UWorkshopEconomyComponent::LoadProgress()
         bHasActiveJob = false;
         ActiveJobItemId = NAME_None;
     }
+    if (bHasActiveJob && SaveObject->SaveVersion > 0 && SaveObject->ActiveJobReward < 0)
+    {
+        // Negative rewards are invalid in current-format saves; do not silently turn them into zero-value orders.
+        UE_LOG(LogTemp, Warning, TEXT("Discarding current-format workshop order with a negative reward."));
+        bHasActiveJob = false;
+        ActiveJobItemId = NAME_None;
+    }
     ActiveJobTitle = bHasActiveJob ? SaveObject->ActiveJobTitle : FText::GetEmpty();
     ActiveJobReward = bHasActiveJob ? FMath::Max(0, SaveObject->ActiveJobReward) : 0;
     // Stage 3 is transient during completion and must never be restored as an active job.
