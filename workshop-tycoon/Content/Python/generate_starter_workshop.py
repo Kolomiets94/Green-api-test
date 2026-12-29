@@ -213,7 +213,7 @@ def build():
             )
         else:
             spawn_decoration(
-                "DeskLamp_Base", unreal.Vector(x_offset, 160, 115.25),
+                "DeskLamp_Base", unreal.Vector(x_offset, 160, 116.75),
                 unreal.Vector(0.28, 0.28, 0.055), CYLINDER
             )
             spawn_decoration(
