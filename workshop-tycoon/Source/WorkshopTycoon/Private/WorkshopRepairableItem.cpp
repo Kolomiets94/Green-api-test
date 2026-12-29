@@ -303,6 +303,16 @@ void AWorkshopRepairableItem::RemoveTargetedFastener(AActor* InteractingActor, U
         }
         bFastenerRemoved[FastenerIndex] = true;
         ++RemovedFastenerCount;
+
+        // The local removal animation now owns this newly removed fastener.
+        // Advance the snapshot immediately so the next Tick does not rebuild
+        // the saved mask and snap its transform straight to the hidden state.
+        bHasVisualStateSnapshot = true;
+        bLastVisualHasActiveJob = Economy->HasActiveJob();
+        bLastVisualRepairCompleted = Economy->IsRepairItemCompleted();
+        LastVisualRepairStep = Economy->GetRepairStep();
+        LastVisualFastenerMask = Economy->GetRemovedFastenerMask();
+
         SetStatus(FText::Format(
             NSLOCTEXT("WorkshopRepairableItem", "FastenersProgress", "FASTENERS {0}/4 — keep removing"),
             FText::AsNumber(RemovedFastenerCount)));
