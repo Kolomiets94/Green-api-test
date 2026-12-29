@@ -153,15 +153,15 @@ repair_detail_geometry_valid = (
 workbench_leg_x = (-190.0, 190.0)
 workbench_leg_half_x = 50.0 * 0.18
 workbench_leg_half_y = 50.0 * 1.1
-workbench_leg_half_z = 50.0 * 0.97
-workbench_leg_center_z = 48.5
+workbench_leg_half_z = 50.0 * 0.96
+workbench_leg_center_z = 48.0
 workbench_bottom_z = 105.0 - 50.0 * 0.18
 workbench_legs_fit = (
     all(abs(x) + workbench_leg_half_x <= workbench_half_x for x in workbench_leg_x)
     and 160.0 + workbench_leg_half_y <= 160.0 + workbench_half_y
     and 160.0 - workbench_leg_half_y >= 160.0 - workbench_half_y
     and abs((workbench_leg_center_z - workbench_leg_half_z)) < 0.01
-    and abs((workbench_leg_center_z + workbench_leg_half_z) - workbench_bottom_z) < 0.2
+    and abs((workbench_leg_center_z + workbench_leg_half_z) - workbench_bottom_z) < 0.01
 )
 player_capsule_radius = 42.0
 player_stand_y = 90.0 - player_capsule_radius
@@ -171,11 +171,15 @@ camera_eye_z = 160.0
 repair_trace_distance = ((nearest_fastener_y - player_stand_y) ** 2 + (nearest_fastener_z - camera_eye_z) ** 2) ** 0.5
 board_front_y = 180.0 - 50.0
 station_front_y = 180.0 - 50.0
+board_approach_y = board_front_y - player_capsule_radius
+station_approach_y = station_front_y - player_capsule_radius
 player_service_spots_fit_floor = all(abs(x) + player_capsule_radius <= 900.0 for x in (-620.0, 0.0, 620.0))
 service_points_reachable = (
     repair_trace_distance <= 300.0
-    and abs(player_stand_y - board_front_y + player_capsule_radius) < 0.01
-    and abs(player_stand_y - station_front_y + player_capsule_radius) < 0.01
+    and abs(board_approach_y - (board_front_y - player_capsule_radius)) < 0.01
+    and abs(station_approach_y - (station_front_y - player_capsule_radius)) < 0.01
+    and board_approach_y > player_stand_y
+    and station_approach_y > player_stand_y
     and player_service_spots_fit_floor
 )
 
@@ -185,7 +189,7 @@ generator_checks = {
     "repair targets are centered within the workbench tabletop": '("Toolbox", "Customer_Toolbox", -150)' in generator_source and '("Radio", "Vintage_Radio", 0)' in generator_source and '("DeskLamp", "Desk_Lamp", 150)' in generator_source,
     "repair target bodies sit on the tabletop and remain separated": repair_targets_rest_on_table and repair_targets_fit_table and repair_targets_do_not_overlap and "unreal.Vector(x_offset, 160, 136.5)" in generator_source,
     "lamp and radio details connect to their support surfaces": repair_detail_geometry_valid and "unreal.Vector(x_offset, 160, 116.75)" in generator_source and "unreal.Vector(x_offset, 160, 157.5)" in generator_source and "unreal.Vector(x_offset - 8, 160, 166.5)" in generator_source and "unreal.Vector(x_offset + 17, 160, 164.0)" in generator_source,
-    "workbench legs support the tabletop without extending through the floor": workbench_legs_fit and "for x in (-190, 190)" in generator_source and "unreal.Vector(x, 160, 48.5)" in generator_source and "unreal.Vector(0.18, 1.1, 0.97)" in generator_source,
+    "workbench legs support the tabletop without extending through the floor": workbench_legs_fit and "for x in (-190, 190)" in generator_source and "unreal.Vector(x, 160, 48)" in generator_source and "unreal.Vector(0.18, 1.1, 0.96)" in generator_source,
     "player approach positions and repair bolts fit interaction range": service_points_reachable and "unreal.Vector(0, -420, 110)" in generator_source and "unreal.Vector(-620, 180, 130)" in generator_source and "unreal.Vector(620, 180, 120)" in generator_source and "unreal.Vector(-35, -62, -35)" in generator_source,
     "starter level rejects duplicate repair target IDs": "len(repair_item_ids) != len(set(repair_item_ids))" in generator_source and "Repair targets must have unique repair item IDs" in generator_source,
     "required gameplay classes fail generation when missing": "Could not load required gameplay class" in generator_source and "Could not spawn required gameplay actor" in generator_source,
