@@ -56,9 +56,6 @@ protected:
     TObjectPtr<UWorkshopEconomyComponent> CachedEconomy;
 
     UFUNCTION()
-    void AcceptStarterJob();
-
-    UFUNCTION()
     void SelectInspectionLight();
 
     UFUNCTION()
