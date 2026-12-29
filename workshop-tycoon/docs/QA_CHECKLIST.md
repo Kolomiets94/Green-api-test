@@ -108,6 +108,7 @@ This checklist is for the first Unreal Engine 5.4 editor integration pass. It is
 - [ ] Accept an order and confirm the HUD displays its reward; during fastener removal, confirm the bolt counter updates from 0/4 through 4/4 and resets when the order stage advances.
 - [ ] Confirm tool upgrade costs $150, expansion costs $300, and insufficient funds are rejected.
 - [ ] Confirm both upgrade types stop at level 3.
+- [ ] Confirm the store explains the tool kit as +15% order reward per level and the expansion bonus as +$10 per completed order per level; verify the HUD displays the accumulated current bonuses at levels 0 through 3.
 - [ ] Confirm Escape pauses/resumes and Tab toggles HUD interaction without leaving the cursor stuck.
 - [ ] While the pause menu is open, press Escape; confirm the game resumes, the cursor is hidden, and movement/look input returns without clicking a button.
 - [ ] Confirm save failures are visible in the Output Log and do not falsely report success.
