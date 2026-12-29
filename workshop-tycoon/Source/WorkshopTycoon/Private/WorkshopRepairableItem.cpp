@@ -28,6 +28,12 @@ AWorkshopRepairableItem::AWorkshopRepairableItem()
     RepairedPartMesh->SetupAttachment(ItemMesh);
     RepairedPartMesh->SetVisibility(false);
 
+    // Only the root item (outside the fastener-removal stage) and fasteners
+    // should block the interaction trace. Part meshes must not steal fastener hits.
+    FaultyPartMesh->SetCollisionResponseToChannel(ECC_Visibility, ECR_Ignore);
+    ReplacementPartMesh->SetCollisionResponseToChannel(ECC_Visibility, ECR_Ignore);
+    RepairedPartMesh->SetCollisionResponseToChannel(ECC_Visibility, ECR_Ignore);
+
     FastenerOne = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("FastenerOne"));
     FastenerOne->SetupAttachment(ItemMesh);
     FastenerTwo = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("FastenerTwo"));
@@ -507,6 +513,14 @@ void AWorkshopRepairableItem::UpdateVisualState()
     LastVisualRepairStep = Stage;
     LastVisualFastenerMask = FastenerMask;
     bIsRepaired = bRepairCompleted;
+
+    // During disassembly, let fastener components receive the visibility trace.
+    if (ItemMesh)
+    {
+        ItemMesh->SetCollisionResponseToChannel(
+            ECC_Visibility,
+            bHasActiveJob && Stage == 1 ? ECR_Ignore : ECR_Block);
+    }
 
     if (!bIsPlayingReplacementAnimation)
     {
