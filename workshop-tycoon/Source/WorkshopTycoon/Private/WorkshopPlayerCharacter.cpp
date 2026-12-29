@@ -232,6 +232,14 @@ void AWorkshopPlayerCharacter::PlayRepairAnimation()
     }
 }
 
+void AWorkshopPlayerCharacter::ShowPlayerFeedback(const FText& Message, bool bIsError)
+{
+    if (HUDWidget)
+    {
+        HUDWidget->ReportFeedback(Message, bIsError);
+    }
+}
+
 void AWorkshopPlayerCharacter::TogglePause()
 {
     if (HUDWidget)
