@@ -40,7 +40,7 @@ checks = {
     "overflowed repair payout does not complete the order": "CompletionFailed" in economy and "Could not complete the order. Check the balance limit or save availability." in economy and "EarnedAmount = 0;" in economy[economy.index("const int64 TotalReward"):economy.index("bHasActiveJob = false;", economy.index("const int64 TotalReward"))],
     "upgrade purchases roll back if saving fails": "if (!SaveProgress())" in economy[economy.index("bool UWorkshopEconomyComponent::PurchaseUpgrade"):economy.index("int32 UWorkshopEconomyComponent::GetUpgradeLevel")] and "*Level = PreviousLevel;" in economy,
     "upgrade purchases reject non-positive costs and insufficient funds before charging": "if (Cost <= 0 || Balance < Cost)" in economy and economy.index("if (Cost <= 0 || Balance < Cost)") < economy.index("Balance -= Cost;", economy.index("bool UWorkshopEconomyComponent::PurchaseUpgrade")),
-    "upgrade purchases enforce the maximum level before charging": "if (*Level >= 3)" in economy and economy.index("if (*Level >= 3)") < economy.index("Balance -= Cost;", economy.index("bool UWorkshopEconomyComponent::PurchaseUpgrade")),
+    "upgrade purchases enforce valid levels before charging": "if (*Level < 0 || *Level >= 3)" in economy and economy.index("if (*Level < 0 || *Level >= 3)") < economy.index("Balance -= Cost;", economy.index("bool UWorkshopEconomyComponent::PurchaseUpgrade")),
     "replacement is blocked until all four fasteners are removed": "RemovedFastenerMask != 0x0F" in economy,
     "repair stages require the selected tool": "SelectedRepairTool != GetRequiredRepairTool()" in economy,
     "repair stage description mentions fastener removal": "Remove fasteners and replace the faulty component" in economy,
