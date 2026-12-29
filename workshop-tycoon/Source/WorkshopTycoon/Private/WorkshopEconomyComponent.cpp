@@ -113,7 +113,8 @@ bool UWorkshopEconomyComponent::LoadProgress()
     }
     ActiveJobTitle = SaveObject->ActiveJobTitle;
     ActiveJobReward = FMath::Max(0, SaveObject->ActiveJobReward);
-    RepairStep = bHasActiveJob ? FMath::Clamp(SaveObject->RepairStep, 0, 3) : 0;
+    // Stage 3 is transient during completion and must never be restored as an active job.
+    RepairStep = bHasActiveJob ? FMath::Clamp(SaveObject->RepairStep, 0, 2) : 0;
     RemovedFastenerMask = (bHasActiveJob && RepairStep == 1) ? (SaveObject->RemovedFastenerMask & 0x0F) : 0;
     SelectedRepairTool = EWorkshopRepairTool::InspectionLight;
     ToolQualityLevel = FMath::Clamp(SaveObject->ToolQualityLevel, 0, 3);
