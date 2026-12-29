@@ -85,6 +85,7 @@ checks = {
     "repair item restores persisted fastener state": "GetRemovedFastenerMask()" in repair_item,
     "interaction forwards the hit component": "Repairable->InteractWithComponent(Owner, HitComponent);" in interaction,
     "HUD displays contextual interaction prompts": "InteractionPromptText->SetText(Prompt.IsEmpty()" in hud and "GetCurrentPrompt()" in hud,
+    "pause HUD receives keyboard focus and handles Escape while paused": "SetIsFocusable(true);" in hud and "SetWidgetToFocus(TakeWidget());" in hud and "NativeOnKeyDown" in hud and "bPauseMenuOpen && InKeyEvent.GetKey() == EKeys::Escape" in hud and "ResumeGame();" in hud,
     "HUD exposes player-facing feedback": "FeedbackText->SetText(Message);" in hud and "void UWorkshopHUDWidget::ShowFeedback" in hud,
     "save failures are visible in HUD": "Save failed. Check available disk space and permissions." in hud and "Save failed. Resuming without a confirmed save." in hud,
     "upgrade failures are visible in HUD and orders are handled by the job board": "Cannot buy tool kit" in hud and "Cannot expand:" in hud and "Accept starter order" not in hud and "AcceptStarterJob" not in hud,
