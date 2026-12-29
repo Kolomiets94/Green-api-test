@@ -10,6 +10,7 @@ UWorkshopEconomyComponent::UWorkshopEconomyComponent()
     StartingBalance = 100;
     Balance = 0;
     bHasActiveJob = false;
+    bRepairItemCompleted = false;
     ActiveJobReward = 0;
     RepairStep = 0;
     RemovedFastenerMask = 0;
@@ -26,6 +27,7 @@ void UWorkshopEconomyComponent::BeginPlay()
     {
         Balance = StartingBalance;
         bHasActiveJob = false;
+        bRepairItemCompleted = false;
         ActiveJobTitle = FText::GetEmpty();
         ActiveJobReward = 0;
         RepairStep = 0;
@@ -54,6 +56,7 @@ bool UWorkshopEconomyComponent::SaveProgress()
 
     SaveObject->Balance = Balance;
     SaveObject->bHasActiveJob = bHasActiveJob;
+    SaveObject->bRepairItemCompleted = bRepairItemCompleted;
     SaveObject->ActiveJobTitle = ActiveJobTitle;
     SaveObject->ActiveJobReward = ActiveJobReward;
     SaveObject->RepairStep = RepairStep;
@@ -80,6 +83,7 @@ bool UWorkshopEconomyComponent::LoadProgress()
 
     Balance = FMath::Max(0, SaveObject->Balance);
     bHasActiveJob = SaveObject->bHasActiveJob;
+    bRepairItemCompleted = SaveObject->bRepairItemCompleted;
     ActiveJobTitle = SaveObject->ActiveJobTitle;
     ActiveJobReward = FMath::Max(0, SaveObject->ActiveJobReward);
     RepairStep = bHasActiveJob ? FMath::Clamp(SaveObject->RepairStep, 0, 3) : 0;
@@ -103,6 +107,7 @@ bool UWorkshopEconomyComponent::AcceptJob(const FText& JobTitle, int32 Reward)
     const int32 PreviousMask = RemovedFastenerMask;
     const EWorkshopRepairTool PreviousTool = SelectedRepairTool;
     const bool bPreviousActiveJob = bHasActiveJob;
+    const bool bPreviousRepairCompleted = bRepairItemCompleted;
 
     ActiveJobTitle = JobTitle;
     ActiveJobReward = Reward;
@@ -110,6 +115,7 @@ bool UWorkshopEconomyComponent::AcceptJob(const FText& JobTitle, int32 Reward)
     RemovedFastenerMask = 0;
     SelectedRepairTool = EWorkshopRepairTool::InspectionLight;
     bHasActiveJob = true;
+    bRepairItemCompleted = false;
     if (!SaveProgress())
     {
         ActiveJobTitle = PreviousTitle;
@@ -118,6 +124,7 @@ bool UWorkshopEconomyComponent::AcceptJob(const FText& JobTitle, int32 Reward)
         RemovedFastenerMask = PreviousMask;
         SelectedRepairTool = PreviousTool;
         bHasActiveJob = bPreviousActiveJob;
+        bRepairItemCompleted = bPreviousRepairCompleted;
         return false;
     }
     return true;
@@ -255,6 +262,7 @@ bool UWorkshopEconomyComponent::CompleteActiveJob(FText& CompletedJob, int32& Ea
 
     const int32 PreviousBalance = Balance;
     const bool bPreviousActiveJob = bHasActiveJob;
+    const bool bPreviousRepairCompleted = bRepairItemCompleted;
     const FText PreviousTitle = ActiveJobTitle;
     const int32 PreviousReward = ActiveJobReward;
     const int32 PreviousStep = RepairStep;
@@ -268,6 +276,7 @@ bool UWorkshopEconomyComponent::CompleteActiveJob(FText& CompletedJob, int32& Ea
     Balance += EarnedAmount;
 
     bHasActiveJob = false;
+    bRepairItemCompleted = true;
     ActiveJobTitle = FText::GetEmpty();
     ActiveJobReward = 0;
     RepairStep = 0;
@@ -277,6 +286,7 @@ bool UWorkshopEconomyComponent::CompleteActiveJob(FText& CompletedJob, int32& Ea
     {
         Balance = PreviousBalance;
         bHasActiveJob = bPreviousActiveJob;
+        bRepairItemCompleted = bPreviousRepairCompleted;
         ActiveJobTitle = PreviousTitle;
         ActiveJobReward = PreviousReward;
         RepairStep = PreviousStep;
