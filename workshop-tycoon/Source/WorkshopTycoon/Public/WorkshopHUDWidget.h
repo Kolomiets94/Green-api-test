@@ -24,6 +24,9 @@ public:
     UFUNCTION(BlueprintCallable, Category = "Workshop|UI")
     void TogglePauseMenu();
 
+    UFUNCTION(BlueprintCallable, Category = "Workshop|UI")
+    void ReportFeedback(const FText& Message, bool bIsError = false);
+
 protected:
     UPROPERTY()
     TObjectPtr<UCanvasPanel> RootCanvas;
