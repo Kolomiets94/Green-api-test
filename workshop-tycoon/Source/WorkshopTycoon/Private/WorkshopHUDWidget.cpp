@@ -58,6 +58,9 @@ void UWorkshopHUDWidget::NativeConstruct()
     StatusPanel->AddChildToVerticalBox(JobText);
     InteractionPromptText = WorkshopUI::MakeText(WidgetTree, TEXT("Look at an object to interact"), 15);
     StatusPanel->AddChildToVerticalBox(InteractionPromptText);
+    FeedbackText = WorkshopUI::MakeText(WidgetTree, TEXT(""), 15);
+    FeedbackText->SetColorAndOpacity(FSlateColor(FLinearColor(0.35f, 0.9f, 0.55f)));
+    StatusPanel->AddChildToVerticalBox(FeedbackText);
 
     UButton* AcceptJobButton = WorkshopUI::MakeButton(WidgetTree, StatusPanel, TEXT("Accept starter order  -  +$40"));
     AcceptJobButton->OnClicked.AddDynamic(this, &UWorkshopHUDWidget::AcceptStarterJob);
@@ -152,6 +155,17 @@ void UWorkshopHUDWidget::NativeTick(const FGeometry& MyGeometry, float InDeltaTi
     }
 }
 
+void UWorkshopHUDWidget::ShowFeedback(const FText& Message, bool bIsError)
+{
+    if (FeedbackText)
+    {
+        FeedbackText->SetText(Message);
+        FeedbackText->SetColorAndOpacity(FSlateColor(bIsError
+            ? FLinearColor(1.0f, 0.35f, 0.25f)
+            : FLinearColor(0.35f, 0.9f, 0.55f)));
+    }
+}
+
 UWorkshopEconomyComponent* UWorkshopHUDWidget::GetEconomy()
 {
     if (!CachedEconomy)
@@ -173,7 +187,11 @@ void UWorkshopHUDWidget::AcceptStarterJob()
     {
         if (!Economy->AcceptJob(FText::FromString(TEXT("Repair a customer toolbox")), 40))
         {
-            UE_LOG(LogTemp, Log, TEXT("Cannot accept order: finish the current order first."));
+            ShowFeedback(NSLOCTEXT("WorkshopUI", "AcceptJobFailed", "Cannot accept order. Finish the current order first."), true);
+        }
+        else
+        {
+            ShowFeedback(NSLOCTEXT("WorkshopUI", "AcceptJobSuccess", "Order accepted. Head to the workbench."));
         }
     }
 }
@@ -229,7 +247,9 @@ void UWorkshopHUDWidget::SaveProgressFromHUD()
     if (UWorkshopEconomyComponent* Economy = GetEconomy())
     {
         const bool bSaved = Economy->SaveProgress();
-        UE_LOG(LogTemp, Log, TEXT("Workshop save %s."), bSaved ? TEXT("completed") : TEXT("failed"));
+        ShowFeedback(bSaved
+            ? NSLOCTEXT("WorkshopUI", "SaveSuccess", "Progress saved.")
+            : NSLOCTEXT("WorkshopUI", "SaveFailed", "Save failed. Check available disk space and permissions."), !bSaved);
     }
 }
 
@@ -239,7 +259,11 @@ void UWorkshopHUDWidget::BuyToolUpgrade()
     {
         if (!Economy->PurchaseUpgrade(EWorkshopUpgradeType::ToolQuality, 150))
         {
-            UE_LOG(LogTemp, Log, TEXT("Tool kit purchase unavailable: need $150 and a free upgrade level."));
+            ShowFeedback(NSLOCTEXT("WorkshopUI", "ToolUpgradeFailed", "Cannot buy tool kit: insufficient cash or upgrade limit reached."), true);
+        }
+        else
+        {
+            ShowFeedback(NSLOCTEXT("WorkshopUI", "ToolUpgradeSuccess", "Tool kit upgraded."));
         }
     }
 }
@@ -250,7 +274,11 @@ void UWorkshopHUDWidget::BuyExpansionUpgrade()
     {
         if (!Economy->PurchaseUpgrade(EWorkshopUpgradeType::WorkshopExpansion, 300))
         {
-            UE_LOG(LogTemp, Log, TEXT("Expansion purchase unavailable: need $300 and a free upgrade level."));
+            ShowFeedback(NSLOCTEXT("WorkshopUI", "ExpansionUpgradeFailed", "Cannot expand: insufficient cash or upgrade limit reached."), true);
+        }
+        else
+        {
+            ShowFeedback(NSLOCTEXT("WorkshopUI", "ExpansionUpgradeSuccess", "Workshop expanded."));
         }
     }
 }
@@ -291,7 +319,10 @@ void UWorkshopHUDWidget::SaveAndResume()
 {
     if (UWorkshopEconomyComponent* Economy = GetEconomy())
     {
-        Economy->SaveProgress();
+        const bool bSaved = Economy->SaveProgress();
+        ShowFeedback(bSaved
+            ? NSLOCTEXT("WorkshopUI", "PauseSaveSuccess", "Progress saved.")
+            : NSLOCTEXT("WorkshopUI", "PauseSaveFailed", "Save failed. Resuming without a confirmed save."), !bSaved);
     }
     SetPaused(false);
 }
