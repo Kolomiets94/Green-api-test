@@ -27,6 +27,7 @@ checks = {
     "replacement is blocked until all four fasteners are removed": "RemovedFastenerMask != 0x0F" in economy,
     "repair stages require the selected tool": "SelectedRepairTool != GetRequiredRepairTool()" in economy,
     "repair stage description mentions fastener removal": "Remove fasteners and replace the faulty component" in economy,
+    "replacement animation must finish before testing can proceed": "if (bIsPlayingReplacementAnimation)" in repair_item and "ReplacementInProgressPrompt" in repair_item and "Installing replacement component — please wait" in repair_item,
     "fourth fastener advances repair to replacement stage": "if (AreAllFastenersRemoved())" in repair_item and "Economy->PerformRepairStep(StepDescription, bJobCompleted, EarnedAmount)" in repair_item and "StartReplacementAnimation();" in repair_item,
     "jobs cannot complete before the final repair stage": "RepairStep < 3" in economy[economy.index("bool UWorkshopEconomyComponent::CompleteActiveJob"):],
     "save data persists completed repair target state": "bRepairItemCompleted" in save_header and "bRepairItemCompleted" in economy,
