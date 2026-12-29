@@ -88,6 +88,11 @@ private:
     float ReplacementAnimationElapsed = 0.0f;
     bool bIsPlayingReplacementAnimation = false;
     bool bIsRepaired = false;
+    bool bHasVisualStateSnapshot = false;
+    bool bLastVisualHasActiveJob = false;
+    bool bLastVisualRepairCompleted = false;
+    int32 LastVisualRepairStep = INDEX_NONE;
+    int32 LastVisualFastenerMask = INDEX_NONE;
 
     void UpdateVisualState();
     void StartReplacementAnimation();
