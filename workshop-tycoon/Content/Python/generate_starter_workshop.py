@@ -152,6 +152,9 @@ def build():
         ("Radio", "Vintage_Radio", 0),
         ("DeskLamp", "Desk_Lamp", 250),
     ]
+    repair_item_ids = [item_id for item_id, _, _ in repair_items]
+    if len(repair_item_ids) != len(set(repair_item_ids)):
+        raise RuntimeError("Repair targets must have unique repair item IDs")
     bolt_layout = {
         "fastener_one": unreal.Vector(-35, -62, -35),
         "fastener_two": unreal.Vector(35, -62, -35),
