@@ -93,6 +93,9 @@ void AWorkshopPlayerCharacter::SetupPlayerInputComponent(UInputComponent* Player
     PlayerInputComponent->BindAxis(TEXT("Turn"), this, &APawn::AddControllerYawInput);
     PlayerInputComponent->BindAxis(TEXT("LookUp"), this, &APawn::AddControllerPitchInput);
     PlayerInputComponent->BindAction(TEXT("Interact"), IE_Pressed, this, &AWorkshopPlayerCharacter::Interact);
+    PlayerInputComponent->BindKey(EKeys::One, IE_Pressed, this, &AWorkshopPlayerCharacter::SelectInspectionLight);
+    PlayerInputComponent->BindKey(EKeys::Two, IE_Pressed, this, &AWorkshopPlayerCharacter::SelectSocketWrench);
+    PlayerInputComponent->BindKey(EKeys::Three, IE_Pressed, this, &AWorkshopPlayerCharacter::SelectMultimeter);
     PlayerInputComponent->BindKey(EKeys::Escape, IE_Pressed, this, &AWorkshopPlayerCharacter::TogglePause);
     PlayerInputComponent->BindKey(EKeys::Tab, IE_Pressed, this, &AWorkshopPlayerCharacter::ToggleUIInteractionMode);
 }
@@ -120,6 +123,30 @@ void AWorkshopPlayerCharacter::Interact()
     if (InteractionComponent)
     {
         InteractionComponent->Interact();
+    }
+}
+
+void AWorkshopPlayerCharacter::SelectInspectionLight()
+{
+    if (EconomyComponent && EconomyComponent->SelectRepairTool(EWorkshopRepairTool::InspectionLight))
+    {
+        RefreshHeldToolVisual();
+    }
+}
+
+void AWorkshopPlayerCharacter::SelectSocketWrench()
+{
+    if (EconomyComponent && EconomyComponent->SelectRepairTool(EWorkshopRepairTool::SocketWrench))
+    {
+        RefreshHeldToolVisual();
+    }
+}
+
+void AWorkshopPlayerCharacter::SelectMultimeter()
+{
+    if (EconomyComponent && EconomyComponent->SelectRepairTool(EWorkshopRepairTool::Multimeter))
+    {
+        RefreshHeldToolVisual();
     }
 }
 
