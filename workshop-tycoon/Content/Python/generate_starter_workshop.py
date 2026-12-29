@@ -32,9 +32,10 @@ def spawn_mesh(name, location, scale, mesh=CUBE, rotation=unreal.Rotator(0, 0, 0
 def spawn_class(path, label, location, rotation=unreal.Rotator(0, 0, 0)):
     cls = unreal.load_class(None, path)
     if not cls:
-        unreal.log_error("Could not load class: " + path)
-        return None
+        raise RuntimeError("Could not load required gameplay class: " + path)
     actor = unreal.EditorLevelLibrary.spawn_actor_from_class(cls, location, rotation)
+    if not actor:
+        raise RuntimeError("Could not spawn required gameplay actor: " + label)
     actor.set_actor_label(label)
     return actor
 
@@ -99,17 +100,19 @@ def build():
     spawn_mesh("Tool_Cabinet", unreal.Vector(620, 420, 120), unreal.Vector(0.8, 0.8, 1.2))
 
     # Player spawn and gameplay actors.
-    unreal.EditorLevelLibrary.spawn_actor_from_class(
+    player_start = unreal.EditorLevelLibrary.spawn_actor_from_class(
         unreal.PlayerStart, unreal.Vector(0, -420, 110), unreal.Rotator(0, 90, 0)
     )
+    if not player_start:
+        raise RuntimeError("Could not spawn required PlayerStart")
+    player_start.set_actor_label("Workshop_Player_Start")
 
     workbench = spawn_class(
         "/Script/WorkshopTycoon.WorkshopWorkbench",
         "Interactive_Workbench", unreal.Vector(0, 160, 70)
     )
     set_component_mesh(workbench, "workbench_mesh", CUBE)
-    if workbench:
-        workbench.set_actor_scale3d(unreal.Vector(4.2, 1.4, 0.25))
+    workbench.set_actor_scale3d(unreal.Vector(4.2, 1.4, 0.25))
 
     board = spawn_class(
         "/Script/WorkshopTycoon.WorkshopJobBoard",
@@ -139,10 +142,10 @@ def build():
             "/Script/WorkshopTycoon.WorkshopRepairableItem",
             label, unreal.Vector(x_offset, 160, 145)
         )
-        if not repairable:
-            raise RuntimeError("Could not spawn repair target: " + label)
         repairable.set_editor_property("repair_item_id", item_id)
         repairable.set_editor_property("item_name", unreal.Text(label.replace("_", " ")))
+        if repairable.get_editor_property("repair_item_id") != item_id:
+            raise RuntimeError("Repair target ID was not assigned: " + item_id)
         repairable.set_actor_scale3d(unreal.Vector(0.45, 0.45, 0.45))
         set_component_mesh(repairable, "item_mesh", CUBE)
         for prop in ("faulty_part_mesh", "replacement_part_mesh", "repaired_part_mesh"):
