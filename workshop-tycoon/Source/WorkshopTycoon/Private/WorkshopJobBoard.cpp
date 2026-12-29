@@ -37,10 +37,19 @@ AWorkshopJobBoard::AWorkshopJobBoard()
 
 const FWorkshopJobOffer* AWorkshopJobBoard::GetNextAvailableOffer(const UWorkshopEconomyComponent* Economy) const
 {
+    TSet<FName> SeenRepairItemIds;
     for (const FWorkshopJobOffer& Offer : JobOffers)
     {
-        if (!Offer.RepairItemId.IsNone()
-            && (!Economy || !Economy->IsRepairItemIdCompleted(Offer.RepairItemId)))
+        if (Offer.RepairItemId.IsNone() || Offer.JobTitle.IsEmpty() || Offer.Reward < 0
+            || SeenRepairItemIds.Contains(Offer.RepairItemId))
+        {
+            UE_LOG(LogTemp, Warning, TEXT("Skipping invalid or duplicate workshop job offer: %s"),
+                *Offer.RepairItemId.ToString());
+            continue;
+        }
+
+        SeenRepairItemIds.Add(Offer.RepairItemId);
+        if (!Economy || !Economy->IsRepairItemIdCompleted(Offer.RepairItemId))
         {
             return &Offer;
         }
