@@ -177,8 +177,8 @@ if not build_script.is_file():
 build_script_source = build_script.read_text(encoding="utf-8")
 build_script_checks = {
     "Windows packaging configuration is restricted to supported Unreal build types": '[ValidateSet("Development", "Shipping", "Test")]' in build_script_source,
-    "Windows build script checks the generated workshop map before packaging": 'Content\\\\Maps\\\\Workshop.umap' in build_script_source and "Workshop map is missing." in build_script_source,
-    "Windows build script checks Unreal build and packaging tools": '"Engine\\\\Build\\\\BatchFiles\\\\Build.bat"' in build_script_source and '"Engine\\\\Build\\\\BatchFiles\\\\RunUAT.bat"' in build_script_source,
+    "Windows build script checks the generated workshop map before packaging": 'Content\\Maps\\Workshop.umap' in build_script_source and "Workshop map is missing." in build_script_source,
+    "Windows build script checks Unreal build and packaging tools": '"Engine\\Build\\BatchFiles\\Build.bat"' in build_script_source and '"Engine\\Build\\BatchFiles\\RunUAT.bat"' in build_script_source,
     "Windows build script checks both editor build and package exit codes": 'if ($LASTEXITCODE -ne 0)' in build_script_source and 'Editor target build failed' in build_script_source and 'Packaging failed' in build_script_source,
 }
 failed_build_script = [name for name, passed in build_script_checks.items() if not passed]
