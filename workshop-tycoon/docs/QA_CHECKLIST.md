@@ -9,6 +9,7 @@ This checklist is for the first Unreal Engine 5.4 editor integration pass. It is
 - [ ] Confirm `/Game/Maps/Workshop` exists, saves, and reopens without missing-class warnings.
 - [ ] Confirm PlayerStart is above the floor and the player does not spawn inside geometry.
 - [ ] Confirm WASD, mouse look, E, Tab, and Escape work as documented.
+- [ ] Press 1, 2, and 3 during gameplay; confirm the inspection light, socket wrench, and multimeter are selected in order, the HUD updates, and the held-tool visual changes when its mesh is configured.
 - [ ] Confirm missing optional arm meshes, tool meshes, sockets, and montages do not crash the game.
 
 ## Workshop lighting
