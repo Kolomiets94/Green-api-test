@@ -79,8 +79,7 @@ void AWorkshopRepairableItem::Tick(float DeltaSeconds)
 {
     Super::Tick(DeltaSeconds);
 
-    // The player pawn may begin play after this actor; bind once it becomes available,
-    // then rebuild the visible repair state from the loaded save data.
+    // The player pawn may begin play after this actor; bind once it becomes available.
     if (!CachedEconomy)
     {
         if (UWorld* World = GetWorld())
@@ -90,13 +89,29 @@ void AWorkshopRepairableItem::Tick(float DeltaSeconds)
                 if (APawn* PlayerPawn = PlayerController->GetPawn())
                 {
                     CachedEconomy = PlayerPawn->FindComponentByClass<UWorkshopEconomyComponent>();
-                    if (CachedEconomy)
-                    {
-                        bIsRepaired = CachedEconomy->IsRepairItemCompleted();
-                        UpdateVisualState();
-                    }
                 }
             }
+        }
+    }
+
+    // Refresh visuals only when persistent repair state changes. This keeps the
+    // actor in sync when a new order is accepted, a stage advances, or a save loads,
+    // without resetting an animation every frame.
+    if (CachedEconomy)
+    {
+        const bool bHasActiveJob = CachedEconomy->HasActiveJob();
+        const bool bRepairCompleted = CachedEconomy->IsRepairItemCompleted();
+        const int32 RepairStage = bHasActiveJob ? CachedEconomy->GetRepairStep() : 0;
+        const int32 FastenerMask = bHasActiveJob && RepairStage == 1
+            ? CachedEconomy->GetRemovedFastenerMask()
+            : 0;
+        if (!bHasVisualStateSnapshot
+            || bLastVisualHasActiveJob != bHasActiveJob
+            || bLastVisualRepairCompleted != bRepairCompleted
+            || LastVisualRepairStep != RepairStage
+            || LastVisualFastenerMask != FastenerMask)
+        {
+            UpdateVisualState();
         }
     }
 
@@ -418,10 +433,18 @@ void AWorkshopRepairableItem::TickReplacementAnimation(float DeltaSeconds)
 
 void AWorkshopRepairableItem::UpdateVisualState()
 {
-    const int32 Stage = CachedEconomy && CachedEconomy->HasActiveJob()
-        ? CachedEconomy->GetRepairStep()
+    const bool bHasActiveJob = CachedEconomy && CachedEconomy->HasActiveJob();
+    const int32 Stage = bHasActiveJob ? CachedEconomy->GetRepairStep() : 0;
+    const bool bRepairCompleted = CachedEconomy && CachedEconomy->IsRepairItemCompleted();
+    const int32 FastenerMask = bHasActiveJob && Stage == 1
+        ? CachedEconomy->GetRemovedFastenerMask()
         : 0;
-    bIsRepaired = CachedEconomy && CachedEconomy->IsRepairItemCompleted();
+    bHasVisualStateSnapshot = CachedEconomy != nullptr;
+    bLastVisualHasActiveJob = bHasActiveJob;
+    bLastVisualRepairCompleted = bRepairCompleted;
+    LastVisualRepairStep = Stage;
+    LastVisualFastenerMask = FastenerMask;
+    bIsRepaired = bRepairCompleted;
 
     if (!bIsPlayingReplacementAnimation)
     {
