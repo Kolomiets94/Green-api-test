@@ -123,6 +123,7 @@ ast.parse(generator_source, filename=str(generator))
 generator_checks = {
     "starter level creates the configured workshop map": 'LEVEL_PATH = "/Game/Maps/Workshop"' in generator_source and "EditorLevelLibrary.new_level(LEVEL_PATH)" in generator_source,
     "starter level spawns three individually identified repair targets": all(token in generator_source for token in ('("Toolbox", "Customer_Toolbox"', '("Radio", "Vintage_Radio"', '("DeskLamp", "Desk_Lamp"', 'set_editor_property("repair_item_id", item_id)')),
+    "repair targets are centered within the workbench tabletop": '("Toolbox", "Customer_Toolbox", -150)' in generator_source and '("Radio", "Vintage_Radio", 0)' in generator_source and '("DeskLamp", "Desk_Lamp", 150)' in generator_source,
     "starter level rejects duplicate repair target IDs": "len(repair_item_ids) != len(set(repair_item_ids))" in generator_source and "Repair targets must have unique repair item IDs" in generator_source,
     "required gameplay classes fail generation when missing": "Could not load required gameplay class" in generator_source and "Could not spawn required gameplay actor" in generator_source,
     "starter level requires a valid player start": "if not player_start:" in generator_source and "Could not spawn required PlayerStart" in generator_source,
