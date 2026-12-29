@@ -279,14 +279,29 @@ void UWorkshopHUDWidget::BuyToolUpgrade()
 {
     if (UWorkshopEconomyComponent* Economy = GetEconomy())
     {
+        const int32 CurrentLevel = Economy->GetUpgradeLevel(EWorkshopUpgradeType::ToolQuality);
+        if (CurrentLevel >= 3)
+        {
+            ShowFeedback(NSLOCTEXT("WorkshopUI", "ToolUpgradeMaxed", "Tool kit is already at maximum level."), true);
+            return;
+        }
+        if (Economy->GetBalance() < 150)
+        {
+            const int64 Shortfall = 150LL - static_cast<int64>(Economy->GetBalance());
+            ShowFeedback(FText::Format(
+                NSLOCTEXT("WorkshopUI", "ToolUpgradeShortfall", "Tool kit upgrade needs 0 more."),
+                FText::AsNumber(Shortfall)), true);
+            return;
+        }
         if (!Economy->PurchaseUpgrade(EWorkshopUpgradeType::ToolQuality, 150))
         {
-            ShowFeedback(NSLOCTEXT("WorkshopUI", "ToolUpgradeFailed", "Cannot buy tool kit: insufficient cash or upgrade limit reached."), true);
+            ShowFeedback(NSLOCTEXT("WorkshopUI", "ToolUpgradeSaveFailed", "Tool kit purchase failed. Progress was not saved."), true);
+            return;
         }
-        else
-        {
-            ShowFeedback(NSLOCTEXT("WorkshopUI", "ToolUpgradeSuccess", "Tool kit upgraded."));
-        }
+        ShowFeedback(FText::Format(
+            NSLOCTEXT("WorkshopUI", "ToolUpgradeSuccess", "Tool kit level {0}: order reward bonus is now +{1}%."),
+            FText::AsNumber(CurrentLevel + 1),
+            FText::AsNumber((CurrentLevel + 1) * 15)));
     }
 }
 
@@ -294,14 +309,29 @@ void UWorkshopHUDWidget::BuyExpansionUpgrade()
 {
     if (UWorkshopEconomyComponent* Economy = GetEconomy())
     {
+        const int32 CurrentLevel = Economy->GetUpgradeLevel(EWorkshopUpgradeType::WorkshopExpansion);
+        if (CurrentLevel >= 3)
+        {
+            ShowFeedback(NSLOCTEXT("WorkshopUI", "ExpansionUpgradeMaxed", "Expansion bonus is already at maximum level."), true);
+            return;
+        }
+        if (Economy->GetBalance() < 300)
+        {
+            const int64 Shortfall = 300LL - static_cast<int64>(Economy->GetBalance());
+            ShowFeedback(FText::Format(
+                NSLOCTEXT("WorkshopUI", "ExpansionUpgradeShortfall", "Expansion bonus needs 0 more."),
+                FText::AsNumber(Shortfall)), true);
+            return;
+        }
         if (!Economy->PurchaseUpgrade(EWorkshopUpgradeType::WorkshopExpansion, 300))
         {
-            ShowFeedback(NSLOCTEXT("WorkshopUI", "ExpansionUpgradeFailed", "Cannot expand: insufficient cash or upgrade limit reached."), true);
+            ShowFeedback(NSLOCTEXT("WorkshopUI", "ExpansionUpgradeSaveFailed", "Expansion bonus purchase failed. Progress was not saved."), true);
+            return;
         }
-        else
-        {
-            ShowFeedback(NSLOCTEXT("WorkshopUI", "ExpansionUpgradeSuccess", "Workshop expanded."));
-        }
+        ShowFeedback(FText::Format(
+            NSLOCTEXT("WorkshopUI", "ExpansionUpgradeSuccess", "Expansion bonus level {0}: +1 per completed order."),
+            FText::AsNumber(CurrentLevel + 1),
+            FText::AsNumber((CurrentLevel + 1) * 10)));
     }
 }
 
