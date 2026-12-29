@@ -163,7 +163,7 @@ def build():
     for item_id, label, x_offset in repair_items:
         repairable = spawn_class(
             "/Script/WorkshopTycoon.WorkshopRepairableItem",
-            label, unreal.Vector(x_offset, 160, 145)
+            label, unreal.Vector(x_offset, 160, 136.5)
         )
         repairable.set_editor_property("repair_item_id", item_id)
         repairable.set_editor_property("item_name", unreal.Text(label.replace("_", " ")))
@@ -188,41 +188,41 @@ def build():
         if item_id == "Toolbox":
             for side in (-1, 1):
                 spawn_decoration(
-                    "Toolbox_Latch", unreal.Vector(x_offset + side * 12, 105, 145),
+                    "Toolbox_Latch", unreal.Vector(x_offset + side * 12, 105, 136.5),
                     unreal.Vector(0.035, 0.035, 0.11), CYLINDER,
                     unreal.Rotator(0, 0, 90)
                 )
             spawn_decoration(
-                "Toolbox_Handle", unreal.Vector(x_offset, 160, 174),
+                "Toolbox_Handle", unreal.Vector(x_offset, 160, 165.5),
                 unreal.Vector(0.12, 0.34, 0.035), CUBE
             )
         elif item_id == "Radio":
             for side in (-1, 1):
                 spawn_decoration(
-                    "Radio_Tuning_Knob", unreal.Vector(x_offset + side * 13, 105, 145),
+                    "Radio_Tuning_Knob", unreal.Vector(x_offset + side * 13, 105, 136.5),
                     unreal.Vector(0.075, 0.075, 0.075), SPHERE
                 )
             spawn_decoration(
-                "Radio_Display", unreal.Vector(x_offset, 104, 151),
+                "Radio_Display", unreal.Vector(x_offset, 104, 142.5),
                 unreal.Vector(0.18, 0.018, 0.055), CUBE
             )
             spawn_decoration(
-                "Radio_Antenna", unreal.Vector(x_offset + 17, 160, 180),
+                "Radio_Antenna", unreal.Vector(x_offset + 17, 160, 171.5),
                 unreal.Vector(0.012, 0.012, 0.22), CYLINDER,
                 unreal.Rotator(0, 0, 12)
             )
         else:
             spawn_decoration(
-                "DeskLamp_Base", unreal.Vector(x_offset, 160, 119),
+                "DeskLamp_Base", unreal.Vector(x_offset, 160, 116.5),
                 unreal.Vector(0.28, 0.28, 0.055), CYLINDER
             )
             spawn_decoration(
-                "DeskLamp_Arm", unreal.Vector(x_offset, 160, 166),
+                "DeskLamp_Arm", unreal.Vector(x_offset, 160, 157.5),
                 unreal.Vector(0.045, 0.045, 0.28), CYLINDER,
                 unreal.Rotator(0, 0, -18)
             )
             spawn_decoration(
-                "DeskLamp_Shade", unreal.Vector(x_offset - 8, 160, 196),
+                "DeskLamp_Shade", unreal.Vector(x_offset - 8, 160, 166.5),
                 unreal.Vector(0.18, 0.18, 0.13), CONE,
                 unreal.Rotator(180, 0, 0)
             )
