@@ -133,7 +133,8 @@ bool UWorkshopEconomyComponent::LoadProgress()
     Balance = FMath::Max(0, SaveObject->Balance);
     // Ignore incomplete active-job records rather than restoring an order with no title.
     bHasActiveJob = SaveObject->bHasActiveJob && !SaveObject->ActiveJobTitle.IsEmpty();
-    bRepairItemCompleted = SaveObject->bRepairItemCompleted;
+    // The legacy completion flag is meaningful only in version-0 single-target saves.
+    bRepairItemCompleted = SaveObject->SaveVersion == 0 && SaveObject->bRepairItemCompleted;
     ActiveJobItemId = bHasActiveJob ? SaveObject->ActiveJobItemId : NAME_None;
     // Normalize persisted IDs so corrupt or older saves cannot create empty or duplicate targets.
     CompletedRepairItemIds.Reset();
