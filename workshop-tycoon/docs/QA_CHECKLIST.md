@@ -93,7 +93,12 @@ This checklist is for the first Unreal Engine 5.4 editor integration pass. It is
 - [ ] Accept the Toolbox order; confirm only the Toolbox accepts repair interactions and the Radio and Desk Lamp remain unavailable.
 - [ ] Complete the Toolbox order; confirm the job board offers the Radio next and the Toolbox remains visibly repaired.
 - [ ] Complete the Radio order; confirm the job board offers the Desk Lamp next and previously repaired targets remain repaired.
-- [ ] Complete the Desk Lamp order; confirm the board reports that all configured orders are complete.
+- [ ] Complete the Desk Lamp order; confirm the board offers starting another order round instead of ending the job loop.
+- [ ] Interact with the board after all three targets are completed; confirm the next round starts with the Toolbox and all three targets return to their damaged, repairable state.
+- [ ] Complete an order in the second round; confirm its payout, upgrade bonuses, and repaired visual state work exactly as in the first round.
+- [ ] Save and reload during a later round; confirm the active order and current round's completed target IDs persist, and the next offer remains correct.
+- [ ] In a test-only runtime scenario, force saving to fail when starting a new round; confirm the completed target IDs are restored and no target becomes available prematurely.
+- [ ] Configure the board with no valid offers; confirm it reports the configuration problem and does not clear completed repair IDs.
 - [ ] Save and reload after completing one target but before accepting the next; confirm completed target IDs persist and the next offer is unchanged.
 - [ ] Save and reload with an active order assigned to a non-Toolbox target; confirm the active target ID, repair stage, and fastener mask restore to that target only.
 - [ ] Attempt to repair a different target while an order is active; confirm it cannot advance the active order or alter its fastener progress.
