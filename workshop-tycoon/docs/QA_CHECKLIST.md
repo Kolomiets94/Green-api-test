@@ -50,6 +50,8 @@ This checklist is for the first Unreal Engine 5.4 editor integration pass. It is
 - [ ] Save and reload after inspection but before removing any bolts.
 - [ ] Remove one bolt, restart the game, and confirm that bolt remains removed.
 - [ ] Remove three bolts, restart the game, and confirm only the remaining bolt can be removed.
+- [ ] In a test save at replacement stage, set the persisted fastener mask to -1; reload and confirm all four fasteners are restored as not removed rather than treating the mask as 0x0F.
+- [ ] In a test save at replacement stage, set bits outside the supported four-fastener mask; reload and confirm the corrupt mask is discarded and the player must remove all four fasteners again.
 - [ ] Simulate a shutdown after the fourth bolt has been saved but before the stage transition; on reload, confirm the next interaction advances to replacement.
 - [ ] Complete the job, restart, and confirm cash and upgrade levels persist.
 - [ ] Confirm a completed order cannot be paid a second time after reload.
