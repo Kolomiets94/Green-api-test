@@ -110,8 +110,9 @@ input_checks = {
     "mouse look axes are configured": 'AxisName="Turn",Scale=1.000000,Key=MouseX' in input_source and 'AxisName="LookUp",Scale=-1.000000,Key=MouseY' in input_source,
     "E interaction action is configured": 'ActionName="Interact"' in input_source and "Key=E" in input_source,
     "C++ movement bindings match configured movement axes": all(token in player_input_source for token in ('BindAxis(TEXT("MoveForward")', 'BindAxis(TEXT("MoveRight")')),
-    "C++ mouse-look bindings match configured look axes": all(token in player_input_source for token in ('BindAxis(TEXT("Turn")', 'BindAxis(TEXT("LookUp")')),
+    "C++ mouse-look bindings use cursor-aware player handlers": all(token in player_input_source for token in ('BindAxis(TEXT("Turn"), this, &AWorkshopPlayerCharacter::Turn)', 'BindAxis(TEXT("LookUp"), this, &AWorkshopPlayerCharacter::LookUp)', 'void AWorkshopPlayerCharacter::Turn(float Value)', 'void AWorkshopPlayerCharacter::LookUp(float Value)')),
     "C++ interaction binding matches the configured E action": 'BindAction(TEXT("Interact")' in player_input_source and 'ActionName="Interact"' in input_source and "Key=E" in input_source,
+"cursor UI mode suppresses gameplay movement, look, and world interaction": all(token in player_input_source for token in ("!IsCursorInteractionActive()", "bool AWorkshopPlayerCharacter::IsCursorInteractionActive() const", "return PC && PC->bShowMouseCursor;")) and "if (!IsCursorInteractionActive() && InteractionComponent)" in player_input_source,
     "pause and UI cursor shortcuts are bound in C++": all(token in player_input_source for token in ("BindKey(EKeys::Escape", "BindKey(EKeys::Tab")),
     "number keys 1-3 select the matching repair tools and refresh the held mesh": all(token in player_input_source for token in ("BindKey(EKeys::One", "BindKey(EKeys::Two", "BindKey(EKeys::Three", "SelectRepairTool(EWorkshopRepairTool::InspectionLight)", "SelectRepairTool(EWorkshopRepairTool::SocketWrench)", "SelectRepairTool(EWorkshopRepairTool::Multimeter", "RefreshHeldToolVisual();")),
 }
