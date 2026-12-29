@@ -57,7 +57,7 @@ void AWorkshopUpgradeStation::Interact_Implementation(AActor* InteractingActor)
     }
 
     const FText Message = FText::Format(
-        NSLOCTEXT("WorkshopUpgrade", "UpgradePurchased", "{0} purchased — level {1}, balance 2"),
+        NSLOCTEXT("WorkshopUpgrade", "UpgradePurchased", "{0} purchased — level {1}, balance {2}"),
         UpgradeName,
         FText::AsNumber(Economy->GetUpgradeLevel(UpgradeType)),
         FText::AsNumber(Economy->GetBalance()));
