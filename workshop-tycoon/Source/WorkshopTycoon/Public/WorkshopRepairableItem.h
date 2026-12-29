@@ -57,6 +57,9 @@ protected:
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Workshop|Repair")
     FText ItemName;
 
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Workshop|Repair", meta=(DisplayName="Repair Item ID"))
+    FName RepairItemId = FName(TEXT("Toolbox"));
+
     /** Local-space direction/distance that the faulty part moves when removed. */
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Workshop|Repair|Animation")
     FVector FaultyPartRemovalOffset = FVector(0.0f, 0.0f, 24.0f);
