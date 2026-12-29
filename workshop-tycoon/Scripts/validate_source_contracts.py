@@ -113,6 +113,7 @@ input_checks = {
     "C++ mouse-look bindings match configured look axes": all(token in player_input_source for token in ('BindAxis(TEXT("Turn")', 'BindAxis(TEXT("LookUp")')),
     "C++ interaction binding matches the configured E action": 'BindAction(TEXT("Interact")' in player_input_source and 'ActionName="Interact"' in input_source and "Key=E" in input_source,
     "pause and UI cursor shortcuts are bound in C++": all(token in player_input_source for token in ("BindKey(EKeys::Escape", "BindKey(EKeys::Tab")),
+    "number keys 1-3 select the matching repair tools and refresh the held mesh": all(token in player_input_source for token in ("BindKey(EKeys::One", "BindKey(EKeys::Two", "BindKey(EKeys::Three", "SelectRepairTool(EWorkshopRepairTool::InspectionLight)", "SelectRepairTool(EWorkshopRepairTool::SocketWrench)", "SelectRepairTool(EWorkshopRepairTool::Multimeter", "RefreshHeldToolVisual();")),
 }
 failed_input = [name for name, passed in input_checks.items() if not passed]
 for name, passed in input_checks.items():
