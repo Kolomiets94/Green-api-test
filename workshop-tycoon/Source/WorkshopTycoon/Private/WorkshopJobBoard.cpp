@@ -57,6 +57,21 @@ const FWorkshopJobOffer* AWorkshopJobBoard::GetNextAvailableOffer(const UWorksho
     return nullptr;
 }
 
+bool AWorkshopJobBoard::HasAnyValidOffer() const
+{
+    TSet<FName> SeenRepairItemIds;
+    for (const FWorkshopJobOffer& Offer : JobOffers)
+    {
+        if (Offer.RepairItemId.IsNone() || Offer.JobTitle.IsEmpty() || Offer.Reward < 0
+            || SeenRepairItemIds.Contains(Offer.RepairItemId))
+        {
+            continue;
+        }
+        SeenRepairItemIds.Add(Offer.RepairItemId);
+    }
+    return !SeenRepairItemIds.IsEmpty();
+}
+
 FText AWorkshopJobBoard::GetInteractionPrompt_Implementation() const
 {
     const UWorkshopEconomyComponent* Economy = nullptr;
@@ -77,7 +92,9 @@ FText AWorkshopJobBoard::GetInteractionPrompt_Implementation() const
     const FWorkshopJobOffer* Offer = GetNextAvailableOffer(Economy);
     if (!Offer)
     {
-        return NSLOCTEXT("WorkshopTycoon", "AllJobsCompleted", "All available workshop orders completed");
+        return HasAnyValidOffer()
+            ? NSLOCTEXT("WorkshopTycoon", "AllJobsCompleted", "All orders completed — interact to start another round")
+            : NSLOCTEXT("WorkshopTycoon", "NoValidJobs", "No valid workshop orders are configured");
     }
     return FText::Format(
         NSLOCTEXT("WorkshopTycoon", "AcceptJobPrompt", "Accept next job: {0} — reward: {1} credits"),
@@ -107,10 +124,22 @@ void AWorkshopJobBoard::Interact_Implementation(AActor* InteractingActor)
         return;
     }
     const FWorkshopJobOffer* Offer = GetNextAvailableOffer(Economy);
+    bool bStartedNewCycle = false;
+    if (!Offer && HasAnyValidOffer())
+    {
+        if (!Economy->StartNextOrderCycle())
+        {
+            const FText Message = NSLOCTEXT("WorkshopJobBoard", "NextCycleSaveFailed", "All orders are complete, but the next round could not be saved.");
+            if (Player) Player->ShowPlayerFeedback(Message, true);
+            return;
+        }
+        bStartedNewCycle = true;
+        Offer = GetNextAvailableOffer(Economy);
+    }
     if (!Offer)
     {
-        const FText Message = NSLOCTEXT("WorkshopJobBoard", "NoMoreJobs", "All available workshop orders are completed.");
-        if (Player) Player->ShowPlayerFeedback(Message);
+        const FText Message = NSLOCTEXT("WorkshopJobBoard", "NoMoreJobs", "No valid workshop orders are configured.");
+        if (Player) Player->ShowPlayerFeedback(Message, true);
         return;
     }
     if (!Economy->AcceptRepairJob(Offer->RepairItemId, Offer->JobTitle, Offer->Reward))
@@ -122,7 +151,9 @@ void AWorkshopJobBoard::Interact_Implementation(AActor* InteractingActor)
     }
 
     const FText Message = FText::Format(
-        NSLOCTEXT("WorkshopJobBoard", "AcceptJobSuccess", "Order accepted: {0} — reward: {1} credits"),
+        bStartedNewCycle
+            ? NSLOCTEXT("WorkshopJobBoard", "NextCycleStarted", "New order round started: {0} — reward: {1} credits")
+            : NSLOCTEXT("WorkshopJobBoard", "AcceptJobSuccess", "Order accepted: {0} — reward: {1} credits"),
         Offer->JobTitle,
         FText::AsNumber(Offer->Reward));
     if (Player)
