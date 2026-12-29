@@ -91,7 +91,17 @@ bool UWorkshopEconomyComponent::LoadProgress()
     bHasActiveJob = SaveObject->bHasActiveJob;
     bRepairItemCompleted = SaveObject->bRepairItemCompleted;
     ActiveJobItemId = bHasActiveJob ? SaveObject->ActiveJobItemId : NAME_None;
-    CompletedRepairItemIds = SaveObject->CompletedRepairItemIds;
+    // Normalize persisted IDs so corrupt or older saves cannot create empty or duplicate targets.
+    CompletedRepairItemIds.Reset();
+    TSet<FName> UniqueCompletedItemIds;
+    for (const FName& CompletedItemId : SaveObject->CompletedRepairItemIds)
+    {
+        if (!CompletedItemId.IsNone() && !UniqueCompletedItemIds.Contains(CompletedItemId))
+        {
+            UniqueCompletedItemIds.Add(CompletedItemId);
+            CompletedRepairItemIds.Add(CompletedItemId);
+        }
+    }
     if (bHasActiveJob && ActiveJobItemId.IsNone())
     {
         ActiveJobItemId = FName(TEXT("Toolbox"));
