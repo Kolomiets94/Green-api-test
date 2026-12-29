@@ -207,13 +207,13 @@ def build():
                 unreal.Vector(0.18, 0.018, 0.055), CUBE
             )
             spawn_decoration(
-                "Radio_Antenna", unreal.Vector(x_offset + 17, 160, 171.5),
+                "Radio_Antenna", unreal.Vector(x_offset + 17, 160, 164.0),
                 unreal.Vector(0.012, 0.012, 0.22), CYLINDER,
                 unreal.Rotator(0, 0, 12)
             )
         else:
             spawn_decoration(
-                "DeskLamp_Base", unreal.Vector(x_offset, 160, 116.5),
+                "DeskLamp_Base", unreal.Vector(x_offset, 160, 115.25),
                 unreal.Vector(0.28, 0.28, 0.055), CYLINDER
             )
             spawn_decoration(
