@@ -88,7 +88,8 @@ bool UWorkshopEconomyComponent::LoadProgress()
     }
 
     Balance = FMath::Max(0, SaveObject->Balance);
-    bHasActiveJob = SaveObject->bHasActiveJob;
+    // Ignore incomplete active-job records rather than restoring an order with no title.
+    bHasActiveJob = SaveObject->bHasActiveJob && !SaveObject->ActiveJobTitle.IsEmpty();
     bRepairItemCompleted = SaveObject->bRepairItemCompleted;
     ActiveJobItemId = bHasActiveJob ? SaveObject->ActiveJobItemId : NAME_None;
     // Normalize persisted IDs so corrupt or older saves cannot create empty or duplicate targets.
@@ -111,8 +112,8 @@ bool UWorkshopEconomyComponent::LoadProgress()
         // Migrate old single-item saves to the stable Toolbox item ID.
         CompletedRepairItemIds.Add(FName(TEXT("Toolbox")));
     }
-    ActiveJobTitle = SaveObject->ActiveJobTitle;
-    ActiveJobReward = FMath::Max(0, SaveObject->ActiveJobReward);
+    ActiveJobTitle = bHasActiveJob ? SaveObject->ActiveJobTitle : FText::GetEmpty();
+    ActiveJobReward = bHasActiveJob ? FMath::Max(0, SaveObject->ActiveJobReward) : 0;
     // Stage 3 is transient during completion and must never be restored as an active job.
     RepairStep = bHasActiveJob ? FMath::Clamp(SaveObject->RepairStep, 0, 2) : 0;
     RemovedFastenerMask = (bHasActiveJob && RepairStep == 1) ? (SaveObject->RemovedFastenerMask & 0x0F) : 0;
