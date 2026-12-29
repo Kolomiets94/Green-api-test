@@ -10,6 +10,8 @@ This checklist is for the first Unreal Engine 5.4 editor integration pass. It is
 - [ ] Confirm PlayerStart is above the floor and the player does not spawn inside geometry.
 - [ ] Confirm WASD, mouse look, E, Tab, and Escape work as documented.
 - [ ] Press 1, 2, and 3 during gameplay; confirm the inspection light, socket wrench, and multimeter are selected in order, the HUD updates, and the held-tool visual changes when its mesh is configured.
+- [ ] Press Tab to show the cursor; confirm WASD, mouse look, and E no longer control the player or trigger world interactions while using HUD buttons. Press Tab again and confirm gameplay input returns.
+- [ ] Enter cursor mode with Tab, pause and resume with Escape, and confirm the cursor is hidden and movement, mouse look, and E interaction all work again after resuming.
 - [ ] Confirm missing optional arm meshes, tool meshes, sockets, and montages do not crash the game.
 
 ## Workshop lighting
