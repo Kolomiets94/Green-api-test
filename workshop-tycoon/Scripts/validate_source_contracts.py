@@ -168,7 +168,16 @@ player_stand_y = 90.0 - player_capsule_radius
 nearest_fastener_y = 160.0 - 62.0 * 0.45
 nearest_fastener_z = 136.5 + 35.0 * 0.45
 camera_eye_z = 160.0
-repair_trace_distance = ((nearest_fastener_y - player_stand_y) ** 2 + (nearest_fastener_z - camera_eye_z) ** 2) ** 0.5
+repair_trace_horizontal_x = max(abs(x) for x in repair_target_x) + 35.0 * 0.45
+repair_trace_vertical = max(
+    abs((136.5 - 35.0 * 0.45) - camera_eye_z),
+    abs((136.5 + 35.0 * 0.45) - camera_eye_z),
+)
+repair_trace_distance = (
+    repair_trace_horizontal_x ** 2
+    + (nearest_fastener_y - player_stand_y) ** 2
+    + repair_trace_vertical ** 2
+) ** 0.5
 board_front_y = 180.0 - 50.0
 station_front_y = 180.0 - 50.0
 board_approach_y = board_front_y - player_capsule_radius
