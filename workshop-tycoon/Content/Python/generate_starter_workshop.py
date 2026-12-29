@@ -76,8 +76,7 @@ def spawn_light(class_type, label, location, rotation, intensity, radius=None):
         class_type, location, rotation
     )
     if not actor:
-        unreal.log_warning("Could not spawn light: " + label)
-        return None
+        raise RuntimeError("Could not spawn required light: " + label)
     actor.set_actor_label(label)
     component = None
     # Light actors expose their light component through their component list.
