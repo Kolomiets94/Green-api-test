@@ -141,6 +141,13 @@ This checklist is for the first Unreal Engine 5.4 editor integration pass. It is
 - [ ] Configure an upgrade station with a zero or negative price; confirm its prompt reports unavailable and interaction changes neither balance nor level.
 - [ ] Set the balance near zero and configure a very large positive upgrade price; confirm the displayed shortfall is accurate and does not wrap to a negative number.
 
+## Item-specific fault diagnosis
+
+- [ ] Generate the starter workshop in Unreal Editor and confirm the six repair targets spawn without a Python tuple-unpacking error.
+- [ ] Accept each order and confirm the matching target prompt shows its own suspected fault: bent toolbox latch, loose radio antenna connection, failed desk-lamp socket, clogged coffee-maker outlet, left game-controller stick drift, or worn desk-fan motor bearing.
+- [ ] Confirm the target status text also shows the matching fault before inspection, then advances to the normal fastener-removal and test prompts after the repair stages progress.
+- [ ] Save and reload with an active order; confirm the correct target still shows its configured fault description and repair progress.
+
 ## Packaging and release gate
 
 - [ ] Build and cook a Win64 Shipping package with `Scripts/build_windows.ps1`.
