@@ -116,7 +116,7 @@ def build():
     spawn_mesh("Main_Workbench_Top", unreal.Vector(0, 160, 105), unreal.Vector(4.2, 1.4, 0.18))
     # Legs sit just inside the tabletop footprint and meet its underside.
     for x in (-190, 190):
-        spawn_mesh("Workbench_Leg", unreal.Vector(x, 160, 48.5), unreal.Vector(0.18, 1.1, 0.97))
+        spawn_mesh("Workbench_Leg", unreal.Vector(x, 160, 48), unreal.Vector(0.18, 1.1, 0.96))
     spawn_mesh("Parts_Shelf", unreal.Vector(-620, 420, 150), unreal.Vector(1.0, 0.35, 1.5))
     spawn_mesh("Tool_Cabinet", unreal.Vector(620, 420, 120), unreal.Vector(0.8, 0.8, 1.2))
 
