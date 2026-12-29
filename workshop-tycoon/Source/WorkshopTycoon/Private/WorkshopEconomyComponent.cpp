@@ -19,14 +19,14 @@ UWorkshopEconomyComponent::UWorkshopEconomyComponent()
     SelectedRepairTool = EWorkshopRepairTool::InspectionLight;
     ToolQualityLevel = 0;
     WorkshopExpansionLevel = 0;
-    bUnsupportedSaveVersion = false;
+    bSaveLoadBlocked = false;
 }
 
 void UWorkshopEconomyComponent::BeginPlay()
 {
     Super::BeginPlay();
 
-    if (!LoadProgress() && !bUnsupportedSaveVersion)
+    if (!LoadProgress() && !bSaveLoadBlocked)
     {
         Balance = StartingBalance;
         bHasActiveJob = false;
@@ -53,7 +53,7 @@ void UWorkshopEconomyComponent::EndPlay(const EEndPlayReason::Type EndPlayReason
 bool UWorkshopEconomyComponent::SaveProgress()
 {
     // Never overwrite a save created by a newer build with this older schema.
-    if (bUnsupportedSaveVersion)
+    if (bSaveLoadBlocked)
     {
         return false;
     }
@@ -89,15 +89,24 @@ bool UWorkshopEconomyComponent::LoadProgress()
     }
 
     USaveGame* LoadedObject = UGameplayStatics::LoadGameFromSlot(SaveSlotName, SaveUserIndex);
+    if (!LoadedObject)
+    {
+        bSaveLoadBlocked = true;
+        UE_LOG(LogTemp, Error, TEXT("Workshop save exists but could not be loaded. Preserving the existing save without writing starter progress."));
+        return false;
+    }
+
     const UWorkshopSaveGame* SaveObject = Cast<UWorkshopSaveGame>(LoadedObject);
     if (!SaveObject)
     {
+        bSaveLoadBlocked = true;
+        UE_LOG(LogTemp, Error, TEXT("Workshop save has an unexpected save-game class. Preserving the existing save without overwriting it."));
         return false;
     }
 
     if (SaveObject->SaveVersion < 0 || SaveObject->SaveVersion > CurrentSaveVersion)
     {
-        bUnsupportedSaveVersion = true;
+        bSaveLoadBlocked = true;
         UE_LOG(LogTemp, Error, TEXT("Workshop save version %d is invalid or newer than supported version %d. Preserving the existing save without overwriting it."), SaveObject->SaveVersion, CurrentSaveVersion);
         return false;
     }
