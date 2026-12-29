@@ -190,7 +190,7 @@ void UWorkshopHUDWidget::AcceptStarterJob()
 {
     if (UWorkshopEconomyComponent* Economy = GetEconomy())
     {
-        if (!Economy->AcceptJob(FText::FromString(TEXT("Repair a customer toolbox")), 40))
+        if (!Economy->AcceptRepairJob(FName(TEXT("Toolbox")), FText::FromString(TEXT("Repair a customer toolbox")), 40))
         {
             ShowFeedback(NSLOCTEXT("WorkshopUI", "AcceptJobFailed", "Cannot accept order. Finish the current order first."), true);
         }
