@@ -82,6 +82,9 @@ ast.parse(generator_source, filename=str(generator))
 generator_checks = {
     "starter level creates the configured workshop map": 'LEVEL_PATH = "/Game/Maps/Workshop"' in generator_source and "EditorLevelLibrary.new_level(LEVEL_PATH)" in generator_source,
     "starter level spawns three individually identified repair targets": all(token in generator_source for token in ('("Toolbox", "Customer_Toolbox"', '("Radio", "Vintage_Radio"', '("DeskLamp", "Desk_Lamp"', 'set_editor_property("repair_item_id", item_id)')),
+    "required gameplay classes fail generation when missing": "Could not load required gameplay class" in generator_source and "Could not spawn required gameplay actor" in generator_source,
+    "starter level requires a valid player start": "if not player_start:" in generator_source and "Could not spawn required PlayerStart" in generator_source,
+    "repair item IDs are verified after assignment": 'get_editor_property("repair_item_id") != item_id' in generator_source,
     "starter level includes ambient and key lighting": "unreal.SkyLight" in generator_source and "unreal.DirectionalLight" in generator_source,
     "workbench receives a focused task light": "unreal.PointLight" in generator_source and '"Workbench_Task_Light"' in generator_source,
     "generated level save failure is reported": 'if not unreal.EditorLevelLibrary.save_current_level()' in generator_source and "Could not save generated level" in generator_source,
