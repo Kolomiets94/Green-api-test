@@ -57,6 +57,10 @@ protected:
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Workshop|Repair")
     FText ItemName;
 
+    /** Item-specific suspected fault shown before the player starts the repair. */
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Workshop|Repair")
+    FText FaultDescription;
+
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Workshop|Repair", meta=(DisplayName="Repair Item ID"))
     FName RepairItemId = FName(TEXT("Toolbox"));
 
