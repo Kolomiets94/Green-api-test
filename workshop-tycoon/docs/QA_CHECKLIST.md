@@ -63,7 +63,7 @@ This checklist is for the first Unreal Engine 5.4 editor integration pass. It is
 - [ ] Load a save with negative balance, reward, or invalid upgrade levels; confirm values are normalized to their supported non-negative ranges.
 - [ ] Confirm recovery does not erase valid completed target IDs or a valid active order.
 - [ ] In a test copy only, inject negative balance/reward values, out-of-range upgrade levels and repair stage, invalid fastener-mask bits, plus duplicate/empty completed IDs; save again and confirm the resulting save contains only normalized values and unique non-empty IDs.
-- [ ] In a test copy only, force an inconsistent active-job record (missing item ID or empty title); save and confirm the file does not persist a half-valid active order or stale repair progress.
+- [ ] In a test copy only, force an inconsistent active-job record (missing item ID, empty title, negative reward, or an ID already marked completed); confirm saving is rejected, the Output Log explains the inconsistency, and the existing save file is left unchanged.
 
 ## Multiple repair targets and sequential orders
 
