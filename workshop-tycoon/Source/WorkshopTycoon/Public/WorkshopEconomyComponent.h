@@ -61,6 +61,9 @@ public:
     UFUNCTION(BlueprintPure, Category = "Workshop|Jobs")
     bool HasActiveJob() const { return bHasActiveJob; }
 
+    UFUNCTION(BlueprintPure, Category = "Workshop|Repair")
+    bool IsRepairItemCompleted() const { return bRepairItemCompleted; }
+
     UFUNCTION(BlueprintPure, Category = "Workshop|Jobs")
     FText GetActiveJobTitle() const { return ActiveJobTitle; }
 
