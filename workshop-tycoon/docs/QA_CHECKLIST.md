@@ -36,6 +36,8 @@ This checklist is for the first Unreal Engine 5.4 editor integration pass. It is
 - [ ] Select the socket wrench and remove each of the four bolts individually.
 - [ ] In a test-only runtime scenario, inject a negative fastener mask or bits outside the four supported fasteners; confirm fastener interaction is rejected and no progression is saved.
 - [ ] In a test-only runtime scenario, inject a repair stage below zero or above the final actionable stage; confirm repair progression is rejected without payout or state changes.
+- [ ] In a test-only runtime scenario, inject a non-zero fastener mask while the order is at inspection or testing stage; confirm progression is rejected, the order does not advance, and no payout occurs.
+- [ ] In a test-only runtime scenario, inject a negative fastener mask or bits outside the four supported fasteners at any repair stage; confirm progression is rejected without changing the order or balance.
 - [ ] Try clicking the same bolt twice; confirm the count does not increase twice.
 - [ ] Try interacting with the main item mesh instead of a bolt while fasteners remain; confirm it cannot bypass bolt removal.
 - [ ] Remove all four bolts; confirm the replacement animation starts exactly once.
