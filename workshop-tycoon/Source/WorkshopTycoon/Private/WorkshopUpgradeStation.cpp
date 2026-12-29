@@ -2,6 +2,7 @@
 
 #include "Components/StaticMeshComponent.h"
 #include "Engine/Engine.h"
+#include "WorkshopPlayerCharacter.h"
 
 AWorkshopUpgradeStation::AWorkshopUpgradeStation()
 {
@@ -37,26 +38,35 @@ void AWorkshopUpgradeStation::Interact_Implementation(AActor* InteractingActor)
         return;
     }
 
+    AWorkshopPlayerCharacter* Player = Cast<AWorkshopPlayerCharacter>(InteractingActor);
     if (!Economy->PurchaseUpgrade(UpgradeType, UpgradeCost))
     {
         const bool bMaxed = Economy->GetUpgradeLevel(UpgradeType) >= 3;
-        const FString Message = bMaxed
-            ? TEXT("This upgrade is already at maximum level.")
-            : TEXT("Not enough money for this upgrade.");
-
-        if (GEngine)
+        const FText Message = bMaxed
+            ? NSLOCTEXT("WorkshopUpgrade", "UpgradeMaxed", "This upgrade is already at maximum level.")
+            : NSLOCTEXT("WorkshopUpgrade", "UpgradePurchaseFailed", "Not enough money, or the upgrade could not be saved.");
+        if (Player)
         {
-            GEngine->AddOnScreenDebugMessage(-1, 2.5f, FColor::Yellow, Message);
+            Player->ShowPlayerFeedback(Message, true);
+        }
+        else if (GEngine)
+        {
+            GEngine->AddOnScreenDebugMessage(-1, 2.5f, FColor::Yellow, Message.ToString());
         }
         return;
     }
 
-    if (GEngine)
+    const FText Message = FText::Format(
+        NSLOCTEXT("WorkshopUpgrade", "UpgradePurchased", "{0} purchased — level {1}, balance 2"),
+        UpgradeName,
+        FText::AsNumber(Economy->GetUpgradeLevel(UpgradeType)),
+        FText::AsNumber(Economy->GetBalance()));
+    if (Player)
     {
-        GEngine->AddOnScreenDebugMessage(-1, 3.0f, FColor::Green,
-            FString::Printf(TEXT("Purchased %s | Level %d | Balance: $%d"),
-                *UpgradeName.ToString(),
-                Economy->GetUpgradeLevel(UpgradeType),
-                Economy->GetBalance()));
+        Player->ShowPlayerFeedback(Message);
+    }
+    else if (GEngine)
+    {
+        GEngine->AddOnScreenDebugMessage(-1, 3.0f, FColor::Green, Message.ToString());
     }
 }
