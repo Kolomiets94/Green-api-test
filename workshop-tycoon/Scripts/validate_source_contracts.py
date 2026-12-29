@@ -87,6 +87,11 @@ generator_checks = {
     "repair item IDs are verified after assignment": 'get_editor_property("repair_item_id") != item_id' in generator_source,
     "starter level includes ambient and key lighting": "unreal.SkyLight" in generator_source and "unreal.DirectionalLight" in generator_source,
     "workbench receives a focused task light": "unreal.PointLight" in generator_source and '"Workbench_Task_Light"' in generator_source,
+    "decorative props cannot block gameplay interaction traces": 'component.set_collision_profile_name("NoCollision")' in generator_source,
+    "repair targets use distinct primitive silhouettes": "item_shape = CYLINDER if item_id == \"DeskLamp\" else CUBE" in generator_source and "SPHERE = unreal.load_object" in generator_source and "CONE = unreal.load_object" in generator_source,
+    "toolbox has recognizable handle and latches": all(token in generator_source for token in ('"Toolbox_Latch"', '"Toolbox_Handle"')),
+    "radio has tuning knobs display and antenna": all(token in generator_source for token in ('"Radio_Tuning_Knob"', '"Radio_Display"', '"Radio_Antenna"')),
+    "desk lamp has base arm and shade": all(token in generator_source for token in ('"DeskLamp_Base"', '"DeskLamp_Arm"', '"DeskLamp_Shade"')),
     "generated level save failure is reported": 'if not unreal.EditorLevelLibrary.save_current_level()' in generator_source and "Could not save generated level" in generator_source,
 }
 failed_generator = [name for name, passed in generator_checks.items() if not passed]
