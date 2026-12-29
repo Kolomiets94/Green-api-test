@@ -26,6 +26,8 @@ checks = {
     "upgrade purchases roll back if saving fails": "if (!SaveProgress())" in economy[economy.index("bool UWorkshopEconomyComponent::PurchaseUpgrade"):economy.index("int32 UWorkshopEconomyComponent::GetUpgradeLevel")] and "*Level = PreviousLevel;" in economy,
     "replacement is blocked until all four fasteners are removed": "RemovedFastenerMask != 0x0F" in economy,
     "repair stages require the selected tool": "SelectedRepairTool != GetRequiredRepairTool()" in economy,
+    "repair stage description mentions fastener removal": "Remove fasteners and replace the faulty component" in economy,
+    "fourth fastener advances repair to replacement stage": "if (AreAllFastenersRemoved())" in repair_item and "Economy->PerformRepairStep(StepDescription, bJobCompleted, EarnedAmount)" in repair_item and "StartReplacementAnimation();" in repair_item,
     "jobs cannot complete before the final repair stage": "RepairStep < 3" in economy[economy.index("bool UWorkshopEconomyComponent::CompleteActiveJob"):],
     "save data persists completed repair target state": "bRepairItemCompleted" in save_header and "bRepairItemCompleted" in economy,
     "new jobs reset completed repair target state": "bRepairItemCompleted = false;" in economy[economy.index("bool UWorkshopEconomyComponent::AcceptJob"):economy.index("bool UWorkshopEconomyComponent::MarkFastenerRemoved")],
