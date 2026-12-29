@@ -112,6 +112,12 @@ bool UWorkshopEconomyComponent::LoadProgress()
         // Migrate old single-item saves to the stable Toolbox item ID.
         CompletedRepairItemIds.Add(FName(TEXT("Toolbox")));
     }
+    if (bHasActiveJob && CompletedRepairItemIds.Contains(ActiveJobItemId))
+    {
+        // A completed target cannot also have an active repair order.
+        bHasActiveJob = false;
+        ActiveJobItemId = NAME_None;
+    }
     ActiveJobTitle = bHasActiveJob ? SaveObject->ActiveJobTitle : FText::GetEmpty();
     ActiveJobReward = bHasActiveJob ? FMath::Max(0, SaveObject->ActiveJobReward) : 0;
     // Stage 3 is transient during completion and must never be restored as an active job.
