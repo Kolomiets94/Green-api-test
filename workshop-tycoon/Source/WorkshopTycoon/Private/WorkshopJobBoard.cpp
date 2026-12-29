@@ -33,6 +33,24 @@ AWorkshopJobBoard::AWorkshopJobBoard()
     LampOffer.JobTitle = FText::FromString(TEXT("Repair a desk lamp"));
     LampOffer.Reward = 55;
     JobOffers.Add(LampOffer);
+
+    FWorkshopJobOffer CoffeeMakerOffer;
+    CoffeeMakerOffer.RepairItemId = FName(TEXT("CoffeeMaker"));
+    CoffeeMakerOffer.JobTitle = FText::FromString(TEXT("Repair a customer coffee maker"));
+    CoffeeMakerOffer.Reward = 85;
+    JobOffers.Add(CoffeeMakerOffer);
+
+    FWorkshopJobOffer ControllerOffer;
+    ControllerOffer.RepairItemId = FName(TEXT("GameController"));
+    ControllerOffer.JobTitle = FText::FromString(TEXT("Repair a game controller"));
+    ControllerOffer.Reward = 75;
+    JobOffers.Add(ControllerOffer);
+
+    FWorkshopJobOffer FanOffer;
+    FanOffer.RepairItemId = FName(TEXT("DeskFan"));
+    FanOffer.JobTitle = FText::FromString(TEXT("Repair a desk fan"));
+    FanOffer.Reward = 95;
+    JobOffers.Add(FanOffer);
 }
 
 const FWorkshopJobOffer* AWorkshopJobBoard::GetNextAvailableOffer(const UWorkshopEconomyComponent* Economy) const
