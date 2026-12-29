@@ -147,9 +147,9 @@ def build():
     set_component_mesh(upgrade, "station_mesh", CUBE)
 
     repair_items = [
-        ("Toolbox", "Customer_Toolbox", -250),
+        ("Toolbox", "Customer_Toolbox", -150),
         ("Radio", "Vintage_Radio", 0),
-        ("DeskLamp", "Desk_Lamp", 250),
+        ("DeskLamp", "Desk_Lamp", 150),
     ]
     repair_item_ids = [item_id for item_id, _, _ in repair_items]
     if len(repair_item_ids) != len(set(repair_item_ids)):
