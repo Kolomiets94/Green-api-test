@@ -31,6 +31,18 @@ public:
     UFUNCTION(BlueprintCallable, Category = "Workshop|Economy")
     bool AcceptJob(const FText& JobTitle, int32 Reward);
 
+    UFUNCTION(BlueprintCallable, Category = "Workshop|Jobs")
+    bool AcceptRepairJob(FName RepairItemId, const FText& JobTitle, int32 Reward);
+
+    UFUNCTION(BlueprintPure, Category = "Workshop|Jobs")
+    bool HasActiveJobForItem(FName RepairItemId) const;
+
+    UFUNCTION(BlueprintPure, Category = "Workshop|Jobs")
+    FName GetActiveJobItemId() const { return ActiveJobItemId; }
+
+    UFUNCTION(BlueprintPure, Category = "Workshop|Jobs")
+    bool IsRepairItemIdCompleted(FName RepairItemId) const { return CompletedRepairItemIds.Contains(RepairItemId); }
+
     UFUNCTION(BlueprintCallable, Category = "Workshop|Repair")
     bool SelectRepairTool(EWorkshopRepairTool Tool);
 
@@ -99,7 +111,13 @@ protected:
     bool bHasActiveJob;
 
     UPROPERTY(VisibleInstanceOnly, BlueprintReadOnly, Category = "Workshop|Repair")
-    bool bRepairItemCompleted;
+    bool bRepairItemCompleted; // Legacy save migration flag.
+
+    UPROPERTY(VisibleInstanceOnly, BlueprintReadOnly, Category = "Workshop|Jobs")
+    FName ActiveJobItemId;
+
+    UPROPERTY(VisibleInstanceOnly, BlueprintReadOnly, Category = "Workshop|Jobs")
+    TArray<FName> CompletedRepairItemIds;
 
     UPROPERTY(VisibleInstanceOnly, BlueprintReadOnly, Category = "Workshop|Jobs")
     FText ActiveJobTitle;
