@@ -65,18 +65,29 @@ bool UWorkshopEconomyComponent::SaveProgress()
         return false;
     }
 
+    // Serialize only normalized, internally consistent progression values.
+    const bool bPersistActiveJob = bHasActiveJob && !ActiveJobItemId.IsNone() && !ActiveJobTitle.IsEmpty();
     SaveObject->SaveVersion = CurrentSaveVersion;
-    SaveObject->Balance = Balance;
-    SaveObject->bHasActiveJob = bHasActiveJob;
+    SaveObject->Balance = FMath::Max(0, Balance);
+    SaveObject->bHasActiveJob = bPersistActiveJob;
     SaveObject->bRepairItemCompleted = false; // New saves persist completion by item ID.
-    SaveObject->ActiveJobItemId = ActiveJobItemId;
-    SaveObject->CompletedRepairItemIds = CompletedRepairItemIds;
-    SaveObject->ActiveJobTitle = ActiveJobTitle;
-    SaveObject->ActiveJobReward = ActiveJobReward;
-    SaveObject->RepairStep = RepairStep;
-    SaveObject->RemovedFastenerMask = RemovedFastenerMask & 0x0F;
-    SaveObject->ToolQualityLevel = ToolQualityLevel;
-    SaveObject->WorkshopExpansionLevel = WorkshopExpansionLevel;
+    SaveObject->ActiveJobItemId = bPersistActiveJob ? ActiveJobItemId : NAME_None;
+    SaveObject->CompletedRepairItemIds.Reset();
+    TSet<FName> UniqueCompletedItemIds;
+    for (const FName& CompletedItemId : CompletedRepairItemIds)
+    {
+        if (!CompletedItemId.IsNone() && !UniqueCompletedItemIds.Contains(CompletedItemId))
+        {
+            UniqueCompletedItemIds.Add(CompletedItemId);
+            SaveObject->CompletedRepairItemIds.Add(CompletedItemId);
+        }
+    }
+    SaveObject->ActiveJobTitle = bPersistActiveJob ? ActiveJobTitle : FText::GetEmpty();
+    SaveObject->ActiveJobReward = bPersistActiveJob ? FMath::Max(0, ActiveJobReward) : 0;
+    SaveObject->RepairStep = bPersistActiveJob ? FMath::Clamp(RepairStep, 0, 2) : 0;
+    SaveObject->RemovedFastenerMask = (bPersistActiveJob && SaveObject->RepairStep == 1) ? (RemovedFastenerMask & 0x0F) : 0;
+    SaveObject->ToolQualityLevel = FMath::Clamp(ToolQualityLevel, 0, 3);
+    SaveObject->WorkshopExpansionLevel = FMath::Clamp(WorkshopExpansionLevel, 0, 3);
 
     return UGameplayStatics::SaveGameToSlot(SaveObject, SaveSlotName, SaveUserIndex);
 }
