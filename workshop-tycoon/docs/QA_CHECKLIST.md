@@ -100,6 +100,7 @@ This checklist is for the first Unreal Engine 5.4 editor integration pass. It is
 - [ ] Complete a job whose payout brings the balance exactly to the maximum supported integer; confirm the balance is correct and no overflow occurs.
 - [ ] In a test-only scenario, attempt to complete an active order with a missing item ID, empty title, negative reward, negative balance, or an ID already listed as completed; confirm completion is rejected and no payout or progression change occurs.
 - [ ] In a test-only runtime scenario, call `CompleteActiveJob()` directly with an active order whose repair stage is greater than 3; confirm it is rejected and no payout or progression change occurs.
+- [ ] Call `CompleteActiveJob()` with rejected order states while pre-filling the output parameters with non-empty/non-zero values; confirm every failure returns an empty completed-job title and zero earned amount.
 - [ ] Confirm reward quality and workshop expansion bonuses are rounded and added correctly at each supported upgrade level.
 - [ ] Attempt an upgrade with insufficient funds; confirm neither the balance nor upgrade level changes.
 - [ ] Attempt an upgrade with a zero or negative configured cost; confirm the purchase is rejected without changing state.
