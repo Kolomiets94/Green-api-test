@@ -111,7 +111,7 @@ void AWorkshopPlayerCharacter::MoveForward(float Value)
 
 void AWorkshopPlayerCharacter::MoveRight(float Value)
 {
-    if (Controller && FMath::Abs(Value) > KINDA_SMALL_NUMBER)
+    if (Controller && !IsCursorInteractionActive() && FMath::Abs(Value) > KINDA_SMALL_NUMBER)
     {
         const FRotator YawRotation(0.0f, Controller->GetControlRotation().Yaw, 0.0f);
         AddMovementInput(FRotationMatrix(YawRotation).GetUnitAxis(EAxis::Y), Value);
