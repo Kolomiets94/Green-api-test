@@ -5,6 +5,8 @@
 #include "Components/TextRenderComponent.h"
 #include "Engine/Engine.h"
 #include "Engine/World.h"
+#include "GameFramework/Pawn.h"
+#include "GameFramework/PlayerController.h"
 #include "WorkshopEconomyComponent.h"
 #include "WorkshopPlayerCharacter.h"
 
@@ -36,6 +38,16 @@ AWorkshopRepairableItem::AWorkshopRepairableItem()
     FastenerFour->SetupAttachment(ItemMesh);
 
     Fasteners = { FastenerOne, FastenerTwo, FastenerThree, FastenerFour };
+    for (UStaticMeshComponent* Fastener : Fasteners)
+    {
+        if (Fastener)
+        {
+            // Fasteners must be independently targetable by the interaction visibility trace.
+            Fastener->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
+            Fastener->SetCollisionResponseToAllChannels(ECR_Ignore);
+            Fastener->SetCollisionResponseToChannel(ECC_Visibility, ECR_Block);
+        }
+    }
 
     StatusText = CreateDefaultSubobject<UTextRenderComponent>(TEXT("RepairStatusText"));
     StatusText->SetupAttachment(ItemMesh);
@@ -75,7 +87,24 @@ void AWorkshopRepairableItem::Tick(float DeltaSeconds)
 
 FText AWorkshopRepairableItem::GetInteractionPrompt_Implementation() const
 {
-    if (!CachedEconomy)
+    // Resolve the player's economy component before the first interaction so the HUD
+    // can show the current repair step and required tool immediately.
+    const UWorkshopEconomyComponent* Economy = CachedEconomy;
+    if (!Economy)
+    {
+        if (UWorld* World = GetWorld())
+        {
+            if (APlayerController* PlayerController = World->GetFirstPlayerController())
+            {
+                if (APawn* PlayerPawn = PlayerController->GetPawn())
+                {
+                    Economy = PlayerPawn->FindComponentByClass<UWorkshopEconomyComponent>();
+                }
+            }
+        }
+    }
+
+    if (!Economy)
     {
         return FText::Format(
             NSLOCTEXT("WorkshopRepairableItem", "UseItem", "Repair {0}"),
@@ -86,9 +115,9 @@ FText AWorkshopRepairableItem::GetInteractionPrompt_Implementation() const
     return FText::Format(
         NSLOCTEXT("WorkshopRepairableItem", "UseItemWithTool", "Repair {0} — {1} | Select: {2}"),
         ItemName,
-        CachedEconomy->GetNextRepairStepDescription(),
+        Economy->GetNextRepairStepDescription(),
         ToolEnum
-            ? ToolEnum->GetDisplayNameTextByValue(static_cast<int64>(CachedEconomy->GetSelectedRepairTool()))
+            ? ToolEnum->GetDisplayNameTextByValue(static_cast<int64>(Economy->GetSelectedRepairTool()))
             : FText::FromString(TEXT("selected tool")));
 }
 
