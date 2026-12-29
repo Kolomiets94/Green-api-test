@@ -31,6 +31,7 @@ checks = {
     "replacement animation must finish before testing can proceed": "if (bIsPlayingReplacementAnimation)" in repair_item and "ReplacementInProgressPrompt" in repair_item and "Installing replacement component — please wait" in repair_item,
     "job board reports order outcomes through player HUD": "ShowPlayerFeedback(Message, true)" in read("Private/WorkshopJobBoard.cpp") and "ShowPlayerFeedback(Message)" in read("Private/WorkshopJobBoard.cpp"),
     "upgrade station reports purchase outcomes through player HUD": "ShowPlayerFeedback(Message, true)" in upgrade_station and "ShowPlayerFeedback(Message)" in upgrade_station,
+    "upgrade station prompt reflects maxed and unaffordable states": "UpgradeAlreadyMaxedPrompt" in upgrade_station and "UpgradeUnaffordablePrompt" in upgrade_station and "UpgradeCost - Economy->GetBalance()" in upgrade_station,
     "upgrade purchase feedback formats the resulting balance": "{0} purchased — level {1}, balance {2}" in upgrade_station,
     "player exposes HUD feedback bridge": "void AWorkshopPlayerCharacter::ShowPlayerFeedback" in read("Private/WorkshopPlayerCharacter.cpp") and "void ShowPlayerFeedback(const FText& Message" in read("Public/WorkshopPlayerCharacter.h"),
     "active repair order stores and restores its item identity": "ActiveJobItemId" in save_header and "SaveObject->ActiveJobItemId = ActiveJobItemId;" in economy and "ActiveJobItemId = bHasActiveJob ? SaveObject->ActiveJobItemId : NAME_None;" in economy,
