@@ -79,6 +79,16 @@ This checklist is for the first Unreal Engine 5.4 editor integration pass. It is
 - [ ] Confirm Escape pauses/resumes and Tab toggles HUD interaction without leaving the cursor stuck.
 - [ ] Confirm save failures are visible in the Output Log and do not falsely report success.
 
+### Economy boundary cases
+
+- [ ] In a test save, set the balance just below the maximum supported integer and complete a job whose payout would exceed the limit; confirm the order remains active, no money is added, and a clear failure message is shown.
+- [ ] Complete a job whose payout brings the balance exactly to the maximum supported integer; confirm the balance is correct and no overflow occurs.
+- [ ] Confirm reward quality and workshop expansion bonuses are rounded and added correctly at each supported upgrade level.
+- [ ] Attempt an upgrade with insufficient funds; confirm neither the balance nor upgrade level changes.
+- [ ] Attempt an upgrade with a zero or negative configured cost; confirm the purchase is rejected without changing state.
+- [ ] Attempt to purchase an upgrade already at level 3; confirm no money is deducted.
+- [ ] Simulate a save failure during an upgrade purchase; confirm both balance and upgrade level roll back.
+
 ## Packaging and release gate
 
 - [ ] Build and cook a Win64 Shipping package with `Scripts/build_windows.ps1`.
