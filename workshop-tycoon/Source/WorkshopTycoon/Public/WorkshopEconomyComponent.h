@@ -98,6 +98,9 @@ protected:
     UPROPERTY(VisibleInstanceOnly, BlueprintReadOnly, Category = "Workshop|Jobs")
     bool bHasActiveJob;
 
+    UPROPERTY(VisibleInstanceOnly, BlueprintReadOnly, Category = "Workshop|Repair")
+    bool bRepairItemCompleted;
+
     UPROPERTY(VisibleInstanceOnly, BlueprintReadOnly, Category = "Workshop|Jobs")
     FText ActiveJobTitle;
 
