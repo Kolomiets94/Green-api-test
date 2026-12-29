@@ -63,6 +63,7 @@ AWorkshopRepairableItem::AWorkshopRepairableItem()
     StatusText->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 
     ItemName = NSLOCTEXT("WorkshopRepair", "DefaultRepairableItem", "Customer Toolbox");
+    FaultDescription = NSLOCTEXT("WorkshopRepair", "DefaultFaultDescription", "Unknown component fault");
     RepairItemId = FName(TEXT("Toolbox"));
 }
 
@@ -174,6 +175,16 @@ FText AWorkshopRepairableItem::GetInteractionPrompt_Implementation() const
     }
 
     const UEnum* ToolEnum = StaticEnum<EWorkshopRepairTool>();
+    if (Economy->GetRepairStep() == 0)
+    {
+        return FText::Format(
+            NSLOCTEXT("WorkshopRepairableItem", "InspectItemFault", "Inspect {0} — suspected fault: {1} | Select: {2}"),
+            ItemName,
+            FaultDescription,
+            ToolEnum
+                ? ToolEnum->GetDisplayNameTextByValue(static_cast<int64>(Economy->GetSelectedRepairTool()))
+                : FText::FromString(TEXT("selected tool")));
+    }
     return FText::Format(
         NSLOCTEXT("WorkshopRepairableItem", "UseItemWithTool", "Repair {0} — {1} | Select: {2}"),
         ItemName,
@@ -569,7 +580,9 @@ void AWorkshopRepairableItem::UpdateVisualState()
     else if (Stage < 2)
     {
         SetStatus(Stage == 0
-            ? NSLOCTEXT("WorkshopRepairableItem", "StateDamaged", "DAMAGED — INSPECT")
+            ? FText::Format(
+                NSLOCTEXT("WorkshopRepairableItem", "StateDamagedWithFault", "DAMAGED — {0}"),
+                FaultDescription)
             : NSLOCTEXT("WorkshopRepairableItem", "StateInspected", "INSPECTED — REMOVE FASTENERS"));
     }
     else
