@@ -90,8 +90,8 @@ void AWorkshopPlayerCharacter::SetupPlayerInputComponent(UInputComponent* Player
 
     PlayerInputComponent->BindAxis(TEXT("MoveForward"), this, &AWorkshopPlayerCharacter::MoveForward);
     PlayerInputComponent->BindAxis(TEXT("MoveRight"), this, &AWorkshopPlayerCharacter::MoveRight);
-    PlayerInputComponent->BindAxis(TEXT("Turn"), this, &APawn::AddControllerYawInput);
-    PlayerInputComponent->BindAxis(TEXT("LookUp"), this, &APawn::AddControllerPitchInput);
+    PlayerInputComponent->BindAxis(TEXT("Turn"), this, &AWorkshopPlayerCharacter::Turn);
+    PlayerInputComponent->BindAxis(TEXT("LookUp"), this, &AWorkshopPlayerCharacter::LookUp);
     PlayerInputComponent->BindAction(TEXT("Interact"), IE_Pressed, this, &AWorkshopPlayerCharacter::Interact);
     PlayerInputComponent->BindKey(EKeys::One, IE_Pressed, this, &AWorkshopPlayerCharacter::SelectInspectionLight);
     PlayerInputComponent->BindKey(EKeys::Two, IE_Pressed, this, &AWorkshopPlayerCharacter::SelectSocketWrench);
@@ -102,7 +102,7 @@ void AWorkshopPlayerCharacter::SetupPlayerInputComponent(UInputComponent* Player
 
 void AWorkshopPlayerCharacter::MoveForward(float Value)
 {
-    if (Controller && FMath::Abs(Value) > KINDA_SMALL_NUMBER)
+    if (Controller && !IsCursorInteractionActive() && FMath::Abs(Value) > KINDA_SMALL_NUMBER)
     {
         const FRotator YawRotation(0.0f, Controller->GetControlRotation().Yaw, 0.0f);
         AddMovementInput(FRotationMatrix(YawRotation).GetUnitAxis(EAxis::X), Value);
@@ -118,9 +118,31 @@ void AWorkshopPlayerCharacter::MoveRight(float Value)
     }
 }
 
+void AWorkshopPlayerCharacter::Turn(float Value)
+{
+    if (!IsCursorInteractionActive())
+    {
+        AddControllerYawInput(Value);
+    }
+}
+
+void AWorkshopPlayerCharacter::LookUp(float Value)
+{
+    if (!IsCursorInteractionActive())
+    {
+        AddControllerPitchInput(Value);
+    }
+}
+
+bool AWorkshopPlayerCharacter::IsCursorInteractionActive() const
+{
+    const APlayerController* PC = Cast<APlayerController>(Controller);
+    return PC && PC->bShowMouseCursor;
+}
+
 void AWorkshopPlayerCharacter::Interact()
 {
-    if (InteractionComponent)
+    if (!IsCursorInteractionActive() && InteractionComponent)
     {
         InteractionComponent->Interact();
     }
