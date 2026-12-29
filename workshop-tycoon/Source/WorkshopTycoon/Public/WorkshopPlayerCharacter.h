@@ -40,6 +40,10 @@ public:
     UFUNCTION(BlueprintCallable, Category = "Workshop|Repair")
     void PlayRepairAnimation();
 
+    /** Displays gameplay feedback in the native HUD when it is available. */
+    UFUNCTION(BlueprintCallable, Category = "Workshop|UI")
+    void ShowPlayerFeedback(const FText& Message, bool bIsError = false);
+
 protected:
     virtual void BeginPlay() override;
     virtual void SetupPlayerInputComponent(UInputComponent* PlayerInputComponent) override;
