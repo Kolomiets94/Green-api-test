@@ -78,6 +78,28 @@ void AWorkshopRepairableItem::BeginPlay()
 void AWorkshopRepairableItem::Tick(float DeltaSeconds)
 {
     Super::Tick(DeltaSeconds);
+
+    // The player pawn may begin play after this actor; bind once it becomes available,
+    // then rebuild the visible repair state from the loaded save data.
+    if (!CachedEconomy)
+    {
+        if (UWorld* World = GetWorld())
+        {
+            if (APlayerController* PlayerController = World->GetFirstPlayerController())
+            {
+                if (APawn* PlayerPawn = PlayerController->GetPawn())
+                {
+                    CachedEconomy = PlayerPawn->FindComponentByClass<UWorkshopEconomyComponent>();
+                    if (CachedEconomy)
+                    {
+                        bIsRepaired = CachedEconomy->IsRepairItemCompleted();
+                        UpdateVisualState();
+                    }
+                }
+            }
+        }
+    }
+
     TickFastenerAnimations(DeltaSeconds);
     if (bIsPlayingReplacementAnimation)
     {
@@ -399,6 +421,7 @@ void AWorkshopRepairableItem::UpdateVisualState()
     const int32 Stage = CachedEconomy && CachedEconomy->HasActiveJob()
         ? CachedEconomy->GetRepairStep()
         : 0;
+    bIsRepaired = CachedEconomy && CachedEconomy->IsRepairItemCompleted();
 
     if (!bIsPlayingReplacementAnimation)
     {
