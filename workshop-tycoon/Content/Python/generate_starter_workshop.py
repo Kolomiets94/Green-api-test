@@ -154,7 +154,7 @@ def build():
         ("GameController", "Game_Controller", 150, 160),
         ("DeskFan", "Desk_Fan", 250, 160),
     ]
-    repair_item_ids = [item_id for item_id, _, _ in repair_items]
+    repair_item_ids = [item_id for item_id, _, _, _ in repair_items]
     if len(repair_item_ids) != len(set(repair_item_ids)):
         raise RuntimeError("Repair targets must have unique repair item IDs")
     bolt_layout = {
@@ -170,6 +170,15 @@ def build():
         )
         repairable.set_editor_property("repair_item_id", item_id)
         repairable.set_editor_property("item_name", unreal.Text(label.replace("_", " ")))
+        fault_descriptions = {
+            "Toolbox": "Bent latch — lid will not stay closed",
+            "Radio": "Loose antenna connection — reception is unstable",
+            "DeskLamp": "Failed lamp socket — light does not turn on",
+            "CoffeeMaker": "Clogged water outlet — brewing flow is blocked",
+            "GameController": "Left stick drift — input moves without touching it",
+            "DeskFan": "Worn motor bearing — fan rattles while spinning",
+        }
+        repairable.set_editor_property("fault_description", unreal.Text(fault_descriptions[item_id]))
         if repairable.get_editor_property("repair_item_id") != item_id:
             raise RuntimeError("Repair target ID was not assigned: " + item_id)
         repairable.set_actor_scale3d(unreal.Vector(0.45, 0.45, 0.45))
