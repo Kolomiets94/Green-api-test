@@ -60,7 +60,9 @@ bool UWorkshopEconomyComponent::SaveProgress()
 
     // Do not silently drop a malformed live order while saving unrelated progression.
     if (bHasActiveJob && (ActiveJobItemId.IsNone() || ActiveJobTitle.IsEmpty() ||
-        ActiveJobReward < 0 || CompletedRepairItemIds.Contains(ActiveJobItemId)))
+        ActiveJobReward < 0 || CompletedRepairItemIds.Contains(ActiveJobItemId) ||
+        RepairStep < 0 || RepairStep > 2 || RemovedFastenerMask < 0 ||
+        (RemovedFastenerMask & ~0x0F) != 0 || (RepairStep != 1 && RemovedFastenerMask != 0)))
     {
         UE_LOG(LogTemp, Error, TEXT("Cannot save workshop progress: the active order is inconsistent. Existing save data was not modified."));
         return false;
