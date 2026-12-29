@@ -38,6 +38,9 @@ protected:
     TObjectPtr<UTextBlock> InteractionPromptText;
 
     UPROPERTY()
+    TObjectPtr<UTextBlock> FeedbackText;
+
+    UPROPERTY()
     TObjectPtr<UTextBlock> UpgradeText;
 
     UPROPERTY()
@@ -79,5 +82,6 @@ protected:
 private:
     bool bPauseMenuOpen = false;
     void SetPaused(bool bPaused);
+    void ShowFeedback(const FText& Message, bool bIsError = false);
     UWorkshopEconomyComponent* GetEconomy();
 };
