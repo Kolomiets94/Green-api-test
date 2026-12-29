@@ -88,6 +88,8 @@ This checklist is for the first Unreal Engine 5.4 editor integration pass. It is
 - [ ] Attempt an upgrade with a zero or negative configured cost; confirm the purchase is rejected without changing state.
 - [ ] Attempt to purchase an upgrade already at level 3; confirm no money is deducted.
 - [ ] Simulate a save failure during an upgrade purchase; confirm both balance and upgrade level roll back.
+- [ ] Configure an upgrade station with a zero or negative price; confirm its prompt reports unavailable and interaction changes neither balance nor level.
+- [ ] Set the balance near zero and configure a very large positive upgrade price; confirm the displayed shortfall is accurate and does not wrap to a negative number.
 
 ## Packaging and release gate
 
