@@ -6,8 +6,24 @@
 #include "WorkshopJobBoard.generated.h"
 
 class UStaticMeshComponent;
+class UWorkshopEconomyComponent;
 
-/** A simple board that assigns one repeatable starter repair job. */
+USTRUCT(BlueprintType)
+struct FWorkshopJobOffer
+{
+    GENERATED_BODY()
+
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Workshop|Jobs")
+    FName RepairItemId = NAME_None;
+
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Workshop|Jobs")
+    FText JobTitle;
+
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Workshop|Jobs", meta=(ClampMin="0"))
+    int32 Reward = 0;
+};
+
+/** Sequential job board that offers the first repair item not yet completed. */
 UCLASS()
 class WORKSHOPTYCOON_API AWorkshopJobBoard : public AActor, public IWorkshopInteractable
 {
@@ -28,4 +44,10 @@ protected:
 
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Workshop|Jobs", meta=(ClampMin="0"))
     int32 JobReward;
+
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Workshop|Jobs")
+    TArray<FWorkshopJobOffer> JobOffers;
+
+private:
+    const FWorkshopJobOffer* GetNextAvailableOffer(const UWorkshopEconomyComponent* Economy) const;
 };
