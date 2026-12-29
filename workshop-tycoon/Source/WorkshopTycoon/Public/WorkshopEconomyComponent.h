@@ -78,6 +78,8 @@ public:
 
     UFUNCTION(BlueprintPure, Category = "Workshop|Jobs")
     FText GetActiveJobTitle() const { return ActiveJobTitle; }
+    UFUNCTION(BlueprintPure, Category = "Workshop|Jobs")
+    int32 GetActiveJobReward() const { return ActiveJobReward; }
 
     UFUNCTION(BlueprintPure, Category = "Workshop|Repair")
     int32 GetRepairStep() const { return RepairStep; }
