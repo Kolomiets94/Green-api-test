@@ -155,6 +155,11 @@ void UWorkshopHUDWidget::NativeTick(const FGeometry& MyGeometry, float InDeltaTi
     }
 }
 
+void UWorkshopHUDWidget::ReportFeedback(const FText& Message, bool bIsError)
+{
+    ShowFeedback(Message, bIsError);
+}
+
 void UWorkshopHUDWidget::ShowFeedback(const FText& Message, bool bIsError)
 {
     if (FeedbackText)
