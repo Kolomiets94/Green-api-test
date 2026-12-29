@@ -368,6 +368,10 @@ bool UWorkshopEconomyComponent::PerformRepairStep(FText& StepDescription, bool& 
 
 bool UWorkshopEconomyComponent::CompleteActiveJob(FText& CompletedJob, int32& EarnedAmount)
 {
+    // Always initialize output parameters, including every rejected-call path.
+    CompletedJob = FText::GetEmpty();
+    EarnedAmount = 0;
+
     // Refuse to pay out malformed or already-completed orders, even if runtime state is corrupted.
     if (!bHasActiveJob || RepairStep != 3 || ActiveJobItemId.IsNone() || ActiveJobTitle.IsEmpty() ||
         ActiveJobReward < 0 || Balance < 0 || CompletedRepairItemIds.Contains(ActiveJobItemId))
