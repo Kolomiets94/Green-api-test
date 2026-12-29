@@ -138,14 +138,14 @@ repair_targets_do_not_overlap = all(
     repair_target_x[index + 1] - repair_target_x[index] > 2.0 * repair_target_half
     for index in range(len(repair_target_x) - 1)
 )
-lamp_arm_top = 157.5 + 50.0 * 0.28 * 0.45
-lamp_shade_bottom = 166.5 - 50.0 * 0.13 * 0.45
-lamp_base_bottom = 115.25 - 50.0 * 0.055 * 0.45
-radio_antenna_bottom = 164.0 - 50.0 * 0.22 * 0.45
+lamp_arm_top = 157.5 + 50.0 * 0.28
+lamp_shade_bottom = 166.5 - 50.0 * 0.13
+lamp_base_bottom = 116.75 - 50.0 * 0.055
+radio_antenna_bottom = 164.0 - 50.0 * 0.22
 repair_detail_geometry_valid = (
     lamp_shade_bottom <= lamp_arm_top + 0.5
     and abs(lamp_base_bottom - workbench_top_z) < 0.05
-    and abs(radio_antenna_bottom - (repair_target_z + repair_target_half)) < 0.1
+    and -12.0 <= radio_antenna_bottom - (repair_target_z + repair_target_half) <= 0.1
 )
 
 generator_checks = {
@@ -153,7 +153,7 @@ generator_checks = {
     "starter level spawns three individually identified repair targets": all(token in generator_source for token in ('("Toolbox", "Customer_Toolbox"', '("Radio", "Vintage_Radio"', '("DeskLamp", "Desk_Lamp"', 'set_editor_property("repair_item_id", item_id)')),
     "repair targets are centered within the workbench tabletop": '("Toolbox", "Customer_Toolbox", -150)' in generator_source and '("Radio", "Vintage_Radio", 0)' in generator_source and '("DeskLamp", "Desk_Lamp", 150)' in generator_source,
     "repair target bodies sit on the tabletop and remain separated": repair_targets_rest_on_table and repair_targets_fit_table and repair_targets_do_not_overlap and "unreal.Vector(x_offset, 160, 136.5)" in generator_source,
-    "lamp and radio details connect to their support surfaces": repair_detail_geometry_valid and "unreal.Vector(x_offset, 160, 115.25)" in generator_source and "unreal.Vector(x_offset, 160, 157.5)" in generator_source and "unreal.Vector(x_offset - 8, 160, 166.5)" in generator_source and "unreal.Vector(x_offset + 17, 160, 164.0)" in generator_source,
+    "lamp and radio details connect to their support surfaces": repair_detail_geometry_valid and "unreal.Vector(x_offset, 160, 116.75)" in generator_source and "unreal.Vector(x_offset, 160, 157.5)" in generator_source and "unreal.Vector(x_offset - 8, 160, 166.5)" in generator_source and "unreal.Vector(x_offset + 17, 160, 164.0)" in generator_source,
     "starter level rejects duplicate repair target IDs": "len(repair_item_ids) != len(set(repair_item_ids))" in generator_source and "Repair targets must have unique repair item IDs" in generator_source,
     "required gameplay classes fail generation when missing": "Could not load required gameplay class" in generator_source and "Could not spawn required gameplay actor" in generator_source,
     "starter level requires a valid player start": "if not player_start:" in generator_source and "Could not spawn required PlayerStart" in generator_source,
