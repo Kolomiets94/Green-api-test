@@ -132,11 +132,11 @@ generator_source = generator.read_text(encoding="utf-8")
 ast.parse(generator_source, filename=str(generator))
 # Validate blockout placement using the basic-shape mesh dimensions (100 cm per axis).
 workbench_top_z = 105.0 + 50.0 * 0.18
-workbench_half_x = 50.0 * 4.2
+workbench_half_x = 50.0 * 7.2
 workbench_half_y = 50.0 * 1.4
 repair_target_z = 136.5
 repair_target_half = 50.0 * 0.45
-repair_target_x = (-150.0, 0.0, 150.0)
+repair_target_x = (-250.0, -150.0, -50.0, 50.0, 150.0, 250.0)
 repair_targets_rest_on_table = abs((repair_target_z - repair_target_half) - workbench_top_z) < 0.01
 repair_targets_fit_table = (
     all(abs(x) + repair_target_half <= workbench_half_x for x in repair_target_x)
@@ -157,7 +157,7 @@ repair_detail_geometry_valid = (
     and -12.0 <= radio_antenna_bottom - (repair_target_z + repair_target_half) <= 0.1
 )
 
-workbench_leg_x = (-190.0, 190.0)
+workbench_leg_x = (-330.0, -110.0, 110.0, 330.0)
 workbench_leg_half_x = 50.0 * 0.18
 workbench_leg_half_y = 50.0 * 1.1
 workbench_leg_half_z = 50.0 * 0.96
@@ -201,11 +201,11 @@ service_points_reachable = (
 
 generator_checks = {
     "starter level creates the configured workshop map": 'LEVEL_PATH = "/Game/Maps/Workshop"' in generator_source and "EditorLevelLibrary.new_level(LEVEL_PATH)" in generator_source,
-    "starter level spawns three individually identified repair targets": all(token in generator_source for token in ('("Toolbox", "Customer_Toolbox"', '("Radio", "Vintage_Radio"', '("DeskLamp", "Desk_Lamp"', 'set_editor_property("repair_item_id", item_id)')),
-    "repair targets are centered within the workbench tabletop": '("Toolbox", "Customer_Toolbox", -150)' in generator_source and '("Radio", "Vintage_Radio", 0)' in generator_source and '("DeskLamp", "Desk_Lamp", 150)' in generator_source,
-    "repair target bodies sit on the tabletop and remain separated": repair_targets_rest_on_table and repair_targets_fit_table and repair_targets_do_not_overlap and "unreal.Vector(x_offset, 160, 136.5)" in generator_source,
-    "lamp and radio details connect to their support surfaces": repair_detail_geometry_valid and "unreal.Vector(x_offset, 160, 116.75)" in generator_source and "unreal.Vector(x_offset, 160, 157.5)" in generator_source and "unreal.Vector(x_offset - 8, 160, 166.5)" in generator_source and "unreal.Vector(x_offset + 17, 160, 164.0)" in generator_source,
-    "workbench legs support the tabletop without extending through the floor": workbench_legs_fit and "for x in (-190, 190)" in generator_source and "unreal.Vector(x, 160, 48)" in generator_source and "unreal.Vector(0.18, 1.1, 0.96)" in generator_source,
+    "starter level spawns six individually identified repair targets": all(token in generator_source for token in ('("Toolbox", "Customer_Toolbox"', '("Radio", "Vintage_Radio"', '("DeskLamp", "Desk_Lamp"', '("CoffeeMaker", "Customer_Coffee_Maker"', '("GameController", "Game_Controller"', '("DeskFan", "Desk_Fan"', 'set_editor_property("repair_item_id", item_id)')),
+    "six repair targets fit the expanded workbench": all(token in generator_source for token in ('("Toolbox", "Customer_Toolbox", -250, 160)', '("Radio", "Vintage_Radio", -150, 160)', '("DeskLamp", "Desk_Lamp", -50, 160)', '("CoffeeMaker", "Customer_Coffee_Maker", 50, 160)', '("GameController", "Game_Controller", 150, 160)', '("DeskFan", "Desk_Fan", 250, 160)')) and "unreal.Vector(7.2, 1.4, 0.18)" in generator_source,
+    "repair target bodies sit on the tabletop and remain separated": repair_targets_rest_on_table and repair_targets_fit_table and repair_targets_do_not_overlap and "unreal.Vector(x_offset, bench_y, 136.5)" in generator_source,
+    "lamp and radio details connect to their support surfaces": repair_detail_geometry_valid and "unreal.Vector(x_offset, bench_y, 116.75)" in generator_source and "unreal.Vector(x_offset, bench_y, 157.5)" in generator_source and "unreal.Vector(x_offset - 8, bench_y, 166.5)" in generator_source and "unreal.Vector(x_offset + 17, bench_y, 164.0)" in generator_source,
+    "workbench legs support the tabletop without extending through the floor": workbench_legs_fit and "for x in (-330, -110, 110, 330)" in generator_source and "unreal.Vector(x, 160, 48)" in generator_source and "unreal.Vector(0.18, 1.1, 0.96)" in generator_source,
     "player approach positions and repair bolts fit interaction range": service_points_reachable and "unreal.Vector(0, -420, 110)" in generator_source and "unreal.Vector(-620, 180, 130)" in generator_source and "unreal.Vector(620, 180, 120)" in generator_source and "unreal.Vector(-35, -62, -35)" in generator_source,
     "starter level rejects duplicate repair target IDs": "len(repair_item_ids) != len(set(repair_item_ids))" in generator_source and "Repair targets must have unique repair item IDs" in generator_source,
     "required gameplay classes fail generation when missing": "Could not load required gameplay class" in generator_source and "Could not spawn required gameplay actor" in generator_source,
@@ -213,15 +213,15 @@ generator_checks = {
     "repair item IDs are verified after assignment": 'get_editor_property("repair_item_id") != item_id' in generator_source,
     "starter level includes ambient and key lighting": "unreal.SkyLight" in generator_source and "unreal.DirectionalLight" in generator_source,
     "workbench receives a focused task light": "unreal.PointLight" in generator_source and '"Workbench_Task_Light"' in generator_source,
-    "decorative props use a dedicated non-blocking spawn helper": "def spawn_decoration(" in generator_source and 'component.set_collision_profile_name("NoCollision")' in generator_source and all(name in generator_source for name in ("Toolbox_Latch", "Toolbox_Handle", "Radio_Tuning_Knob", "Radio_Display", "Radio_Antenna", "DeskLamp_Base", "DeskLamp_Arm", "DeskLamp_Shade")),
+    "decorative props use a dedicated non-blocking spawn helper": "def spawn_decoration(" in generator_source and 'component.set_collision_profile_name("NoCollision")' in generator_source and all(name in generator_source for name in ("Toolbox_Latch", "Toolbox_Handle", "Radio_Tuning_Knob", "Radio_Display", "Radio_Antenna", "DeskLamp_Base", "DeskLamp_Arm", "DeskLamp_Shade", "CoffeeMaker_Handle", "CoffeeMaker_Spout", "CoffeeMaker_Carafe", "Controller_Thumbstick", "Controller_FaceButton", "DeskFan_Base", "DeskFan_Stand", "DeskFan_Guard")),
     "structural workshop meshes retain default collision": "def spawn_mesh(" in generator_source and "def spawn_decoration(" in generator_source and 'set_collision_profile_name("NoCollision")' not in generator_source[generator_source.index("def spawn_mesh"):generator_source.index("def spawn_decoration")],
     "blockout mesh spawn failures stop generation": "if not actor:" in generator_source[generator_source.index("def spawn_mesh"):generator_source.index("def spawn_class")] and "Could not spawn required blockout mesh" in generator_source,
     "required gameplay mesh components fail generation when missing": "Required mesh component %s is missing" in generator_source and "Could not access required mesh component" in generator_source,
     "required workshop lights fail generation when spawning fails": "Could not spawn required light" in generator_source and "Spawned light has no light component" in generator_source and "Could not configure required light" in generator_source,
-    "repair targets use distinct primitive silhouettes": "item_shape = CYLINDER if item_id == \"DeskLamp\" else CUBE" in generator_source and "SPHERE = unreal.load_object" in generator_source and "CONE = unreal.load_object" in generator_source,
+    "repair targets use distinct primitive silhouettes": 'item_shape = CYLINDER if item_id in ("DeskLamp", "CoffeeMaker", "DeskFan") else CUBE' in generator_source and "SPHERE = unreal.load_object" in generator_source and "CONE = unreal.load_object" in generator_source,
     "toolbox has recognizable handle and latches": all(token in generator_source for token in ('"Toolbox_Latch"', '"Toolbox_Handle"')),
     "radio has tuning knobs display and antenna": all(token in generator_source for token in ('"Radio_Tuning_Knob"', '"Radio_Display"', '"Radio_Antenna"')),
-    "desk lamp has base arm and shade": all(token in generator_source for token in ('"DeskLamp_Base"', '"DeskLamp_Arm"', '"DeskLamp_Shade"')),
+    "coffee maker has dedicated details": all(token in generator_source for token in ('"CoffeeMaker_Handle"', '"CoffeeMaker_Spout"', '"CoffeeMaker_Carafe"')),
     "generated level save failure is reported": 'if not unreal.EditorLevelLibrary.save_current_level()' in generator_source and "Could not save generated level" in generator_source,
 }
 failed_generator = [name for name, passed in generator_checks.items() if not passed]
