@@ -50,6 +50,15 @@ This checklist is for the first Unreal Engine 5.4 editor integration pass. It is
 - [ ] Complete the job, restart, and confirm cash and upgrade levels persist.
 - [ ] Confirm a completed order cannot be paid a second time after reload.
 
+## Corrupt and legacy save recovery
+
+- [ ] Load a legacy save with the old single-item completion flag set; confirm the Toolbox is treated as completed and the next available order is offered.
+- [ ] Load a save containing duplicate completed repair IDs and an empty ID; confirm each valid completed target appears only once and the empty ID is ignored.
+- [ ] Load a save marked as an active job with an empty job title; confirm no active order is restored, the repair stage and fastener mask reset, and the job board remains usable.
+- [ ] Load an active job saved with an out-of-range repair stage; confirm the stage is clamped to the last actionable stage and the order can still be completed.
+- [ ] Load a save with negative balance, reward, or invalid upgrade levels; confirm values are normalized to their supported non-negative ranges.
+- [ ] Confirm recovery does not erase valid completed target IDs or a valid active order.
+
 ## Multiple repair targets and sequential orders
 
 - [ ] Confirm the starter workshop contains three distinct repair targets: Toolbox, Radio, and Desk Lamp.
