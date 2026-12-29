@@ -40,6 +40,7 @@ This checklist is for the first Unreal Engine 5.4 editor integration pass. It is
 - [ ] In a test-only runtime scenario, inject a negative fastener mask or bits outside the four supported fasteners at any repair stage; confirm progression is rejected without changing the order or balance.
 - [ ] Try clicking the same bolt twice; confirm the count does not increase twice.
 - [ ] Try interacting with the main item mesh instead of a bolt while fasteners remain; confirm it cannot bypass bolt removal.
+- [ ] During bolt removal, verify the item body and part meshes do not intercept visibility traces; at inspection and testing stages, verify the item body remains interactable.
 - [ ] Remove all four bolts; confirm the replacement animation starts exactly once.
 - [ ] Select the multimeter and test the item; confirm the order completes and pays exactly once.
 - [ ] Try interacting again after completion; confirm no second payout is granted.
