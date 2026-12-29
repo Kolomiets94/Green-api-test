@@ -23,6 +23,7 @@ class UWorkshopHUDWidget;
  *   Axis: Turn (Mouse X)
  *   Axis: LookUp (Mouse Y)
  *   Action: Interact (E)
+ *   Tool selection: Inspection Light (1), Socket Wrench (2), Multimeter (3)
  */
 UCLASS()
 class WORKSHOPTYCOON_API AWorkshopPlayerCharacter : public ACharacter
@@ -51,6 +52,9 @@ protected:
     void MoveForward(float Value);
     void MoveRight(float Value);
     void Interact();
+    void SelectInspectionLight();
+    void SelectSocketWrench();
+    void SelectMultimeter();
     void TogglePause();
     void ToggleUIInteractionMode();
 
