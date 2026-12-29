@@ -180,6 +180,14 @@ bool UWorkshopEconomyComponent::LoadProgress()
         bHasActiveJob = false;
         ActiveJobItemId = NAME_None;
     }
+    if (bHasActiveJob && SaveObject->SaveVersion > 0 &&
+        (SaveObject->RepairStep < 0 || SaveObject->RepairStep > 2))
+    {
+        // Current-format stages outside 0-2 are corrupt; clamping them could skip repair steps.
+        UE_LOG(LogTemp, Warning, TEXT("Discarding current-format workshop order with an invalid repair stage."));
+        bHasActiveJob = false;
+        ActiveJobItemId = NAME_None;
+    }
     ActiveJobTitle = bHasActiveJob ? SaveObject->ActiveJobTitle : FText::GetEmpty();
     ActiveJobReward = bHasActiveJob ? FMath::Max(0, SaveObject->ActiveJobReward) : 0;
     // Stage 3 is transient during completion and must never be restored as an active job.
