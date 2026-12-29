@@ -11,6 +11,7 @@ $ProjectRoot = Split-Path -Parent $PSScriptRoot
 $ProjectFile = Join-Path $ProjectRoot "WorkshopTycoon.uproject"
 $BuildBat = Join-Path $UnrealEngineRoot "Engine\Build\BatchFiles\Build.bat"
 $RunUAT = Join-Path $UnrealEngineRoot "Engine\Build\BatchFiles\RunUAT.bat"
+$UnrealEditor = Join-Path $UnrealEngineRoot "Engine\Binaries\Win64\UnrealEditor.exe"
 $WorkshopMap = Join-Path $ProjectRoot "Content\Maps\Workshop.umap"
 
 if (!(Test-Path $ProjectFile)) { throw "Project descriptor not found: $ProjectFile" }
