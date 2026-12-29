@@ -283,7 +283,7 @@ bool UWorkshopEconomyComponent::PerformRepairStep(FText& StepDescription, bool& 
             RepairStep = PreviousStep;
             RemovedFastenerMask = PreviousMask;
             EarnedAmount = 0;
-            StepDescription = NSLOCTEXT("WorkshopRepair", "SaveFailed", "Could not save progress. Please try again.");
+            StepDescription = NSLOCTEXT("WorkshopRepair", "CompletionFailed", "Could not complete the order. Check the balance limit or save availability.");
             return false;
         }
         bJobCompleted = true;
@@ -319,10 +319,20 @@ bool UWorkshopEconomyComponent::CompleteActiveJob(FText& CompletedJob, int32& Ea
     const int32 PreviousMask = RemovedFastenerMask;
     const EWorkshopRepairTool PreviousTool = SelectedRepairTool;
 
+    // Use 64-bit intermediates and reject payouts that exceed the supported balance.
+    const int64 QualityPercent = 100 + (15 * FMath::Clamp(ToolQualityLevel, 0, 3));
+    const int64 RewardWithQuality = (static_cast<int64>(ActiveJobReward) * QualityPercent + 50) / 100;
+    const int64 ExpansionBonus = 10LL * FMath::Clamp(WorkshopExpansionLevel, 0, 3);
+    const int64 TotalReward = RewardWithQuality + ExpansionBonus;
+    if (TotalReward > static_cast<int64>(MAX_int32) - static_cast<int64>(Balance))
+    {
+        EarnedAmount = 0;
+        CompletedJob = FText::GetEmpty();
+        return false;
+    }
+
+    EarnedAmount = static_cast<int32>(TotalReward);
     CompletedJob = ActiveJobTitle;
-    const float QualityMultiplier = 1.0f + (0.15f * ToolQualityLevel);
-    const int32 ExpansionBonus = 10 * WorkshopExpansionLevel;
-    EarnedAmount = FMath::RoundToInt(ActiveJobReward * QualityMultiplier) + ExpansionBonus;
     Balance += EarnedAmount;
 
     bHasActiveJob = false;
