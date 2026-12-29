@@ -29,6 +29,7 @@ checks = {
     "jobs cannot complete before the final repair stage": "RepairStep < 3" in economy[economy.index("bool UWorkshopEconomyComponent::CompleteActiveJob"):],
     "save data contains the removed-fastener mask": "RemovedFastenerMask" in save_header,
     "repair item records fastener removal": "Economy->MarkFastenerRemoved(FastenerIndex)" in repair_item,
+    "failed fastener saves give player feedback": "FastenerSaveFailed" in repair_item and "The fastener was not removed." in repair_item,
     "repair item restores persisted fastener state": "GetRemovedFastenerMask()" in repair_item,
     "interaction forwards the hit component": "Repairable->InteractWithComponent(Owner, HitComponent);" in interaction,
     "HUD displays contextual interaction prompts": "InteractionPromptText->SetText(Prompt.IsEmpty()" in hud and "GetCurrentPrompt()" in hud,
