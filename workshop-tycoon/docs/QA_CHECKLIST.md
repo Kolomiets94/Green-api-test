@@ -70,6 +70,9 @@ This checklist is for the first Unreal Engine 5.4 editor integration pass. It is
 - [ ] Save and reload with an active order assigned to a non-Toolbox target; confirm the active target ID, repair stage, and fastener mask restore to that target only.
 - [ ] Attempt to repair a different target while an order is active; confirm it cannot advance the active order or alter its fastener progress.
 - [ ] In a test level, duplicate a repair item ID deliberately; confirm the team treats duplicate IDs as a content configuration error before release.
+- [ ] Configure a job offer with an empty item ID, empty title, or negative reward; confirm the board skips it and logs a warning rather than accepting it.
+- [ ] Configure two offers with the same item ID; confirm only the first valid offer is eligible and the duplicate is skipped with a warning.
+- [ ] Confirm a zero-reward offer remains valid if deliberately configured, while negative rewards are rejected.
 
 ## Economy and UI
 
