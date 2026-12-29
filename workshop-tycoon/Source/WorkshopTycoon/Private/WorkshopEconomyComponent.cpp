@@ -180,7 +180,7 @@ FText UWorkshopEconomyComponent::GetNextRepairStepDescription() const
 {
     static const FText Steps[] = {
         NSLOCTEXT("WorkshopRepair", "Inspect", "1/3  Inspect the damaged item"),
-        NSLOCTEXT("WorkshopRepair", "Replace", "2/3  Replace the faulty component"),
+        NSLOCTEXT("WorkshopRepair", "Replace", "2/3  Remove fasteners and replace the faulty component"),
         NSLOCTEXT("WorkshopRepair", "Test", "3/3  Test the repaired item")
     };
     if (!bHasActiveJob)
