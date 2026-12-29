@@ -184,7 +184,20 @@ bool UWorkshopEconomyComponent::LoadProgress()
     ActiveJobReward = bHasActiveJob ? FMath::Max(0, SaveObject->ActiveJobReward) : 0;
     // Stage 3 is transient during completion and must never be restored as an active job.
     RepairStep = bHasActiveJob ? FMath::Clamp(SaveObject->RepairStep, 0, 2) : 0;
-    RemovedFastenerMask = (bHasActiveJob && RepairStep == 1) ? (SaveObject->RemovedFastenerMask & 0x0F) : 0;
+    RemovedFastenerMask = 0;
+    if (bHasActiveJob && RepairStep == 1)
+    {
+        const int32 SavedFastenerMask = SaveObject->RemovedFastenerMask;
+        if (SavedFastenerMask < 0 || (SavedFastenerMask & ~0x0F) != 0)
+        {
+            // Never let a corrupt negative mask become 0x0F through bit masking.
+            UE_LOG(LogTemp, Warning, TEXT("Discarding invalid saved fastener mask; all fasteners must be checked again."));
+        }
+        else
+        {
+            RemovedFastenerMask = SavedFastenerMask;
+        }
+    }
     SelectedRepairTool = EWorkshopRepairTool::InspectionLight;
     ToolQualityLevel = FMath::Clamp(SaveObject->ToolQualityLevel, 0, 3);
     WorkshopExpansionLevel = FMath::Clamp(SaveObject->WorkshopExpansionLevel, 0, 3);
