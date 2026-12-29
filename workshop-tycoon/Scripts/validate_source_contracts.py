@@ -92,7 +92,7 @@ generator_checks = {
     "structural workshop meshes retain default collision": "def spawn_mesh(" in generator_source and "def spawn_decoration(" in generator_source and 'set_collision_profile_name("NoCollision")' not in generator_source[generator_source.index("def spawn_mesh"):generator_source.index("def spawn_decoration")],
     "blockout mesh spawn failures stop generation": "if not actor:" in generator_source[generator_source.index("def spawn_mesh"):generator_source.index("def spawn_class")] and "Could not spawn required blockout mesh" in generator_source,
     "required gameplay mesh components fail generation when missing": "Required mesh component %s is missing" in generator_source and "Could not access required mesh component" in generator_source,
-    "spawned lights require a configurable light component": "Spawned light has no light component" in generator_source and "Could not configure required light" in generator_source,
+    "required workshop lights fail generation when spawning fails": "Could not spawn required light" in generator_source and "Spawned light has no light component" in generator_source and "Could not configure required light" in generator_source,
     "repair targets use distinct primitive silhouettes": "item_shape = CYLINDER if item_id == \"DeskLamp\" else CUBE" in generator_source and "SPHERE = unreal.load_object" in generator_source and "CONE = unreal.load_object" in generator_source,
     "toolbox has recognizable handle and latches": all(token in generator_source for token in ('"Toolbox_Latch"', '"Toolbox_Handle"')),
     "radio has tuning knobs display and antenna": all(token in generator_source for token in ('"Radio_Tuning_Knob"', '"Radio_Display"', '"Radio_Antenna"')),
