@@ -83,6 +83,7 @@ This checklist is for the first Unreal Engine 5.4 editor integration pass. It is
 
 - [ ] Confirm the starter workshop contains three distinct repair targets: Toolbox, Radio, and Desk Lamp.
 - [ ] Confirm all three repair targets sit fully on the workbench tabletop without hanging over either edge or intersecting one another.
+- [ ] Confirm each repair target body rests on the tabletop without a visible floating gap; verify the radio antenna meets the body and the desk-lamp base and shade visually connect to the table and arm.
 - [ ] Accept the Toolbox order; confirm only the Toolbox accepts repair interactions and the Radio and Desk Lamp remain unavailable.
 - [ ] Complete the Toolbox order; confirm the job board offers the Radio next and the Toolbox remains visibly repaired.
 - [ ] Complete the Radio order; confirm the job board offers the Desk Lamp next and previously repaired targets remain repaired.
