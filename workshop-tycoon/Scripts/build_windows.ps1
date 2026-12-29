@@ -1,6 +1,7 @@
 [CmdletBinding()]
 param(
     [string]$UnrealEngineRoot = "C:\Program Files\Epic Games\UE_5.4",
+    [ValidateSet("Development", "Shipping", "Test")]
     [string]$Configuration = "Shipping",
     [string]$ArchiveDirectory = ""
 )
