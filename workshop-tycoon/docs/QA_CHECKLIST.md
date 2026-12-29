@@ -34,6 +34,18 @@ This checklist is for the first Unreal Engine 5.4 editor integration pass. It is
 - [ ] Complete the job, restart, and confirm cash and upgrade levels persist.
 - [ ] Confirm a completed order cannot be paid a second time after reload.
 
+## Multiple repair targets and sequential orders
+
+- [ ] Confirm the starter workshop contains three distinct repair targets: Toolbox, Radio, and Desk Lamp.
+- [ ] Accept the Toolbox order; confirm only the Toolbox accepts repair interactions and the Radio and Desk Lamp remain unavailable.
+- [ ] Complete the Toolbox order; confirm the job board offers the Radio next and the Toolbox remains visibly repaired.
+- [ ] Complete the Radio order; confirm the job board offers the Desk Lamp next and previously repaired targets remain repaired.
+- [ ] Complete the Desk Lamp order; confirm the board reports that all configured orders are complete.
+- [ ] Save and reload after completing one target but before accepting the next; confirm completed target IDs persist and the next offer is unchanged.
+- [ ] Save and reload with an active order assigned to a non-Toolbox target; confirm the active target ID, repair stage, and fastener mask restore to that target only.
+- [ ] Attempt to repair a different target while an order is active; confirm it cannot advance the active order or alter its fastener progress.
+- [ ] In a test level, duplicate a repair item ID deliberately; confirm the team treats duplicate IDs as a content configuration error before release.
+
 ## Economy and UI
 
 - [ ] Confirm the starter order reward and starting cash are correct.
