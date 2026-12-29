@@ -31,6 +31,11 @@ FText AWorkshopUpgradeStation::GetInteractionPrompt_Implementation() const
         }
     }
 
+    if (UpgradeCost <= 0)
+    {
+        return NSLOCTEXT("WorkshopTycoon", "UpgradeInvalidCostPrompt", "Upgrade unavailable — invalid configured price");
+    }
+
     if (Economy && Economy->GetUpgradeLevel(UpgradeType) >= 3)
     {
         return FText::Format(
@@ -40,7 +45,7 @@ FText AWorkshopUpgradeStation::GetInteractionPrompt_Implementation() const
 
     if (Economy && Economy->GetBalance() < UpgradeCost)
     {
-        const int32 Shortfall = UpgradeCost - Economy->GetBalance();
+        const int64 Shortfall = static_cast<int64>(UpgradeCost) - static_cast<int64>(Economy->GetBalance());
         return FText::Format(
             NSLOCTEXT("WorkshopTycoon", "UpgradeUnaffordablePrompt", "{0} — need ${1} more"),
             UpgradeName,
@@ -68,6 +73,20 @@ void AWorkshopUpgradeStation::Interact_Implementation(AActor* InteractingActor)
     }
 
     AWorkshopPlayerCharacter* Player = Cast<AWorkshopPlayerCharacter>(InteractingActor);
+    if (UpgradeCost <= 0)
+    {
+        const FText Message = NSLOCTEXT("WorkshopUpgrade", "UpgradeInvalidCost", "This upgrade is unavailable because its configured price is invalid.");
+        if (Player)
+        {
+            Player->ShowPlayerFeedback(Message, true);
+        }
+        else if (GEngine)
+        {
+            GEngine->AddOnScreenDebugMessage(-1, 2.5f, FColor::Yellow, Message.ToString());
+        }
+        return;
+    }
+
     if (!Economy->PurchaseUpgrade(UpgradeType, UpgradeCost))
     {
         const bool bMaxed = Economy->GetUpgradeLevel(UpgradeType) >= 3;
