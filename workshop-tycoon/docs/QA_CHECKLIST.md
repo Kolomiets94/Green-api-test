@@ -22,9 +22,12 @@ This checklist is for the first Unreal Engine 5.4 editor integration pass. It is
 ## Greybox geometry and decorative collision
 
 - [ ] Walk into the workshop floor, walls, workbench, shelf, and tool cabinet; confirm structural geometry blocks movement as intended.
+- [ ] Inspect the workbench from all sides; confirm both legs sit beneath the tabletop, meet its underside, and rest on the floor without visible gaps or protrusion through the floor.
+- [ ] Approach the workbench, job board, and upgrade station from the player start; confirm each can be targeted with E from a natural standing position without clipping through structural meshes.
 - [ ] Walk around and across the toolbox handle/latches, radio knobs/display/antenna, and desk-lamp base/arm/shade; confirm decorative props never block player movement.
 - [ ] Aim the interaction trace through decorative details at each repair target; confirm decorations do not intercept interaction with the repairable item or its fasteners.
 - [ ] Confirm the four fasteners remain individually targetable after decorative props are present.
+- [ ] Stand at the front edge of the workbench and aim at each of the four bolts; confirm all are reachable within the 300 cm visibility trace and none are hidden behind the workbench body or tabletop.
 - [ ] Inspect the generated level after saving and reopening; confirm all decorative details remain visible and structural collision is unchanged.
 
 ## Repair sequence and anti-bypass
