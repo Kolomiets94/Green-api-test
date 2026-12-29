@@ -4,6 +4,8 @@
 #include "Engine/Engine.h"
 #include "WorkshopEconomyComponent.h"
 #include "WorkshopPlayerCharacter.h"
+#include "GameFramework/Pawn.h"
+#include "GameFramework/PlayerController.h"
 
 AWorkshopJobBoard::AWorkshopJobBoard()
 {
@@ -13,14 +15,65 @@ AWorkshopJobBoard::AWorkshopJobBoard()
 
     JobTitle = FText::FromString(TEXT("Repair a customer toolbox"));
     JobReward = 40;
+
+    FWorkshopJobOffer ToolboxOffer;
+    ToolboxOffer.RepairItemId = FName(TEXT("Toolbox"));
+    ToolboxOffer.JobTitle = FText::FromString(TEXT("Repair a customer toolbox"));
+    ToolboxOffer.Reward = 40;
+    JobOffers.Add(ToolboxOffer);
+
+    FWorkshopJobOffer RadioOffer;
+    RadioOffer.RepairItemId = FName(TEXT("Radio"));
+    RadioOffer.JobTitle = FText::FromString(TEXT("Repair a vintage radio"));
+    RadioOffer.Reward = 65;
+    JobOffers.Add(RadioOffer);
+
+    FWorkshopJobOffer LampOffer;
+    LampOffer.RepairItemId = FName(TEXT("DeskLamp"));
+    LampOffer.JobTitle = FText::FromString(TEXT("Repair a desk lamp"));
+    LampOffer.Reward = 55;
+    JobOffers.Add(LampOffer);
+}
+
+const FWorkshopJobOffer* AWorkshopJobBoard::GetNextAvailableOffer(const UWorkshopEconomyComponent* Economy) const
+{
+    for (const FWorkshopJobOffer& Offer : JobOffers)
+    {
+        if (!Offer.RepairItemId.IsNone()
+            && (!Economy || !Economy->IsRepairItemIdCompleted(Offer.RepairItemId)))
+        {
+            return &Offer;
+        }
+    }
+    return nullptr;
 }
 
 FText AWorkshopJobBoard::GetInteractionPrompt_Implementation() const
 {
+    const UWorkshopEconomyComponent* Economy = nullptr;
+    if (UWorld* World = GetWorld())
+    {
+        if (APlayerController* PC = World->GetFirstPlayerController())
+        {
+            if (APawn* Pawn = PC->GetPawn())
+            {
+                Economy = Pawn->FindComponentByClass<UWorkshopEconomyComponent>();
+            }
+        }
+    }
+    if (Economy && Economy->HasActiveJob())
+    {
+        return NSLOCTEXT("WorkshopTycoon", "JobAlreadyActive", "Finish your current order first");
+    }
+    const FWorkshopJobOffer* Offer = GetNextAvailableOffer(Economy);
+    if (!Offer)
+    {
+        return NSLOCTEXT("WorkshopTycoon", "AllJobsCompleted", "All available workshop orders completed");
+    }
     return FText::Format(
-        NSLOCTEXT("WorkshopTycoon", "AcceptJobPrompt", "Accept job: {0}"),
-        JobTitle
-    );
+        NSLOCTEXT("WorkshopTycoon", "AcceptJobPrompt", "Accept next job: {0} — reward 1"),
+        Offer->JobTitle,
+        FText::AsNumber(Offer->Reward));
 }
 
 void AWorkshopJobBoard::Interact_Implementation(AActor* InteractingActor)
@@ -38,26 +91,31 @@ void AWorkshopJobBoard::Interact_Implementation(AActor* InteractingActor)
     }
 
     AWorkshopPlayerCharacter* Player = Cast<AWorkshopPlayerCharacter>(InteractingActor);
-    if (!Economy->AcceptJob(JobTitle, JobReward))
+    if (Economy->HasActiveJob())
     {
-        const FText Message = NSLOCTEXT(
-            "WorkshopJobBoard", "AcceptJobFailed",
-            "Cannot accept this order. Finish the active order first or check save availability.");
-        if (Player)
-        {
-            Player->ShowPlayerFeedback(Message, true);
-        }
-        else if (GEngine)
-        {
-            GEngine->AddOnScreenDebugMessage(-1, 2.5f, FColor::Yellow, Message.ToString());
-        }
+        const FText Message = NSLOCTEXT("WorkshopJobBoard", "AcceptJobFailed", "Finish the active order before accepting another.");
+        if (Player) Player->ShowPlayerFeedback(Message, true);
+        return;
+    }
+    const FWorkshopJobOffer* Offer = GetNextAvailableOffer(Economy);
+    if (!Offer)
+    {
+        const FText Message = NSLOCTEXT("WorkshopJobBoard", "NoMoreJobs", "All available workshop orders are completed.");
+        if (Player) Player->ShowPlayerFeedback(Message);
+        return;
+    }
+    if (!Economy->AcceptRepairJob(Offer->RepairItemId, Offer->JobTitle, Offer->Reward))
+    {
+        const FText Message = NSLOCTEXT("WorkshopJobBoard", "AcceptJobFailed", "Could not accept this order. Check save availability or item status.");
+        if (Player) Player->ShowPlayerFeedback(Message, true);
+        else if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 2.5f, FColor::Yellow, Message.ToString());
         return;
     }
 
     const FText Message = FText::Format(
         NSLOCTEXT("WorkshopJobBoard", "AcceptJobSuccess", "Order accepted: {0} — reward 1"),
-        JobTitle,
-        FText::AsNumber(JobReward));
+        Offer->JobTitle,
+        FText::AsNumber(Offer->Reward));
     if (Player)
     {
         Player->ShowPlayerFeedback(Message);
