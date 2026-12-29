@@ -329,7 +329,7 @@ void UWorkshopHUDWidget::BuyExpansionUpgrade()
             return;
         }
         ShowFeedback(FText::Format(
-            NSLOCTEXT("WorkshopUI", "ExpansionUpgradeSuccess", "Expansion bonus level {0}: +1 per completed order."),
+            NSLOCTEXT("WorkshopUI", "ExpansionUpgradeSuccess", "Expansion bonus level {0}: +${1} per completed order."),
             FText::AsNumber(CurrentLevel + 1),
             FText::AsNumber((CurrentLevel + 1) * 10)));
     }
