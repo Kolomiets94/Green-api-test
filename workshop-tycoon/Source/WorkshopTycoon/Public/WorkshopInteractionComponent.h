@@ -6,7 +6,7 @@
 
 /**
  * Performs a short visibility trace from the owning actor's view.
- * Bind Interact() to an Enhanced Input action in the player character.
+ * The player character binds Interact() through the legacy InputComponent action mapping.
  */
 UCLASS(ClassGroup=(Workshop), meta=(BlueprintSpawnableComponent))
 class WORKSHOPTYCOON_API UWorkshopInteractionComponent : public UActorComponent
