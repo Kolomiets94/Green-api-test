@@ -31,6 +31,10 @@ checks = {
     "job board reports order outcomes through player HUD": "ShowPlayerFeedback(Message, true)" in read("Private/WorkshopJobBoard.cpp") and "ShowPlayerFeedback(Message)" in read("Private/WorkshopJobBoard.cpp"),
     "upgrade station reports purchase outcomes through player HUD": "ShowPlayerFeedback(Message, true)" in read("Private/WorkshopUpgradeStation.cpp") and "ShowPlayerFeedback(Message)" in read("Private/WorkshopUpgradeStation.cpp"),
     "player exposes HUD feedback bridge": "void AWorkshopPlayerCharacter::ShowPlayerFeedback" in read("Private/WorkshopPlayerCharacter.cpp") and "void ShowPlayerFeedback(const FText& Message" in read("Public/WorkshopPlayerCharacter.h"),
+    "active repair order stores and restores its item identity": "ActiveJobItemId" in save_header and "SaveObject->ActiveJobItemId = ActiveJobItemId;" in economy and "ActiveJobItemId = bHasActiveJob ? SaveObject->ActiveJobItemId : NAME_None;" in economy,
+    "completed repair item IDs persist independently": "CompletedRepairItemIds" in save_header and "SaveObject->CompletedRepairItemIds = CompletedRepairItemIds;" in economy and "CompletedRepairItemIds = SaveObject->CompletedRepairItemIds;" in economy,
+    "repairable actors reject orders for a different item": "WrongRepairTarget" in repair_item and "HasActiveJobForItem(RepairItemId)" in repair_item,
+    "job board offers the next incomplete repair item": "GetNextAvailableOffer" in read("Private/WorkshopJobBoard.cpp") and "AcceptRepairJob(Offer->RepairItemId, Offer->JobTitle, Offer->Reward)" in read("Private/WorkshopJobBoard.cpp") and "IsRepairItemIdCompleted(Offer.RepairItemId)" in read("Private/WorkshopJobBoard.cpp"),
     "fourth fastener advances repair to replacement stage": "if (AreAllFastenersRemoved())" in repair_item and "Economy->PerformRepairStep(StepDescription, bJobCompleted, EarnedAmount)" in repair_item and "StartReplacementAnimation();" in repair_item,
     "jobs cannot complete before the final repair stage": "RepairStep < 3" in economy[economy.index("bool UWorkshopEconomyComponent::CompleteActiveJob"):],
     "save data persists completed repair target state": "bRepairItemCompleted" in save_header and "bRepairItemCompleted" in economy,
@@ -77,6 +81,7 @@ generator_source = generator.read_text(encoding="utf-8")
 ast.parse(generator_source, filename=str(generator))
 generator_checks = {
     "starter level creates the configured workshop map": 'LEVEL_PATH = "/Game/Maps/Workshop"' in generator_source and "EditorLevelLibrary.new_level(LEVEL_PATH)" in generator_source,
+    "starter level spawns three individually identified repair targets": all(token in generator_source for token in ('("Toolbox", "Customer_Toolbox"', '("Radio", "Vintage_Radio"', '("DeskLamp", "Desk_Lamp"', 'set_editor_property("repair_item_id", item_id)')),
     "starter level includes ambient and key lighting": "unreal.SkyLight" in generator_source and "unreal.DirectionalLight" in generator_source,
     "workbench receives a focused task light": "unreal.PointLight" in generator_source and '"Workbench_Task_Light"' in generator_source,
     "generated level save failure is reported": 'if not unreal.EditorLevelLibrary.save_current_level()' in generator_source and "Could not save generated level" in generator_source,
