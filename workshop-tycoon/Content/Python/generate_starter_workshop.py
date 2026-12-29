@@ -123,30 +123,39 @@ def build():
     )
     set_component_mesh(upgrade, "station_mesh", CUBE)
 
-    repairable = spawn_class(
-        "/Script/WorkshopTycoon.WorkshopRepairableItem",
-        "Repairable_Test_Unit", unreal.Vector(0, 160, 145)
-    )
-    if repairable:
-        repairable.set_actor_scale3d(unreal.Vector(0.45, 0.45, 0.45))
-    set_component_mesh(repairable, "item_mesh", CUBE)
-    for prop in ("faulty_part_mesh", "replacement_part_mesh", "repaired_part_mesh"):
-        component = set_component_mesh(repairable, prop, CUBE)
-        if component:
-            component.set_relative_location(unreal.Vector(0, -50, 0))
-            component.set_relative_scale3d(unreal.Vector(0.32, 0.08, 0.32))
+    repair_items = [
+        ("Toolbox", "Customer_Toolbox", -250),
+        ("Radio", "Vintage_Radio", 0),
+        ("DeskLamp", "Desk_Lamp", 250),
+    ]
     bolt_layout = {
         "fastener_one": unreal.Vector(-35, -62, -35),
         "fastener_two": unreal.Vector(35, -62, -35),
         "fastener_three": unreal.Vector(-35, -62, 35),
         "fastener_four": unreal.Vector(35, -62, 35),
     }
-    for prop, location in bolt_layout.items():
-        component = set_component_mesh(repairable, prop, CYLINDER)
-        if component:
-            component.set_relative_location(location)
-            component.set_relative_rotation(unreal.Rotator(90, 0, 0))
-            component.set_relative_scale3d(unreal.Vector(0.2, 0.2, 0.2))
+    for item_id, label, x_offset in repair_items:
+        repairable = spawn_class(
+            "/Script/WorkshopTycoon.WorkshopRepairableItem",
+            label, unreal.Vector(x_offset, 160, 145)
+        )
+        if not repairable:
+            raise RuntimeError("Could not spawn repair target: " + label)
+        repairable.set_editor_property("repair_item_id", item_id)
+        repairable.set_editor_property("item_name", unreal.Text(label.replace("_", " ")))
+        repairable.set_actor_scale3d(unreal.Vector(0.45, 0.45, 0.45))
+        set_component_mesh(repairable, "item_mesh", CUBE)
+        for prop in ("faulty_part_mesh", "replacement_part_mesh", "repaired_part_mesh"):
+            component = set_component_mesh(repairable, prop, CUBE)
+            if component:
+                component.set_relative_location(unreal.Vector(0, -50, 0))
+                component.set_relative_scale3d(unreal.Vector(0.32, 0.08, 0.32))
+        for prop, location in bolt_layout.items():
+            component = set_component_mesh(repairable, prop, CYLINDER)
+            if component:
+                component.set_relative_location(location)
+                component.set_relative_rotation(unreal.Rotator(90, 0, 0))
+                component.set_relative_scale3d(unreal.Vector(0.2, 0.2, 0.2))
 
     # Practical workshop lighting: soft ambient fill plus focused overhead light.
     spawn_light(
