@@ -55,7 +55,8 @@ AWorkshopRepairableItem::AWorkshopRepairableItem()
     StatusText->SetHorizontalAlignment(EHTA_Center);
     StatusText->SetWorldSize(18.0f);
 
-    ItemName = NSLOCTEXT("WorkshopRepair", "DefaultRepairableItem", "Customer Item");
+    ItemName = NSLOCTEXT("WorkshopRepair", "DefaultRepairableItem", "Customer Toolbox");
+    RepairItemId = FName(TEXT("Toolbox"));
 }
 
 void AWorkshopRepairableItem::BeginPlay()
@@ -99,8 +100,8 @@ void AWorkshopRepairableItem::Tick(float DeltaSeconds)
     // without resetting an animation every frame.
     if (CachedEconomy)
     {
-        const bool bHasActiveJob = CachedEconomy->HasActiveJob();
-        const bool bRepairCompleted = CachedEconomy->IsRepairItemCompleted();
+        const bool bHasActiveJob = CachedEconomy->HasActiveJobForItem(RepairItemId);
+        const bool bRepairCompleted = CachedEconomy->IsRepairItemIdCompleted(RepairItemId);
         const int32 RepairStage = bHasActiveJob ? CachedEconomy->GetRepairStep() : 0;
         const int32 FastenerMask = bHasActiveJob && RepairStage == 1
             ? CachedEconomy->GetRemovedFastenerMask()
@@ -156,6 +157,15 @@ FText AWorkshopRepairableItem::GetInteractionPrompt_Implementation() const
             "Installing replacement component — please wait");
     }
 
+    if (Economy->IsRepairItemIdCompleted(RepairItemId))
+    {
+        return NSLOCTEXT("WorkshopRepairableItem", "ItemAlreadyRepaired", "This item has already been repaired");
+    }
+    if (!Economy->HasActiveJobForItem(RepairItemId))
+    {
+        return NSLOCTEXT("WorkshopRepairableItem", "WaitingForMatchingOrder", "Accept the matching order at the job board");
+    }
+
     const UEnum* ToolEnum = StaticEnum<EWorkshopRepairTool>();
     return FText::Format(
         NSLOCTEXT("WorkshopRepairableItem", "UseItemWithTool", "Repair {0} — {1} | Select: {2}"),
@@ -186,6 +196,14 @@ void AWorkshopRepairableItem::InteractWithComponent(AActor* InteractingActor, UP
     }
     CachedEconomy = Economy;
 
+    if (!Economy->HasActiveJobForItem(RepairItemId))
+    {
+        SetStatus(Economy->IsRepairItemIdCompleted(RepairItemId)
+            ? NSLOCTEXT("WorkshopRepairableItem", "ItemAlreadyCompleted", "This item is already repaired")
+            : NSLOCTEXT("WorkshopRepairableItem", "WrongRepairTarget", "This is not the item in your active order"));
+        return;
+    }
+
     // Do not allow the test stage to complete before the replacement animation
     // has visibly finished installing the new component.
     if (bIsPlayingReplacementAnimation)
@@ -203,9 +221,9 @@ void AWorkshopRepairableItem::InteractWithComponent(AActor* InteractingActor, UP
         return;
     }
 
-    if (!Economy->HasActiveJob())
+    if (!Economy->HasActiveJobForItem(RepairItemId))
     {
-        SetStatus(NSLOCTEXT("WorkshopRepairableItem", "NoActiveOrder", "Accept an order first"));
+        SetStatus(NSLOCTEXT("WorkshopRepairableItem", "NoActiveOrder", "Accept the matching order first"));
         return;
     }
 
@@ -258,14 +276,14 @@ void AWorkshopRepairableItem::RemoveTargetedFastener(AActor* InteractingActor, U
     UWorkshopEconomyComponent* Economy = IsValid(InteractingActor)
         ? InteractingActor->FindComponentByClass<UWorkshopEconomyComponent>()
         : nullptr;
-    if (!Economy || !Economy->HasActiveJob())
+    if (!Economy || !Economy->HasActiveJobForItem(RepairItemId))
     {
-        SetStatus(NSLOCTEXT("WorkshopRepairableItem", "NoActiveOrderForBolt", "Accept an order first"));
+        SetStatus(NSLOCTEXT("WorkshopRepairableItem", "NoActiveOrderForBolt", "Accept the matching order first"));
         return;
     }
     CachedEconomy = Economy;
-    const bool bHasActiveJob = Economy->HasActiveJob();
-    const bool bRepairCompleted = Economy->IsRepairItemCompleted();
+    const bool bHasActiveJob = Economy->HasActiveJobForItem(RepairItemId);
+    const bool bRepairCompleted = Economy->IsRepairItemIdCompleted(RepairItemId);
     const int32 RepairStage = bHasActiveJob ? Economy->GetRepairStep() : 0;
     const int32 FastenerMask = bHasActiveJob && RepairStage == 1
         ? Economy->GetRemovedFastenerMask()
@@ -343,7 +361,7 @@ void AWorkshopRepairableItem::RemoveTargetedFastener(AActor* InteractingActor, U
         // the saved mask and snap its transform straight to the hidden state.
         bHasVisualStateSnapshot = true;
         bLastVisualHasActiveJob = Economy->HasActiveJob();
-        bLastVisualRepairCompleted = Economy->IsRepairItemCompleted();
+        bLastVisualRepairCompleted = Economy->IsRepairItemIdCompleted(RepairItemId);
         LastVisualRepairStep = Economy->GetRepairStep();
         LastVisualFastenerMask = Economy->GetRemovedFastenerMask();
 
@@ -477,9 +495,9 @@ void AWorkshopRepairableItem::TickReplacementAnimation(float DeltaSeconds)
 
 void AWorkshopRepairableItem::UpdateVisualState()
 {
-    const bool bHasActiveJob = CachedEconomy && CachedEconomy->HasActiveJob();
+    const bool bHasActiveJob = CachedEconomy && CachedEconomy->HasActiveJobForItem(RepairItemId);
     const int32 Stage = bHasActiveJob ? CachedEconomy->GetRepairStep() : 0;
-    const bool bRepairCompleted = CachedEconomy && CachedEconomy->IsRepairItemCompleted();
+    const bool bRepairCompleted = CachedEconomy && CachedEconomy->IsRepairItemIdCompleted(RepairItemId);
     const int32 FastenerMask = bHasActiveJob && Stage == 1
         ? CachedEconomy->GetRemovedFastenerMask()
         : 0;
@@ -503,7 +521,7 @@ void AWorkshopRepairableItem::UpdateVisualState()
             ReplacementPartMesh->SetVisibility(!bIsRepaired && Stage >= 2);
         }
         RemovedFastenerCount = 0;
-        const int32 SavedMask = CachedEconomy && CachedEconomy->HasActiveJob()
+        const int32 SavedMask = CachedEconomy && CachedEconomy->HasActiveJobForItem(RepairItemId)
             && Stage == 1 ? CachedEconomy->GetRemovedFastenerMask() : 0;
         for (int32 Index = 0; Index < Fasteners.Num(); ++Index)
         {
