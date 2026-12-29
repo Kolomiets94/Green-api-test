@@ -70,6 +70,7 @@ This checklist is for the first Unreal Engine 5.4 editor integration pass. It is
 - [ ] Load a save containing duplicate completed repair IDs and an empty ID; confirm each valid completed target appears only once and the empty ID is ignored.
 - [ ] Load a save marked as an active job with an empty job title; confirm no active order is restored, the repair stage and fastener mask reset, and the job board remains usable.
 - [ ] In a test copy only, load a version-1 save with an active order whose repair stage is -1, 3, or greater; confirm the malformed active order is discarded rather than clamped into a stage that could skip repair steps, while balance and completed target IDs remain intact.
+- [ ] In a test copy only, load a version-1 save with an active order whose reward is negative; confirm the malformed active order is discarded rather than silently converted into a zero-reward order, while balance and completed target IDs remain intact. Version-0 legacy reward normalization remains compatible.
 - [ ] Load a version-0 legacy save with an out-of-range repair stage; confirm legacy compatibility normalization remains bounded to supported stages.
 - [ ] Load a save with negative balance, reward, or invalid upgrade levels; confirm values are normalized to their supported non-negative ranges.
 - [ ] Confirm recovery does not erase valid completed target IDs or a valid active order.
