@@ -11,6 +11,10 @@ class WORKSHOPTYCOON_API UWorkshopSaveGame : public USaveGame
     GENERATED_BODY()
 
 public:
+    /** Increment when the persisted save layout or interpretation changes. */
+    UPROPERTY(VisibleAnywhere, BlueprintReadWrite, Category = "Workshop|Save")
+    int32 SaveVersion = 0;
+
     UPROPERTY(VisibleAnywhere, BlueprintReadWrite, Category = "Workshop|Save")
     int32 Balance = 100;
 
