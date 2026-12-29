@@ -71,7 +71,7 @@ FText AWorkshopJobBoard::GetInteractionPrompt_Implementation() const
         return NSLOCTEXT("WorkshopTycoon", "AllJobsCompleted", "All available workshop orders completed");
     }
     return FText::Format(
-        NSLOCTEXT("WorkshopTycoon", "AcceptJobPrompt", "Accept next job: {0} — reward 1"),
+        NSLOCTEXT("WorkshopTycoon", "AcceptJobPrompt", "Accept next job: {0} — reward: {1} credits"),
         Offer->JobTitle,
         FText::AsNumber(Offer->Reward));
 }
@@ -113,7 +113,7 @@ void AWorkshopJobBoard::Interact_Implementation(AActor* InteractingActor)
     }
 
     const FText Message = FText::Format(
-        NSLOCTEXT("WorkshopJobBoard", "AcceptJobSuccess", "Order accepted: {0} — reward 1"),
+        NSLOCTEXT("WorkshopJobBoard", "AcceptJobSuccess", "Order accepted: {0} — reward: {1} credits"),
         Offer->JobTitle,
         FText::AsNumber(Offer->Reward));
     if (Player)
