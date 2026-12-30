@@ -139,7 +139,7 @@ generator_tree = ast.parse(generator_source, filename=str(generator))
 repair_items_node = next(
     (
         node.value
-        for node in generator_tree.body
+        for node in ast.walk(generator_tree)
         if isinstance(node, ast.Assign)
         and any(isinstance(target, ast.Name) and target.id == "repair_items" for target in node.targets)
     ),
