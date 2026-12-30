@@ -24,6 +24,19 @@ function Add-Check {
 $script:Checks = @()
 Add-Check "Project descriptor" (Test-Path $ProjectFile) $ProjectFile
 Add-Check "UE 5.4 editor" (Test-Path (Join-Path $UnrealEngineRoot "Engine\Binaries\Win64\UnrealEditor.exe")) $UnrealEngineRoot
+$buildVersionPath = Join-Path $UnrealEngineRoot "Engine\Build\Build.version"
+$engineVersionValid = $false
+$engineVersionDetail = "Engine\Build\Build.version was not found"
+if (Test-Path $buildVersionPath) {
+    try {
+        $engineVersion = Get-Content -Path $buildVersionPath -Raw | ConvertFrom-Json
+        $engineVersionValid = ($engineVersion.MajorVersion -eq 5 -and $engineVersion.MinorVersion -eq 4)
+        $engineVersionDetail = "Detected Unreal Engine $($engineVersion.MajorVersion).$($engineVersion.MinorVersion).$($engineVersion.PatchVersion)"
+    } catch {
+        $engineVersionDetail = "Could not parse Engine\Build\Build.version: $($_.Exception.Message)"
+    }
+}
+Add-Check "Unreal Engine version is exactly 5.4" $engineVersionValid $engineVersionDetail
 Add-Check "Unreal Build.bat" (Test-Path (Join-Path $UnrealEngineRoot "Engine\Build\BatchFiles\Build.bat")) "Engine build tool"
 Add-Check "Unreal RunUAT.bat" (Test-Path (Join-Path $UnrealEngineRoot "Engine\Build\BatchFiles\RunUAT.bat")) "Packaging tool"
 Add-Check "Generated workshop map" (Test-Path (Join-Path $ProjectRoot "Content\Maps\Workshop.umap")) "Run the Editor Python generator if missing"
