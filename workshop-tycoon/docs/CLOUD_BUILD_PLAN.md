@@ -70,20 +70,23 @@ A successful cloud job is only build evidence. It does not prove that the genera
 
 ## Zero-upfront-cost experiment: Microsoft Azure free account
 
-The more promising temporary cloud option is the official Azure Free Account: Microsoft currently offers USD $200 credit for up to 30 days, and says the account is not charged unless the owner manually moves it to pay-as-you-go. The credit can be used to try services outside the monthly free list. This is a one-time promotional trial, not a permanent free build machine.
+The official Azure Free Account currently provides USD $200 credit for 30 days to eligible new customers. Microsoft states that it does not charge the payment card unless the owner manually upgrades to pay-as-you-go; when the credit expires or the 30 days end, the account and services are disabled if the owner does not upgrade. A temporary USD $1 authorization may appear during verification and should be released. The credit can be used for Azure services but not third-party Marketplace purchases.
 
-Official offer and billing safeguards: https://azure.microsoft.com/en-us/pricing/purchase-options/azure-account
+Official offer and safeguards: https://azure.microsoft.com/en-us/pricing/purchase-options/azure-account
+Official free-account resource details: https://learn.microsoft.com/en-us/azure/cost-management-billing/manage/create-free-services
 
-Safe experiment:
+The monthly free Windows VM allowance is only the small B1S class (750 hours/month), which is not suitable for Unreal Engine. The $200 trial credit may be used for a larger Azure VM, but capacity, regional quota, image availability, Windows licensing, disks, and outbound transfer all need to be priced and confirmed in the portal before deployment. Do not assume a VM with adequate Unreal build resources will fit the credit without checking the actual estimate.
+
+Safe procedure:
 1. Owner checks eligibility for a new Azure free account and completes Microsoft's own phone/payment-method verification. Do not send identity or payment details in ChatGPT.
-2. Before creating a VM, estimate a Windows Server VM with enough memory (target at least 8 vCPU / 32 GB RAM), a large disk for UE 5.4 and build outputs, and any Windows licensing costs. Confirm the full estimate fits within the USD $200 credit and the trial's quotas/region capacity.
-3. Create the VM only if the estimate is covered by the trial credit. Keep the account in Free Account status; do not click upgrade to pay-as-you-go. Set cost alerts as an extra warning, not as a guaranteed spending cap.
-4. Install UE 5.4, Visual Studio 2022 C++ build tools and Windows SDK; clone this repository; run `Scripts/build_windows.ps1`.
-5. Download the packaged build, then stop and delete the VM and disks. Confirm the Azure portal shows no pay-as-you-go conversion.
+2. In Azure Pricing Calculator / portal, estimate a Windows VM with enough memory and CPU for UE 5.4, a large disk, Windows licensing, and the expected runtime. Confirm the full amount is below the available credit and the VM image is actually offered in the selected region.
+3. Keep the account as **Free Account**. Do not upgrade to pay-as-you-go. If the required VM cannot be created under the trial subscription, stop; do not upgrade or create a paid alternative.
+4. Only after confirming the estimate, create the VM. Install UE 5.4 and Visual Studio 2022 C++ tools/Windows SDK; clone this repository; run `Scripts/build_windows.ps1`.
+5. Download the package and delete the VM, disks, public IP, and any other created resources. Verify in Cost Management that no pay-as-you-go conversion occurred.
 
-This route is conditional: eligibility, quotas, Windows image availability, regional capacity, and actual VM/disk costs must be checked before launch. If the required VM cannot be provisioned under the trial account or the estimate exceeds $200, stop rather than upgrade or incur charges.
+This is a conditional, one-off trial, not a permanent free build server. The $200 credit expires after 30 days, and all trial services are disabled if the owner does not upgrade. A budget alert is only a notification, not a hard spending cap; the stronger protection is to stay on the Free Account and never manually upgrade.
 
-**Important correction:** Google Cloud's current Free Trial account explicitly blocks creation of Windows Server VMs until billing is upgraded, so it is not a suitable no-charge route for this Windows build. See https://docs.cloud.google.com/free/docs/free-cloud-features.
+**Important:** Google Cloud's free trial is not a suitable alternative here: its free trial terms restrict Windows Server VM creation until billing is upgraded. See https://docs.cloud.google.com/free/docs/free-cloud-features.
 
 ## Truly no-new-account fallback
 
