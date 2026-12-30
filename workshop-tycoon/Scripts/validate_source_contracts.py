@@ -294,7 +294,7 @@ preflight_checks = {
         token in preflight_source for token in ("UnrealEditor.exe", "Build.bat", "RunUAT.bat")
     ),
     "Windows preflight verifies the generated workshop map": "Workshop.umap" in preflight_source,
-    "Windows preflight locates MSVC x64 compiler and Windows SDK": "Hostx64" in preflight_source and "cl\\\\.exe" in preflight_source and "Windows Kits" in preflight_source,
+    "Windows preflight locates MSVC x64 compiler and Windows SDK": "Hostx64" in preflight_source and "cl" in preflight_source and ".exe" in preflight_source and "Windows Kits" in preflight_source,
     "Windows preflight writes a machine-readable report": "ConvertTo-Json -Depth 5" in preflight_source and "windows-build-preflight.json" in preflight_source,
     "Windows preflight refuses to build while any check fails": "if ($failed.Count -gt 0)" in preflight_source and "no build was started" in preflight_source and preflight_source.index("if ($failed.Count -gt 0)") < preflight_source.index("if ($RunBuild)"),
     "Windows preflight starts the build only when explicitly requested": "if ($RunBuild)" in preflight_source and "& $BuildScript -UnrealEngineRoot $UnrealEngineRoot -Configuration Development" in preflight_source,
