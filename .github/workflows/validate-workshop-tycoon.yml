@@ -47,6 +47,7 @@ jobs:
               "Content/Python/generate_starter_workshop.py",
               "Scripts/build_windows.ps1",
               "Scripts/validate_source_contracts.py",
+            "docs/RELEASE_OPERATIONS_CHECKLIST.md",
           ]
           missing = [p for p in required if not (root / p).is_file()]
           if missing:
