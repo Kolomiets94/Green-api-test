@@ -14,7 +14,7 @@
 
 Unreal Cloud documents a hosted workflow for Windows builds: connect a GitHub repository, select a supported engine version and Windows 64-bit platform, create a build preset, and download the resulting artifact. It can also report build checks back to GitHub.
 
-Official setup: https://docs.unrealcloud.io/
+Official setup: https://docs.unrealcloud.io/\n\nOfficial Fab listing confirming UE 5.4 support: https://www.fab.com/listings/a08f100f-3be4-4240-9f96-b086fe8f7339\n\nOfficial editor plugin docs: https://docs.unrealcloud.io/editor-plugin
 
 Official pricing currently lists:
 - Standard: USD $20 per seat/month.
@@ -22,7 +22,7 @@ Official pricing currently lists:
 - Additional compute: USD $0.08 per build minute; additional storage: USD $0.17/GB/month.
 - Prices exclude tax and may change.
 
-Before paying or connecting the repository, verify in the service's supported-engine-version selector that **Unreal Engine 5.4** is available. The public pricing page says a range of versions is supported but does not enumerate every version.
+**Compatibility is confirmed:** Unreal Cloud's official Fab listing explicitly includes UE 5.4, and its editor plugin documentation says UE 5.4+ is supported. Windows 64-bit is an available packaged-build target. This confirms the service is a viable technical match for this project's engine version.
 
 ### Setup sequence
 
@@ -65,4 +65,4 @@ A successful cloud job is only build evidence. It does not prove that the genera
 
 ## Decision
 
-**Recommended:** first check UE 5.4 availability in Unreal Cloud's engine selector and review its USD $20/month entry plan. Proceed only after the owner explicitly approves the cost and repository connection. If the owner wants zero spend, use the existing Windows machine after completing the MSVC installation instead.
+**Recommended:** the technical compatibility check is complete: UE 5.4 and Win64 are supported. The remaining gate is the owner's explicit approval of the USD $20/month Standard subscription and GitHub repository connection. No account has been created, no repository has been connected, and no paid build has been started. If the owner wants zero spend, use the existing Windows machine after completing the MSVC installation instead.
