@@ -68,20 +68,22 @@ A successful cloud job is only build evidence. It does not prove that the genera
 **Recommended:** the technical compatibility check is complete: UE 5.4 and Win64 are supported. The remaining gate is the owner's explicit approval of the USD $20/month Standard subscription and GitHub repository connection. No account has been created, no repository has been connected, and no paid build has been started. If the owner wants zero spend, use the existing Windows machine after completing the MSVC installation instead.
 
 
-## Zero-upfront-cost experiment: Google Cloud free trial
+## Zero-upfront-cost experiment: Microsoft Azure free account
 
-A possible no-upfront-payment route is the official Google Cloud Free Trial, **only if the project owner is eligible as a new customer**. Google currently advertises USD $300 in credits for 90 days. This is promotional credit, not a permanent free Windows VM. Compute Engine Windows Server images carry additional licensing charges, and VM, disk, network, and Windows licensing consumption must all fit inside the trial credit.
+The more promising temporary cloud option is the official Azure Free Account: Microsoft currently offers USD $200 credit for up to 30 days, and says the account is not charged unless the owner manually moves it to pay-as-you-go. The credit can be used to try services outside the monthly free list. This is a one-time promotional trial, not a permanent free build machine.
 
-Official terms: https://cloud.google.com/free/docs/free-cloud-features
-Windows VM licensing: https://cloud.google.com/compute/docs/instances/windows/creating-managing-windows-instances
+Official offer and billing safeguards: https://azure.microsoft.com/en-us/pricing/purchase-options/azure-account
 
 Safe experiment:
-1. Owner checks eligibility and accepts Google Cloud's own signup/identity/payment verification. Do not send identity or payment details in ChatGPT.
-2. Before creating a VM, estimate the total cost for a Windows Server VM with enough memory (target at least 8 vCPU / 32 GB RAM), a large persistent disk for UE 5.4 and build outputs, and Windows licensing. Confirm all charges are covered by trial credit and set budget alerts; budget alerts are notifications, not a hard spending cap.
-3. Create the VM only after confirming the estimate. Install UE 5.4, Visual Studio 2022 C++ build tools and Windows SDK; clone this repository; run `Scripts/build_windows.ps1`.
-4. Stop/delete the VM and disks after downloading the packaged build. Verify the billing page shows no charge beyond promotional credits.
+1. Owner checks eligibility for a new Azure free account and completes Microsoft's own phone/payment-method verification. Do not send identity or payment details in ChatGPT.
+2. Before creating a VM, estimate a Windows Server VM with enough memory (target at least 8 vCPU / 32 GB RAM), a large disk for UE 5.4 and build outputs, and any Windows licensing costs. Confirm the full estimate fits within the USD $200 credit and the trial's quotas/region capacity.
+3. Create the VM only if the estimate is covered by the trial credit. Keep the account in Free Account status; do not click upgrade to pay-as-you-go. Set cost alerts as an extra warning, not as a guaranteed spending cap.
+4. Install UE 5.4, Visual Studio 2022 C++ build tools and Windows SDK; clone this repository; run `Scripts/build_windows.ps1`.
+5. Download the packaged build, then stop and delete the VM and disks. Confirm the Azure portal shows no pay-as-you-go conversion.
 
-This route is **not guaranteed to be free for every user**: it depends on trial eligibility, quotas, region capacity, and the total compute/storage/license cost. It should be treated as a one-off experiment with a strict credit ceiling, not a permanent CI solution. Do not upgrade the billing account or attach paid resources unless the owner explicitly approves.
+This route is conditional: eligibility, quotas, Windows image availability, regional capacity, and actual VM/disk costs must be checked before launch. If the required VM cannot be provisioned under the trial account or the estimate exceeds $200, stop rather than upgrade or incur charges.
+
+**Important correction:** Google Cloud's current Free Trial account explicitly blocks creation of Windows Server VMs until billing is upgraded, so it is not a suitable no-charge route for this Windows build. See https://docs.cloud.google.com/free/docs/free-cloud-features.
 
 ## Truly no-new-account fallback
 
