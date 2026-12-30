@@ -1,6 +1,7 @@
 from pathlib import Path
 import ast
 import json
+import re
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "Source" / "WorkshopTycoon"
@@ -132,6 +133,48 @@ if failed_input:
 generator = ROOT / "Content" / "Python" / "generate_starter_workshop.py"
 generator_source = generator.read_text(encoding="utf-8")
 ast.parse(generator_source, filename=str(generator))
+
+# Keep the editor-generated repair targets and C++ job offers in sync.
+generator_tree = ast.parse(generator_source, filename=str(generator))
+repair_items_node = next(
+    (
+        node.value
+        for node in generator_tree.body
+        if isinstance(node, ast.Assign)
+        and any(isinstance(target, ast.Name) and target.id == "repair_items" for target in node.targets)
+    ),
+    None,
+)
+if repair_items_node is None:
+    raise SystemExit("Starter generator is missing the repair_items definition")
+try:
+    generated_repair_items = ast.literal_eval(repair_items_node)
+except (ValueError, TypeError) as exc:
+    raise SystemExit("Starter generator repair_items must remain a literal list: " + str(exc))
+generated_repair_ids = [record[0] for record in generated_repair_items if isinstance(record, (tuple, list)) and len(record) == 4]
+if len(generated_repair_ids) != len(generated_repair_items):
+    raise SystemExit("Every generated repair item must have a four-field record")
+job_offer_ids = re.findall(r'FName\\(TEXT\\("([^"]+)"\\)\\)', job_board)
+configured_offer_ids = [
+    item_id for item_id in job_offer_ids
+    if item_id in set(generated_repair_ids)
+]
+generator_faults_match = re.search(r"fault_descriptions\\s*=\\s*\\{([^}]+)\\}", generator_source, re.DOTALL)
+fault_ids = set(re.findall(r'"([^"]+)"\\s*:', generator_faults_match.group(1))) if generator_faults_match else set()
+target_contract_checks = {
+    "generated repair item IDs are unique": len(generated_repair_ids) == len(set(generated_repair_ids)),
+    "every generated repair target has exactly one job offer": (
+        set(configured_offer_ids) == set(generated_repair_ids)
+        and len(configured_offer_ids) == len(generated_repair_ids)
+    ),
+    "every generated repair target has a distinct fault description": fault_ids == set(generated_repair_ids),
+}
+failed_target_contracts = [name for name, passed in target_contract_checks.items() if not passed]
+for name, passed in target_contract_checks.items():
+    print(f"{'PASS' if passed else 'FAIL'}: {name}")
+if failed_target_contracts:
+    raise SystemExit("Repair target/job offer contract checks failed: " + "; ".join(failed_target_contracts))
+
 # Validate blockout placement using the basic-shape mesh dimensions (100 cm per axis).
 workbench_top_z = 105.0 + 50.0 * 0.18
 workbench_half_x = 50.0 * 7.2
