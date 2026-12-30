@@ -66,3 +66,23 @@ A successful cloud job is only build evidence. It does not prove that the genera
 ## Decision
 
 **Recommended:** the technical compatibility check is complete: UE 5.4 and Win64 are supported. The remaining gate is the owner's explicit approval of the USD $20/month Standard subscription and GitHub repository connection. No account has been created, no repository has been connected, and no paid build has been started. If the owner wants zero spend, use the existing Windows machine after completing the MSVC installation instead.
+
+
+## Zero-upfront-cost experiment: Google Cloud free trial
+
+A possible no-upfront-payment route is the official Google Cloud Free Trial, **only if the project owner is eligible as a new customer**. Google currently advertises USD $300 in credits for 90 days. This is promotional credit, not a permanent free Windows VM. Compute Engine Windows Server images carry additional licensing charges, and VM, disk, network, and Windows licensing consumption must all fit inside the trial credit.
+
+Official terms: https://cloud.google.com/free/docs/free-cloud-features
+Windows VM licensing: https://cloud.google.com/compute/docs/instances/windows/creating-managing-windows-instances
+
+Safe experiment:
+1. Owner checks eligibility and accepts Google Cloud's own signup/identity/payment verification. Do not send identity or payment details in ChatGPT.
+2. Before creating a VM, estimate the total cost for a Windows Server VM with enough memory (target at least 8 vCPU / 32 GB RAM), a large persistent disk for UE 5.4 and build outputs, and Windows licensing. Confirm all charges are covered by trial credit and set budget alerts; budget alerts are notifications, not a hard spending cap.
+3. Create the VM only after confirming the estimate. Install UE 5.4, Visual Studio 2022 C++ build tools and Windows SDK; clone this repository; run `Scripts/build_windows.ps1`.
+4. Stop/delete the VM and disks after downloading the packaged build. Verify the billing page shows no charge beyond promotional credits.
+
+This route is **not guaranteed to be free for every user**: it depends on trial eligibility, quotas, region capacity, and the total compute/storage/license cost. It should be treated as a one-off experiment with a strict credit ceiling, not a permanent CI solution. Do not upgrade the billing account or attach paid resources unless the owner explicitly approves.
+
+## Truly no-new-account fallback
+
+Use an existing Windows PC that already has UE 5.4 installed, or a trusted volunteer's Windows build machine. The project already contains a PowerShell build script. This avoids cloud charges, but requires the machine to have UE 5.4, MSVC v143 x64/x86 tools, and a Windows SDK. GitHub-hosted Windows runners are not a practical substitute for this UE build: the engine install/source build and packaging storage requirements exceed what should be assumed from a small default runner.
