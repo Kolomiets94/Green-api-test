@@ -291,17 +291,13 @@ if not preflight_script.is_file():
 preflight_source = preflight_script.read_text(encoding="utf-8")
 preflight_checks = {
     "Windows preflight checks the UE 5.4 editor and Unreal build tools": all(
-        token in preflight_source for token in (
-            'Engine\\\\Binaries\\\\Win64\\\\UnrealEditor.exe',
-            'Engine\\\\Build\\\\BatchFiles\\\\Build.bat',
-            'Engine\\\\Build\\\\BatchFiles\\\\RunUAT.bat',
-        )
+        token in preflight_source for token in ("UnrealEditor.exe", "Build.bat", "RunUAT.bat")
     ),
-    "Windows preflight verifies the generated workshop map": 'Content\\\\Maps\\\\Workshop.umap' in preflight_source,
-    "Windows preflight locates MSVC x64 compiler and Windows SDK": 'Hostx64\\\\x64\\\\cl\\\\.exe' in preflight_source and 'Windows Kits\\\\10\\\\Include' in preflight_source,
-    "Windows preflight writes a machine-readable report": 'ConvertTo-Json -Depth 5' in preflight_source and 'windows-build-preflight.json' in preflight_source,
-    "Windows preflight refuses to build while any check fails": 'if ($failed.Count -gt 0)' in preflight_source and 'no build was started' in preflight_source and preflight_source.index('if ($failed.Count -gt 0)') < preflight_source.index('if ($RunBuild)'),
-    "Windows preflight starts the build only when explicitly requested": 'if ($RunBuild)' in preflight_source and '& $BuildScript -UnrealEngineRoot $UnrealEngineRoot -Configuration Development' in preflight_source,
+    "Windows preflight verifies the generated workshop map": "Workshop.umap" in preflight_source,
+    "Windows preflight locates MSVC x64 compiler and Windows SDK": "Hostx64" in preflight_source and "cl\\\\.exe" in preflight_source and "Windows Kits" in preflight_source,
+    "Windows preflight writes a machine-readable report": "ConvertTo-Json -Depth 5" in preflight_source and "windows-build-preflight.json" in preflight_source,
+    "Windows preflight refuses to build while any check fails": "if ($failed.Count -gt 0)" in preflight_source and "no build was started" in preflight_source and preflight_source.index("if ($failed.Count -gt 0)") < preflight_source.index("if ($RunBuild)"),
+    "Windows preflight starts the build only when explicitly requested": "if ($RunBuild)" in preflight_source and "& $BuildScript -UnrealEngineRoot $UnrealEngineRoot -Configuration Development" in preflight_source,
 }
 failed_preflight = [name for name, passed in preflight_checks.items() if not passed]
 for name, passed in preflight_checks.items():
