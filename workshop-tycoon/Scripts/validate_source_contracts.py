@@ -307,3 +307,40 @@ descriptor = json.loads(project.read_text(encoding="utf-8"))
 assert descriptor.get("EngineAssociation") == "5.4"
 assert any(module.get("Name") == "WorkshopTycoon" for module in descriptor.get("Modules", []))
 print(f"PASS: Unreal project descriptor ({len(checks)} source contracts)")
+
+# Cross-check the Unreal module descriptor, module rules, editor tooling, and map pipeline.
+module_rules = ROOT / "Source" / "WorkshopTycoon" / "WorkshopTycoon.Build.cs"
+if not module_rules.is_file():
+    raise SystemExit("Missing Unreal module rules: " + str(module_rules))
+module_rules_source = module_rules.read_text(encoding="utf-8")
+module_checks = {
+    "module rules declare the WorkshopTycoon module": "public class WorkshopTycoon : ModuleRules" in module_rules_source,
+    "module rules include required Unreal runtime dependencies": all(
+        '"' + dependency + '"' in module_rules_source
+        for dependency in ("Core", "CoreUObject", "Engine", "InputCore", "EnhancedInput", "UMG")
+    ),
+    "module rules include Slate dependencies used by native UI": '"Slate"' in module_rules_source and '"SlateCore"' in module_rules_source,
+    "project descriptor enables the Python editor script plugin": any(
+        plugin.get("Name") == "PythonScriptPlugin" and plugin.get("Enabled") is True
+        for plugin in descriptor.get("Plugins", [])
+    ),
+    "project descriptor enables editor scripting utilities": any(
+        plugin.get("Name") == "EditorScriptingUtilities" and plugin.get("Enabled") is True
+        for plugin in descriptor.get("Plugins", [])
+    ),
+    "project descriptor and editor target agree on the runtime module": any(
+        module.get("Name") == "WorkshopTycoon" and module.get("Type") == "Runtime"
+        for module in descriptor.get("Modules", [])
+    ) and 'ExtraModuleNames.Add("WorkshopTycoon");' in editor_target_source,
+    "map generator output matches both configured startup maps": 'LEVEL_PATH = "/Game/Maps/Workshop"' in generator_source
+        and "EditorStartupMap=/Game/Maps/Workshop" in engine_source
+        and "GameDefaultMap=/Game/Maps/Workshop" in engine_source,
+    "packaging preflight checks the exact generated workshop map asset path": 'Content\\\\Maps\\\\Workshop.umap' in build_script_source
+        and 'LEVEL_PATH = "/Game/Maps/Workshop"' in generator_source,
+}
+failed_module = [name for name, passed in module_checks.items() if not passed]
+for name, passed in module_checks.items():
+    print(f"{'PASS' if passed else 'FAIL'}: {name}")
+if failed_module:
+    raise SystemExit("Unreal module and map pipeline checks failed: " + "; ".join(failed_module))
+print(f"PASS: Unreal module and map pipeline ({len(module_checks)} contracts)")
