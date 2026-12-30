@@ -5,7 +5,8 @@
 ## Current verified state
 
 - Project target: Unreal Engine 5.4, Win64.
-- The repository contains `Scripts/build_windows.ps1`, which preflights the engine, editor, generated workshop map and build tools, then compiles the Editor target and packages Win64 with UAT.
+- The repository contains `Scripts/check_windows_build_environment.ps1`, which checks UE 5.4, MSVC x64, Windows SDK, the generated map and available disk space; it writes a JSON preflight report and can optionally start the build.
+- `Scripts/build_windows.ps1` then compiles the Editor target and packages Win64 with UAT.
 - The starter map generator is an Unreal Editor Python script. It has not yet been executed in an actual UE 5.4 editor.
 - GitHub Actions currently validates source contracts and Python syntax only. It does not compile Unreal C++ or cook/package the game.
 - The latest static validation run passed, but that is not a game build.
@@ -54,7 +55,9 @@ Official references:
 Use an existing Windows machine that already has UE 5.4 installed, or finish installing the missing MSVC v143 x64/x86 C++ tools on the developer's current machine. Then run:
 
 ```powershell
-.\Scripts\build_windows.ps1 -UnrealEngineRoot "C:\Program Files\Epic Games\UE_5.4" -Configuration Development
+.\Scripts\check_windows_build_environment.ps1 -UnrealEngineRoot "C:\Program Files\Epic Games\UE_5.4"
+# If every check passes, run the actual compile/package step:
+.\Scripts\check_windows_build_environment.ps1 -UnrealEngineRoot "C:\Program Files\Epic Games\UE_5.4" -RunBuild
 ```
 
 This fallback avoids a cloud subscription, but it does require access to that Windows machine and a working UE 5.4 installation.
