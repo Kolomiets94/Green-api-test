@@ -531,7 +531,7 @@ void AWorkshopRepairableItem::UpdateVisualState()
     {
         ItemMesh->SetCollisionResponseToChannel(
             ECC_Visibility,
-            bHasActiveJob && Stage == 1 ? ECR_Ignore : ECR_Block);
+            bHasActiveJob && Stage == 1 && FastenerMask != 0x0F ? ECR_Ignore : ECR_Block);
     }
 
     if (!bIsPlayingReplacementAnimation)
