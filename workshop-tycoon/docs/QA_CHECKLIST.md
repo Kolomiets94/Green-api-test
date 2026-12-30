@@ -90,13 +90,12 @@ This checklist is for the first Unreal Engine 5.4 editor integration pass. It is
 
 ## Multiple repair targets and sequential orders
 
-- [ ] Confirm the starter workshop contains three distinct repair targets: Toolbox, Radio, and Desk Lamp.
-- [ ] Confirm all three repair targets sit fully on the workbench tabletop without hanging over either edge or intersecting one another.
-- [ ] Confirm each repair target body rests on the tabletop without a visible floating gap; verify the radio antenna meets the body and the desk-lamp base and shade visually connect to the table and arm.
+- [ ] Confirm the starter workshop contains six distinct repair targets: Toolbox, Radio, Desk Lamp, Coffee Maker, Game Controller, and Desk Fan.
+- [ ] Confirm all six repair targets sit fully on the workbench tabletop without hanging over either edge or intersecting one another.
+- [ ] Confirm each repair target body rests on the tabletop without a visible floating gap; verify the radio antenna meets the body, the desk-lamp base and shade connect to the table and arm, the coffee-maker handle/spout/carafe are attached, the controller buttons and thumbsticks are visible, and the desk-fan stand and guard connect to the base.
 - [ ] Accept the Toolbox order; confirm only the Toolbox accepts repair interactions and the Radio and Desk Lamp remain unavailable.
-- [ ] Complete the Toolbox order; confirm the job board offers the Radio next and the Toolbox remains visibly repaired.
-- [ ] Complete the Radio order; confirm the job board offers the Desk Lamp next and previously repaired targets remain repaired.
-- [ ] Complete the Desk Lamp order; confirm the board offers starting another order round instead of ending the job loop.
+- [ ] Complete orders in sequence for all six targets; confirm the job board offers each remaining target once and previously repaired targets remain visibly repaired.
+- [ ] Complete the Desk Fan order; confirm the board offers starting another order round instead of ending the job loop.
 - [ ] Interact with the board after all three targets are completed; confirm the next round starts with the Toolbox and all three targets return to their damaged, repairable state.
 - [ ] Complete an order in the second round; confirm its payout, upgrade bonuses, and repaired visual state work exactly as in the first round.
 - [ ] Save and reload during a later round; confirm the active order and current round's completed target IDs persist, and the next offer remains correct.
