@@ -154,10 +154,10 @@ except (ValueError, TypeError) as exc:
 generated_repair_ids = [record[0] for record in generated_repair_items if isinstance(record, (tuple, list)) and len(record) == 4]
 if len(generated_repair_ids) != len(generated_repair_items):
     raise SystemExit("Every generated repair item must have a four-field record")
-job_offer_ids = re.findall(r'FName\\(TEXT\\("([^"]+)"\\)\\)', job_board)
+job_offer_ids = re.findall(r'FName\(TEXT\("([^"]+)"\)\)', job_board)
 configured_offer_ids = job_offer_ids
-generator_faults_match = re.search(r"fault_descriptions\\s*=\\s*\\{([^}]+)\\}", generator_source, re.DOTALL)
-fault_ids = set(re.findall(r'"([^"]+)"\\s*:', generator_faults_match.group(1))) if generator_faults_match else set()
+generator_faults_match = re.search(r"fault_descriptions\s*=\s*\{([^}]+)\}", generator_source, re.DOTALL)
+fault_ids = set(re.findall(r'"([^"]+)"\s*:', generator_faults_match.group(1))) if generator_faults_match else set()
 target_contract_checks = {
     "generated repair item IDs are unique": len(generated_repair_ids) == len(set(generated_repair_ids)),
     "every generated repair target has exactly one job offer": (
