@@ -203,6 +203,7 @@ service_points_reachable = (
 
 generator_checks = {
     "starter level creates the configured workshop map": 'LEVEL_PATH = "/Game/Maps/Workshop"' in generator_source and "EditorLevelLibrary.new_level(LEVEL_PATH)" in generator_source,
+    "generated workshop map path matches the Windows packaging preflight": 'LEVEL_PATH = "/Game/Maps/Workshop"' in generator_source and 'Content\\\\Maps\\\\Workshop.umap' in build_script_source and "save_current_level()" in generator_source and "Could not save generated level" in generator_source,
     "starter level spawns six individually identified repair targets": all(token in generator_source for token in ('("Toolbox", "Customer_Toolbox"', '("Radio", "Vintage_Radio"', '("DeskLamp", "Desk_Lamp"', '("CoffeeMaker", "Customer_Coffee_Maker"', '("GameController", "Game_Controller"', '("DeskFan", "Desk_Fan"', 'set_editor_property("repair_item_id", item_id)')),
     "six repair targets fit the expanded workbench": all(token in generator_source for token in ('("Toolbox", "Customer_Toolbox", -250, 160)', '("Radio", "Vintage_Radio", -150, 160)', '("DeskLamp", "Desk_Lamp", -50, 160)', '("CoffeeMaker", "Customer_Coffee_Maker", 50, 160)', '("GameController", "Game_Controller", 150, 160)', '("DeskFan", "Desk_Fan", 250, 160)')) and "unreal.Vector(7.2, 1.4, 0.18)" in generator_source,
     "repair target bodies sit on the tabletop and remain separated": repair_targets_rest_on_table and repair_targets_fit_table and repair_targets_do_not_overlap and "unreal.Vector(x_offset, bench_y, 136.5)" in generator_source,
