@@ -1,0 +1,64 @@
+name: Windows runner diagnostic
+
+on:
+  push:
+    paths:
+      - ".github/workflows/windows-runner-diagnostic.yml"
+      - "workshop-tycoon/WorkshopTycoon.uproject"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  diagnose:
+    runs-on: windows-2022
+    timeout-minutes: 10
+    steps:
+      - name: Check out project
+        uses: actions/checkout@v4
+
+      - name: Inspect hosted Windows environment
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          "## Hosted Windows runner" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
+          "OS: $([Environment]::OSVersion.VersionString)" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
+          "Runner image: $env:ImageOS / $env:ImageVersion" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
+
+          $drive = Get-PSDrive -Name C
+          $freeGb = [math]::Round($drive.Free / 1GB, 1)
+          "Free C: space: $freeGb GB" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
+
+          $engineCandidates = @(
+            "C:\Program Files\Epic Games\UE_5.4",
+            "C:\UnrealEngine",
+            "D:\UnrealEngine"
+          )
+          $engineFound = $false
+          foreach ($candidate in $engineCandidates) {
+            if (Test-Path (Join-Path $candidate "Engine\Binaries\Win64\UnrealEditor.exe")) {
+              "Unreal Editor found: $candidate" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
+              $engineFound = $true
+            }
+          }
+          if (-not $engineFound) {
+            "Unreal Editor 5.4: NOT INSTALLED" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
+          }
+
+          $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+          if (Test-Path $vswhere) {
+            $vs = & $vswhere -latest -products * -property installationPath
+            "Visual Studio: $vs" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
+          } else {
+            "Visual Studio Installer: not found" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
+          }
+
+          $compiler = Get-Command cl.exe -ErrorAction SilentlyContinue
+          "MSVC compiler available: $([bool]$compiler)" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
+
+          if ($engineFound -and $compiler -and $freeGb -ge 50) {
+            "Preflight: potentially suitable for UE build" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
+          } else {
+            "Preflight: not suitable for UE build without additional engine/toolchain provisioning" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
+          }
