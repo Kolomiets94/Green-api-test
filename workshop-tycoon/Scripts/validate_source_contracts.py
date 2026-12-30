@@ -336,7 +336,6 @@ module_checks = {
         and "EditorStartupMap=/Game/Maps/Workshop" in engine_source
         and "GameDefaultMap=/Game/Maps/Workshop" in engine_source,
     "packaging preflight checks the exact generated workshop map asset path": "Workshop.umap" in build_script_source and "Content" in build_script_source and 'LEVEL_PATH = "/Game/Maps/Workshop"' in generator_source,
-        and 'LEVEL_PATH = "/Game/Maps/Workshop"' in generator_source,
 }
 failed_module = [name for name, passed in module_checks.items() if not passed]
 for name, passed in module_checks.items():
