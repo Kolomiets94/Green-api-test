@@ -48,10 +48,19 @@ jobs:
               "Scripts/build_windows.ps1",
               "Scripts/generate_workshop_map.ps1",
               "Scripts/validate_source_contracts.py",
-            "docs/RELEASE_OPERATIONS_CHECKLIST.md",
+              ".mcp.json",
+              "docs/FIRECRAWL_MCP.md",
+              "docs/RELEASE_OPERATIONS_CHECKLIST.md",
           ]
           missing = [p for p in required if not (root / p).is_file()]
           if missing:
               raise SystemExit("Missing required files: " + ", ".join(missing))
-          print(f"Required project files present: {len(required)}")
+          mcp_config = json.loads((root / ".mcp.json").read_text(encoding="utf-8"))
+          firecrawl = mcp_config.get("mcpServers", {}).get("firecrawl", {})
+          expected_tools = {"firecrawl_search", "firecrawl_scrape", "firecrawl_parse"}
+          if firecrawl.get("type") != "http" or firecrawl.get("url") != "https://mcp.firecrawl.dev/v2/mcp":
+              raise SystemExit("Firecrawl MCP endpoint configuration is invalid")
+          if set(firecrawl.get("tools", [])) != expected_tools:
+              raise SystemExit("Firecrawl MCP tool allowlist does not match the keyless tier")
+          print(f"Required project files present: {len(required)}; Firecrawl MCP config valid")
           PY
