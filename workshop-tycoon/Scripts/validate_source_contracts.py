@@ -440,6 +440,24 @@ if failed_module:
     raise SystemExit("Unreal module and map pipeline checks failed: " + "; ".join(failed_module))
 print(f"PASS: Unreal module and map pipeline ({len(module_checks)} contracts)")
 
+generator_folder_checks = {
+    "map generator creates /Game/Maps before creating the level": (
+        'map_directory = "/Game/Maps"' in generator_source
+        and "EditorAssetLibrary.does_directory_exist(map_directory)" in generator_source
+        and "EditorAssetLibrary.make_directory(map_directory)" in generator_source
+    ),
+    "mocked generator test covers map-folder creation": (
+        "class EditorAssetLibrary:" in (ROOT / "Scripts" / "test_map_generator_mock.py").read_text(encoding="utf-8")
+        and 'assert EditorAssetLibrary.directories == {"/Game/Maps"}' in (ROOT / "Scripts" / "test_map_generator_mock.py").read_text(encoding="utf-8")
+    ),
+}
+failed_generator_folder = [name for name, passed in generator_folder_checks.items() if not passed]
+for name, passed in generator_folder_checks.items():
+    print("{}: {}".format("PASS" if passed else "FAIL", name))
+if failed_generator_folder:
+    raise SystemExit("Map generator folder checks failed: " + "; ".join(failed_generator_folder))
+print(f"PASS: map generator folder preparation ({len(generator_folder_checks)} contracts)")
+
 map_wrapper = ROOT / "Scripts" / "generate_workshop_map.ps1"
 if not map_wrapper.is_file():
     raise SystemExit("Missing unattended Unreal map generation wrapper: " + str(map_wrapper))
