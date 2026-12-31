@@ -8,6 +8,17 @@
         "firecrawl_scrape",
         "firecrawl_parse"
       ]
+    },
+    "buildpixel": {
+      "type": "stdio",
+      "command": "npx",
+      "args": [
+        "-y",
+        "@streampixel/cli",
+        "mcp",
+        "--tools",
+        "account,build"
+      ]
     }
   }
 }
