@@ -39,7 +39,18 @@ if (Test-Path $buildVersionPath) {
 Add-Check "Unreal Engine version is exactly 5.4" $engineVersionValid $engineVersionDetail
 Add-Check "Unreal Build.bat" (Test-Path (Join-Path $UnrealEngineRoot "Engine\Build\BatchFiles\Build.bat")) "Engine build tool"
 Add-Check "Unreal RunUAT.bat" (Test-Path (Join-Path $UnrealEngineRoot "Engine\Build\BatchFiles\RunUAT.bat")) "Packaging tool"
-Add-Check "Generated workshop map" (Test-Path (Join-Path $ProjectRoot "Content\Maps\Workshop.umap")) "Run the Editor Python generator if missing"
+$workshopMap = Join-Path $ProjectRoot "Content\Maps\Workshop.umap"
+$mapGenerator = Join-Path $PSScriptRoot "generate_workshop_map.ps1"
+$mapPython = Join-Path $ProjectRoot "Content\Python\generate_starter_workshop.py"
+$mapPipelineReady = (Test-Path $workshopMap) -or ((Test-Path $mapGenerator) -and (Test-Path $mapPython))
+$mapPipelineDetail = if (Test-Path $workshopMap) {
+    "Generated Workshop.umap is present"
+} elseif ($mapPipelineReady) {
+    "Map is absent; build_windows.ps1 will compile the editor module, then generate it before packaging"
+} else {
+    "Workshop.umap and its generation scripts are missing"
+}
+Add-Check "Workshop map or generation pipeline" $mapPipelineReady $mapPipelineDetail
 
 $compilerPaths = @()
 if (Test-Path $VsWhere) {
