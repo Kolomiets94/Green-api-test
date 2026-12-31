@@ -282,7 +282,7 @@ print("NOTE: mock execution does not replace Unreal Editor or a real .umap build
 sys.modules["unreal"] = fake
 EditorAssetLibrary.directories = set()
 EditorAssetLibrary.fail_make_directory = True
-EditorLevelLibrary.level_path = None
+LevelEditorSubsystem.level_path = None
 try:
     runpy.run_path(str(GENERATOR), run_name="__main__")
 except RuntimeError as exc:
