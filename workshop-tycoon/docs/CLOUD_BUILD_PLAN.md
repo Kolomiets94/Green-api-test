@@ -28,6 +28,16 @@ Run: https://github.com/Kolomiets94/Green-api-test/actions/runs/52925198893
 
 The diagnostic itself completed successfully; this means the environment inspection script ran, **not** that Unreal was built. The runner has enough reported free disk space for some tasks, but it does not have the engine or a usable MSVC compiler in its current environment. No engine download or installation was attempted. Therefore the standard free hosted runner is not presently a build solution.
 
+## Unreal Engine container route evaluated
+
+Epic's official container documentation confirms that prebuilt development images include the Unreal Editor and build tools, but the official development images currently provided are Linux images (`dev` and `dev-slim`). Epic's documented known limitations explicitly state that Windows development images are not included because of technical and legal limitations.
+
+Official references:
+- https://dev.epicgames.com/documentation/unreal-engine/overview-of-containers-in-unreal-engine
+- https://dev.epicgames.com/documentation/en-us/unreal-engine/known-limitations-of-containers-in-unreal-engine
+
+**Decision for this project:** the Linux development image is not a drop-in route to the required Win64 package. It could be explored later for a Linux build or some cross-platform source checks, but it does not supply the Windows editor/toolchain required by the existing Win64 packaging script. I will not quietly change the release target to Linux or claim a Linux container can produce the Windows build.
+
 ## Recommended route: hosted Unreal build service
 
 Unreal Cloud documents a hosted workflow for Windows builds: connect a GitHub repository, select a supported engine version and Windows 64-bit platform, create a build preset, and download the resulting artifact. It can also report build checks back to GitHub.
