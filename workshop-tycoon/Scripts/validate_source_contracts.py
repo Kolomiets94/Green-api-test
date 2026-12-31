@@ -456,7 +456,7 @@ economy_checks = {
     ),
     "current-format active orders without item IDs are rejected": (
         "SaveObject->SaveVersion == 0" in economy_source
-        and "Current-format active order without an item ID" in economy_source
+        and "Discarding current-format workshop order with a missing repair item ID." in economy_source
         and 'ActiveJobItemId = FName(TEXT("Toolbox"))' in economy_source
     ),
     "loaded fastener masks are range-checked before restoration": (
