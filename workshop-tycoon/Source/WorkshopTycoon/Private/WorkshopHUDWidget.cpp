@@ -165,7 +165,7 @@ void UWorkshopHUDWidget::NativeTick(const FGeometry& MyGeometry, float InDeltaTi
         const int32 ToolLevel = Economy->GetUpgradeLevel(EWorkshopUpgradeType::ToolQuality);
         const int32 ExpansionLevel = Economy->GetUpgradeLevel(EWorkshopUpgradeType::WorkshopExpansion);
         UpgradeText->SetText(FText::FromString(FString::Printf(
-            TEXT("TOOL KIT  Lv. %d/3  |  +%d%% order reward\\nEXPANSION BONUS  Lv. %d/3  |  +$%d per order"),
+            TEXT("TOOL KIT  Lv. %d/3  |  +%d%% order reward\nEXPANSION BONUS  Lv. %d/3  |  +$%d per order"),
             ToolLevel,
             ToolLevel * 15,
             ExpansionLevel,
