@@ -253,8 +253,8 @@ def build():
                 unreal.Vector(0.28, 0.28, 0.055), CYLINDER
             )
             spawn_decoration(
-                "DeskLamp_Arm", unreal.Vector(x_offset, bench_y, 157.5),
-                unreal.Vector(0.045, 0.045, 0.28), CYLINDER,
+                "DeskLamp_Arm", unreal.Vector(x_offset, bench_y, 140.5),
+                unreal.Vector(0.045, 0.045, 0.42), CYLINDER,
                 unreal.Rotator(0, 0, -18)
             )
             spawn_decoration(
@@ -265,7 +265,7 @@ def build():
         elif item_id == "CoffeeMaker":
             spawn_decoration("CoffeeMaker_Handle", unreal.Vector(x_offset + 22, bench_y - 3, 145), unreal.Vector(0.035, 0.12, 0.11), CYLINDER, unreal.Rotator(0, 0, 90))
             spawn_decoration("CoffeeMaker_Spout", unreal.Vector(x_offset - 18, bench_y - 28, 144), unreal.Vector(0.035, 0.035, 0.12), CYLINDER)
-            spawn_decoration("CoffeeMaker_Carafe", unreal.Vector(x_offset, bench_y - 8, 118), unreal.Vector(0.16, 0.12, 0.12), CYLINDER)
+            spawn_decoration("CoffeeMaker_Carafe", unreal.Vector(x_offset, bench_y - 26, 118), unreal.Vector(0.16, 0.12, 0.12), CYLINDER)
         elif item_id == "GameController":
             for side in (-1, 1):
                 spawn_decoration("Controller_Thumbstick", unreal.Vector(x_offset + side * 22, bench_y - 25, 143), unreal.Vector(0.055, 0.055, 0.045), CYLINDER)
@@ -273,7 +273,7 @@ def build():
         elif item_id == "DeskFan":
             spawn_decoration("DeskFan_Base", unreal.Vector(x_offset, bench_y, 116.75), unreal.Vector(0.22, 0.22, 0.055), CYLINDER)
             spawn_decoration("DeskFan_Stand", unreal.Vector(x_offset, bench_y, 149), unreal.Vector(0.045, 0.045, 0.22), CYLINDER)
-            spawn_decoration("DeskFan_Guard", unreal.Vector(x_offset, bench_y - 4, 165), unreal.Vector(0.18, 0.035, 0.18), CYLINDER, unreal.Rotator(90, 0, 0))
+            spawn_decoration("DeskFan_Guard", unreal.Vector(x_offset, bench_y - 26, 165), unreal.Vector(0.18, 0.035, 0.18), CYLINDER, unreal.Rotator(90, 0, 0))
 
     # Practical workshop lighting: soft ambient fill plus focused overhead light.
     spawn_light(
