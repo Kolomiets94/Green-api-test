@@ -34,6 +34,7 @@ jobs:
       - name: Check required project source files
         run: |
           python - <<'PY'
+          import json
           from pathlib import Path
           root = Path("workshop-tycoon")
           required = [
