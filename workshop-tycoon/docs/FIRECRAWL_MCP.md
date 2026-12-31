@@ -60,7 +60,12 @@ The same workspace `.mcp.json` also declares the official Buildpixel/Streampixel
 }
 ```
 
-This server exposes account/build operations to a compatible coding agent. It requires Node.js 20.3 or later and a Buildpixel account. The first sign-in is owner-controlled: run `npx @streampixel/cli login` in a terminal and approve the browser consent page. Do not send credentials to an assistant.
+This server exposes account/build operations to a compatible coding agent. It requires Node.js 20.3 or later and a Buildpixel account. The first sign-in is owner-controlled. The current Buildpixel instructions specify Node.js 20.3 or later, then:
+```powershell
+npx @streampixel/cli login
+npx @streampixel/cli whoami --json --for buildpixel
+```
+Sign in with the Buildpixel account and approve the browser consent page. The CLI's sign-in page may carry the Streampixel name; one account covers both services. Do not send credentials or verification codes to an assistant.
 
 The CLI can set up a Buildpixel project, start/follow builds, inspect logs, and download completed packages. Build setup needs an owner sign-in and GitHub App access. The CLI's `build setup` writes `streampixel.json` next to the `.uproject`; that file does not exist in this repository yet, so no Buildpixel project is connected or build is running.
 
