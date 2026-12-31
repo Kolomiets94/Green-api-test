@@ -224,7 +224,7 @@ def build():
         if item_id == "Toolbox":
             for side in (-1, 1):
                 spawn_decoration(
-                    "Toolbox_Latch", unreal.Vector(x_offset + side * 12, bench_y - 55, 136.5),
+                    "Toolbox_Latch", unreal.Vector(x_offset + side * 12, bench_y - 25, 136.5),
                     unreal.Vector(0.035, 0.035, 0.11), CYLINDER,
                     unreal.Rotator(0, 0, 90)
                 )
@@ -235,11 +235,11 @@ def build():
         elif item_id == "Radio":
             for side in (-1, 1):
                 spawn_decoration(
-                    "Radio_Tuning_Knob", unreal.Vector(x_offset + side * 13, bench_y - 55, 136.5),
+                    "Radio_Tuning_Knob", unreal.Vector(x_offset + side * 13, bench_y - 25, 136.5),
                     unreal.Vector(0.075, 0.075, 0.075), SPHERE
                 )
             spawn_decoration(
-                "Radio_Display", unreal.Vector(x_offset, bench_y - 56, 142.5),
+                "Radio_Display", unreal.Vector(x_offset, bench_y - 23.8, 142.5),
                 unreal.Vector(0.18, 0.018, 0.055), CUBE
             )
             spawn_decoration(
