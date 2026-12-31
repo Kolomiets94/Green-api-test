@@ -46,6 +46,7 @@ jobs:
               "Source/WorkshopTycoon/Private/WorkshopRepairableItem.cpp",
               "Content/Python/generate_starter_workshop.py",
               "Scripts/build_windows.ps1",
+              "Scripts/generate_workshop_map.ps1",
               "Scripts/validate_source_contracts.py",
             "docs/RELEASE_OPERATIONS_CHECKLIST.md",
           ]
