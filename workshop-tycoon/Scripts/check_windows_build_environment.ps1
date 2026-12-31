@@ -23,6 +23,19 @@ function Add-Check {
 
 $script:Checks = @()
 Add-Check "Project descriptor" (Test-Path $ProjectFile) $ProjectFile
+$projectDescriptor = $null
+$projectDescriptorValid = $false
+$projectDescriptorDetail = "Project descriptor was not found"
+if (Test-Path -LiteralPath $ProjectFile -PathType Leaf) {
+    try {
+        $projectDescriptor = Get-Content -LiteralPath $ProjectFile -Raw | ConvertFrom-Json
+        $projectDescriptorValid = ($projectDescriptor.EngineAssociation -eq "5.4")
+        $projectDescriptorDetail = "EngineAssociation: $($projectDescriptor.EngineAssociation)"
+    } catch {
+        $projectDescriptorDetail = "Could not parse WorkshopTycoon.uproject: $($_.Exception.Message)"
+    }
+}
+Add-Check "Project descriptor is valid JSON and targets UE 5.4" $projectDescriptorValid $projectDescriptorDetail
 Add-Check "UE 5.4 editor" (Test-Path (Join-Path $UnrealEngineRoot "Engine\Binaries\Win64\UnrealEditor.exe")) $UnrealEngineRoot
 $buildVersionPath = Join-Path $UnrealEngineRoot "Engine\Build\Build.version"
 $engineVersionValid = $false
@@ -44,7 +57,10 @@ $mapGenerator = Join-Path $PSScriptRoot "generate_workshop_map.ps1"
 $mapPython = Join-Path $ProjectRoot "Content\Python\generate_starter_workshop.py"
 $mapExists = Test-Path -LiteralPath $workshopMap -PathType Leaf
 $mapScriptsExist = (Test-Path -LiteralPath $mapGenerator -PathType Leaf) -and (Test-Path -LiteralPath $mapPython -PathType Leaf)
-$enabledPlugins = @($projectDescriptor.Plugins | Where-Object { $_.Enabled } | ForEach-Object { $_.Name })
+$enabledPlugins = @()
+if ($projectDescriptor) {
+    $enabledPlugins = @($projectDescriptor.Plugins | Where-Object { $_.Enabled } | ForEach-Object { $_.Name })
+}
 $requiredMapPlugins = @("PythonScriptPlugin", "EditorScriptingUtilities")
 $missingMapPlugins = @($requiredMapPlugins | Where-Object { $_ -notin $enabledPlugins })
 $mapPluginsReady = $mapExists -or ($missingMapPlugins.Count -eq 0)
