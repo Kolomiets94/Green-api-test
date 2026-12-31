@@ -270,6 +270,7 @@ print(
 print("NOTE: mock execution does not replace Unreal Editor or a real .umap build.")
 
 # Verify that a failed Content Browser directory creation aborts before level creation.
+sys.modules["unreal"] = fake
 EditorAssetLibrary.directories = set()
 EditorAssetLibrary.fail_make_directory = True
 EditorLevelLibrary.level_path = None
@@ -284,4 +285,8 @@ else:
 finally:
     EditorAssetLibrary.fail_make_directory = False
 assert EditorLevelLibrary.level_path is None, "Generator created a level despite map-folder creation failure"
+if previous_unreal is None:
+    del sys.modules["unreal"]
+else:
+    sys.modules["unreal"] = previous_unreal
 print("PASS: mocked map-folder creation failure stops generation with a clear error")
