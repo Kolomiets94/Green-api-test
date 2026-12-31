@@ -18,6 +18,10 @@ interaction = read("Private/WorkshopInteractionComponent.cpp")
 hud = read("Private/WorkshopHUDWidget.cpp")
 upgrade_station = read("Private/WorkshopUpgradeStation.cpp")
 job_board = read("Private/WorkshopJobBoard.cpp")
+workbench_header = read("Public/WorkshopWorkbench.h")
+job_board_header = read("Public/WorkshopJobBoard.h")
+upgrade_station_header = read("Public/WorkshopUpgradeStation.h")
+repair_item_header = read("Public/WorkshopRepairableItem.h")
 save_header = read("Public/WorkshopSaveGame.h")
 economy_header = read("Public/WorkshopEconomyComponent.h")
 
@@ -269,6 +273,32 @@ generator_checks = {
     "coffee maker has dedicated details": all(token in generator_source for token in ('"CoffeeMaker_Handle"', '"CoffeeMaker_Spout"', '"CoffeeMaker_Carafe"')),
     "generated level save failure is reported": 'if not unreal.EditorLevelLibrary.save_current_level()' in generator_source and "Could not save generated level" in generator_source,
 }
+# Keep Unreal Python property names aligned with reflected C++ UPROPERTY members.
+# Unreal's Python API exposes these PascalCase C++ names in snake_case.
+generator_property_checks = {
+    "workbench Python mesh property exists in the C++ actor": '"workbench_mesh"' in generator_source and "WorkbenchMesh" in workbench_header,
+    "job board Python mesh property exists in the C++ actor": '"board_mesh"' in generator_source and "BoardMesh" in job_board_header,
+    "upgrade station Python mesh property exists in the C++ actor": '"station_mesh"' in generator_source and "StationMesh" in upgrade_station_header,
+    "repair target identity and diagnosis properties exist in the C++ actor": all(
+        token in generator_source for token in ('"repair_item_id"', '"item_name"', '"fault_description"')
+    ) and all(token in repair_item_header for token in ("RepairItemId", "ItemName", "FaultDescription")),
+    "repair target part and fastener properties exist in the C++ actor": all(
+        token in generator_source for token in (
+            '"item_mesh"', '"faulty_part_mesh"', '"replacement_part_mesh"',
+            '"repaired_part_mesh"', '"fastener_one"', '"fastener_two"',
+            '"fastener_three"', '"fastener_four"'
+        )
+    ) and all(token in repair_item_header for token in (
+        "ItemMesh", "FaultyPartMesh", "ReplacementPartMesh", "RepairedPartMesh",
+        "FastenerOne", "FastenerTwo", "FastenerThree", "FastenerFour"
+    )),
+}
+failed_generator_properties = [name for name, passed in generator_property_checks.items() if not passed]
+for name, passed in generator_property_checks.items():
+    print(f"{'PASS' if passed else 'FAIL'}: {name}")
+if failed_generator_properties:
+    raise SystemExit("Starter generator/C++ property checks failed: " + "; ".join(failed_generator_properties))
+
 failed_generator = [name for name, passed in generator_checks.items() if not passed]
 for name, passed in generator_checks.items():
     print(f"{'PASS' if passed else 'FAIL'}: {name}")
