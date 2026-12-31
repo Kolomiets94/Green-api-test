@@ -31,15 +31,20 @@ GitHub reports this repository is approximately 1.9 MB in size, well below Build
 
 The first account sign-in requires the owner's Google or Microsoft account. Connecting GitHub requires the owner to install the Buildpixel GitHub App and explicitly grant access to the selected repository. I cannot create that identity or grant the app permission on the owner's behalf.
 
+The current Buildpixel pricing page confirms Free is €0 with no card, 1 build-hour/month (about six typical 10-minute builds), 25 GB project space, 10 GB monthly downloads, one build at a time, and seven-day build retention. Free builds wait for an available machine. A 7-day Pro trial with 2 build-hours starts on the first build; after it ends the account moves to Free unless the owner chooses a paid plan. Pro is currently €149/month before VAT. Do not select or activate a paid plan.
+- Current pricing: https://buildpixel.io/pricing
+- Current AI/CLI connection guide: https://docs.buildpixel.io/automation/connect-your-ai
+
 When the owner does this:
-1. Open https://dashboard.buildpixel.io and sign in with Google or Microsoft.
-2. Create an organisation. The free trial begins only with the first build; no card is required.
-3. Create a project and connect GitHub. Grant access to only Kolomiets94/Green-api-test, not all repositories.
-4. Select branch main and the nested descriptor workshop-tycoon/WorkshopTycoon.uproject; confirm the engine is detected as 5.4.
-5. Keep helper machines at the default/Automatic setting initially.
-6. Buildpixel creates a default Windows Development target and sets it to build on every push. Immediately change its trigger to Manual so ordinary repository updates do not consume the limited free build-hours.
-7. Run one Development build first. Inspect the complete logs and download the archive if successful.
-8. Only after Development succeeds, create a Windows Shipping target and use a build-hour to test release packaging. Do not spend the monthly allowance on repeated automatic builds.
+1. Ensure Node.js 20.3 or later is installed.
+2. Open https://dashboard.buildpixel.io and sign in with Google or Microsoft.
+3. In the project workspace, connect GitHub and grant access only to Kolomiets94/Green-api-test.
+4. Create an organisation and project; the 7-day Pro trial begins with the first build, without a card.
+5. Select branch main and the nested descriptor workshop-tycoon/WorkshopTycoon.uproject; confirm the engine is detected as 5.4.
+6. Keep helper machines at the default/Automatic setting initially.
+7. Buildpixel's default target may build on every push. Change its trigger to Manual before starting any build, so ordinary repository updates do not consume the limited free allowance.
+8. Run one Development build only after the missing map has been generated and committed. Inspect the complete logs and download the archive if successful.
+9. Only after Development succeeds, create a Windows Shipping target and use remaining allowance to test release packaging. Do not spend the monthly allowance on repeated automatic builds.
 
 ### Known project blocker to verify
 
