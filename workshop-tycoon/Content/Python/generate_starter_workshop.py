@@ -88,7 +88,7 @@ def set_component_mesh(actor, property_name, mesh):
 
 
 def spawn_light(class_type, label, location, rotation, intensity, radius=None):
-    actor = unreal.EditorLevelLibrary.spawn_actor_from_class(
+    actor = spawn_actor(
         class_type, location, rotation
     )
     if not actor:
@@ -144,7 +144,7 @@ def build():
     spawn_mesh("Tool_Cabinet", unreal.Vector(620, 420, 120), unreal.Vector(0.8, 0.8, 1.2))
 
     # Player spawn and gameplay actors.
-    player_start = unreal.EditorLevelLibrary.spawn_actor_from_class(
+    player_start = spawn_actor(
         unreal.PlayerStart, unreal.Vector(0, -420, 110), unreal.Rotator(0, 90, 0)
     )
     if not player_start:
