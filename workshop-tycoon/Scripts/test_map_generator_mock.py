@@ -47,6 +47,12 @@ class Component:
     def set_editor_property(self, name, value):
         self.properties[name] = value
 
+    def set_intensity(self, value):
+        self.properties["intensity"] = value
+
+    def set_attenuation_radius(self, value):
+        self.properties["attenuation_radius"] = value
+
     def set_relative_location(self, value):
         self.relative_location = value
 
