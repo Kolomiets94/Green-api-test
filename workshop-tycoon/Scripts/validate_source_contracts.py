@@ -278,6 +278,7 @@ generator_checks = {
     "coffee maker has dedicated details": all(token in generator_source for token in ('"CoffeeMaker_Handle"', '"CoffeeMaker_Spout"', '"CoffeeMaker_Carafe"')),
     "generator contains no deprecated EditorLevelLibrary calls": "unreal.EditorLevelLibrary" not in generator_source,
     "UE 5.4 level editor subsystem is used for map creation and saving": "unreal.get_editor_subsystem(unreal.LevelEditorSubsystem)" in generator_source and "LEVEL_EDITOR.new_level(LEVEL_PATH)" in generator_source and "LEVEL_EDITOR.save_current_level()" in generator_source and "unreal.get_editor_subsystem(unreal.EditorActorSubsystem)" in generator_source and "ACTOR_EDITOR.spawn_actor_from_class" in generator_source,
+    "generator validates all 48 spawned actors before saving": "ACTOR_EDITOR.get_all_level_actors()" in generator_source and "len(generated_actors) != 48" in generator_source and "expected 48" in generator_source and generator_source.index("len(generated_actors) != 48") < generator_source.index("LEVEL_EDITOR.save_current_level()"),
     "generated level save failure is reported": 'if not LEVEL_EDITOR.save_current_level()' in generator_source and "Could not save generated level" in generator_source,
 }
 # Keep Unreal Python property names aligned with reflected C++ UPROPERTY members.
