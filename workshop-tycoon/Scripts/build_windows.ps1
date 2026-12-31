@@ -19,7 +19,7 @@ $projectDescriptor = Get-Content -LiteralPath $ProjectFile -Raw | ConvertFrom-Js
 if ($projectDescriptor.EngineAssociation -ne "5.4") {
     throw "Expected project EngineAssociation 5.4; found '$($projectDescriptor.EngineAssociation)'."
 }
-$buildVersionPath = Join-Path $UnrealEngineRoot "Engine\\Build\\Build.version"
+$buildVersionPath = Join-Path $UnrealEngineRoot "Engine\Build\Build.version"
 if (!(Test-Path -LiteralPath $buildVersionPath -PathType Leaf)) {
     throw "Unreal Engine Build.version not found: $buildVersionPath"
 }
