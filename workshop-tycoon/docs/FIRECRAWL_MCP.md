@@ -73,8 +73,9 @@ The CLI can set up a Buildpixel project, start/follow builds, inspect logs, and 
 
 To connect after opening this workspace in VS Code:
 1. Approve the `buildpixel` MCP server in **MCP: List Servers**.
-2. Run `npx @streampixel/cli login` in the VS Code terminal and sign in with the Buildpixel account.
-3. Ask the coding agent to call `whoami` and report the connected team/plan. Do not run `build setup` or start a paid build until the account and free-plan allowance are confirmed.
+2. Run `npx @streampixel/cli login` in the VS Code terminal and approve the browser sign-in with the Buildpixel account.
+3. Verify the account with `npx @streampixel/cli whoami --json --for buildpixel` or the MCP `whoami` tool.
+4. Report the connected team and plan. Do not run `build setup` or start a build until the account and free-plan allowance are confirmed.
 
 Official Buildpixel references:
 - CLI and AI agents: https://docs.buildpixel.io/automation/command-line-and-ai-agents
