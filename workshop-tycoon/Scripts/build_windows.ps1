@@ -18,14 +18,29 @@ if (!(Test-Path $ProjectFile)) { throw "Project descriptor not found: $ProjectFi
 if (!(Test-Path $BuildBat)) { throw "Build.bat not found. Check -UnrealEngineRoot: $BuildBat" }
 if (!(Test-Path $RunUAT)) { throw "RunUAT.bat not found: $RunUAT" }
 if (!(Test-Path $UnrealEditor)) { throw "UnrealEditor.exe not found. Check -UnrealEngineRoot: $UnrealEditor" }
-if (!(Test-Path $WorkshopMap)) {
-    throw "Workshop map is missing. Open the project in Unreal Editor, run Content/Python/generate_starter_workshop.py, save /Game/Maps/Workshop, then retry."
-}
-
 Write-Host "Unreal Engine 5.4 installation preflight passed."
 Write-Host "Building WorkshopTycoonEditor (Win64 Development)..."
 & $BuildBat "WorkshopTycoonEditor" "Win64" "Development" "-Project=$ProjectFile" "-WaitMutex" "-FromMsBuild"
 if ($LASTEXITCODE -ne 0) { throw "Editor target build failed with exit code $LASTEXITCODE" }
+
+# The map generator spawns native WorkshopTycoon C++ classes, so compile the
+# editor module before generating the .umap asset. This avoids a map/build cycle.
+if (!(Test-Path $WorkshopMap)) {
+    $MapGenerator = Join-Path $PSScriptRoot "generate_workshop_map.ps1"
+    if (!(Test-Path $MapGenerator)) {
+        throw "Workshop map is missing and its generator wrapper was not found: $MapGenerator"
+    }
+    Write-Host "Workshop map is missing; generating it now with the compiled editor module..."
+    & $MapGenerator -UnrealEngineRoot $UnrealEngineRoot
+    if ($LASTEXITCODE -ne 0) { throw "Workshop map generation wrapper failed with exit code $LASTEXITCODE" }
+}
+if (!(Test-Path $WorkshopMap)) {
+    throw "Workshop map generation did not produce the expected asset: $WorkshopMap"
+}
+$WorkshopMapInfo = Get-Item -LiteralPath $WorkshopMap
+if ($WorkshopMapInfo.Length -lt 1024) {
+    throw "Workshop map is unexpectedly small ($($WorkshopMapInfo.Length) bytes): $WorkshopMap"
+}
 
 if ([string]::IsNullOrWhiteSpace($ArchiveDirectory)) {
     $ArchiveDirectory = Join-Path $ProjectRoot "Build\Windows"
