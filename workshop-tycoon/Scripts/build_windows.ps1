@@ -15,6 +15,18 @@ $UnrealEditor = Join-Path $UnrealEngineRoot "Engine\Binaries\Win64\UnrealEditor.
 $WorkshopMap = Join-Path $ProjectRoot "Content\Maps\Workshop.umap"
 
 if (!(Test-Path $ProjectFile)) { throw "Project descriptor not found: $ProjectFile" }
+$projectDescriptor = Get-Content -LiteralPath $ProjectFile -Raw | ConvertFrom-Json
+if ($projectDescriptor.EngineAssociation -ne "5.4") {
+    throw "Expected project EngineAssociation 5.4; found '$($projectDescriptor.EngineAssociation)'."
+}
+$buildVersionPath = Join-Path $UnrealEngineRoot "Engine\\Build\\Build.version"
+if (!(Test-Path -LiteralPath $buildVersionPath -PathType Leaf)) {
+    throw "Unreal Engine Build.version not found: $buildVersionPath"
+}
+$engineVersion = Get-Content -LiteralPath $buildVersionPath -Raw | ConvertFrom-Json
+if ($engineVersion.MajorVersion -ne 5 -or $engineVersion.MinorVersion -ne 4) {
+    throw "Expected Unreal Engine 5.4; detected $($engineVersion.MajorVersion).$($engineVersion.MinorVersion).$($engineVersion.PatchVersion)."
+}
 if (!(Test-Path $BuildBat)) { throw "Build.bat not found. Check -UnrealEngineRoot: $BuildBat" }
 if (!(Test-Path $RunUAT)) { throw "RunUAT.bat not found: $RunUAT" }
 if (!(Test-Path $UnrealEditor)) { throw "UnrealEditor.exe not found. Check -UnrealEngineRoot: $UnrealEditor" }
