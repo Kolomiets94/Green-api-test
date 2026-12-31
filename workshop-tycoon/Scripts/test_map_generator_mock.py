@@ -212,7 +212,11 @@ decorations = [
         "Stand", "Guard",
     ))
 ]
-assert decorations, "Expected recognizable non-interactive detail props"
+assert len(actors) == 48, f"Expected 48 total level actors, found {len(actors)}"
+assert len(decorations) == 20, f"Expected 20 recognizable detail props, found {len(decorations)}"
+assert len({actor.properties.get("fault_description") for actor in repair_actors}) == 6, "Repair targets should have distinct fault descriptions"
+for actor in repair_actors:
+    assert actor.properties.get("item_name"), f"{actor.label}: missing display name"
 for actor in decorations:
     component = actor.get_editor_property("static_mesh_component")
     assert component.collision_profile == "NoCollision", (
@@ -225,6 +229,20 @@ for required in (
     "Workbench_Task_Light",
 ):
     assert required in labels, f"Missing required level actor: {required}"
+
+lights = [
+    actor for actor in actors
+    if actor.actor_class in (SkyLight, DirectionalLight, PointLight)
+]
+assert len(lights) == 3, f"Expected three configured lights, found {len(lights)}"
+light_settings = {
+    actor.label: actor.components["light_component"].properties
+    for actor in lights
+}
+assert light_settings["Workshop_Ambient_Sky"].get("intensity") == 0.8
+assert light_settings["Workshop_Key_Light"].get("intensity") == 6.0
+assert light_settings["Workbench_Task_Light"].get("intensity") == 3500.0
+assert light_settings["Workbench_Task_Light"].get("attenuation_radius") == 1400.0
 
 print(
     "PASS: mocked map-generator execution "
