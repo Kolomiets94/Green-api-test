@@ -395,6 +395,47 @@ if '#include "Math/RotationMatrix.h"' not in player_source:
     raise SystemExit("Player character must include Math/RotationMatrix.h explicitly")
 print("PASS: player character includes the rotation matrix declaration")
 
+interaction_source = read("Private/WorkshopInteractionComponent.cpp")
+interaction_checks = {
+    "interaction trace uses the visibility channel and ignores its owner": "ECC_Visibility" in interaction_source and "FCollisionQueryParams Params" in interaction_source and "false, Owner" in interaction_source,
+    "interaction trace forwards the exact hit component to repair targets": "FindInteractable(&HitComponent)" in interaction_source and "InteractWithComponent(Owner, HitComponent)" in interaction_source,
+    "non-repair interactables are invoked through the generated interface wrapper": "IWorkshopInteractable::Execute_Interact(Target, Owner)" in interaction_source,
+}
+failed_interaction = [name for name, passed in interaction_checks.items() if not passed]
+for name, passed in interaction_checks.items():
+    print(f"{'PASS' if passed else 'FAIL'}: {name}")
+if failed_interaction:
+    raise SystemExit("Interaction trace contracts failed: " + "; ".join(failed_interaction))
+
+repair_item_source = read("Private/WorkshopRepairableItem.cpp")
+repair_item_checks = {
+    "visual repair overlays cannot block interaction traces": all(
+        token in repair_item_source for token in (
+            "FaultyPartMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision)",
+            "ReplacementPartMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision)",
+            "RepairedPartMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision)",
+        )
+    ),
+    "four fasteners are independently queryable on the visibility channel": all(
+        token in repair_item_source for token in (
+            "Fastener->SetCollisionEnabled(ECollisionEnabled::QueryOnly)",
+            "Fastener->SetCollisionResponseToAllChannels(ECR_Ignore)",
+            "Fastener->SetCollisionResponseToChannel(ECC_Visibility, ECR_Block)",
+        )
+    ),
+    "fastener progress is persisted before its removal animation begins": (
+        repair_item_source.index("Economy->MarkFastenerRemoved(FastenerIndex)")
+        < repair_item_source.index("bFastenerRemoved[FastenerIndex] = true")
+        < repair_item_source.index("TickFastenerAnimations(DeltaSeconds)")
+    ),
+}
+failed_repair_item = [name for name, passed in repair_item_checks.items() if not passed]
+for name, passed in repair_item_checks.items():
+    print(f"{'PASS' if passed else 'FAIL'}: {name}")
+if failed_repair_item:
+    raise SystemExit("Repairable item contracts failed: " + "; ".join(failed_repair_item))
+print(f"PASS: interaction and repair targeting ({len(interaction_checks) + len(repair_item_checks)} contracts)")
+
 engine_config = ROOT / "Config" / "DefaultEngine.ini"
 if not engine_config.is_file():
     raise SystemExit("Missing Unreal engine configuration: " + str(engine_config))
