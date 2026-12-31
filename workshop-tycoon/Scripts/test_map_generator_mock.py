@@ -1,0 +1,234 @@
+"""Execute the Unreal map generator against a strict lightweight API mock.
+
+This checks generator control flow and required actor/property setup without claiming
+that Unreal Editor, asset serialization, or a real .umap has been tested.
+"""
+import runpy
+import sys
+import types
+from pathlib import Path
+
+
+ROOT = Path(__file__).resolve().parents[1]
+GENERATOR = ROOT / "Content" / "Python" / "generate_starter_workshop.py"
+
+
+class Vector:
+    def __init__(self, x=0, y=0, z=0):
+        self.x, self.y, self.z = x, y, z
+
+
+class Rotator:
+    def __init__(self, pitch=0, yaw=0, roll=0):
+        self.pitch, self.yaw, self.roll = pitch, yaw, roll
+
+
+class Asset:
+    def __init__(self, path):
+        self.path = path
+
+
+class Component:
+    def __init__(self, name):
+        self.name = name
+        self.properties = {}
+        self.collision_profile = None
+        self.static_mesh = None
+        self.relative_location = None
+        self.relative_rotation = None
+        self.relative_scale = None
+
+    def set_static_mesh(self, mesh):
+        self.static_mesh = mesh
+
+    def set_collision_profile_name(self, profile):
+        self.collision_profile = profile
+
+    def set_editor_property(self, name, value):
+        self.properties[name] = value
+
+    def set_relative_location(self, value):
+        self.relative_location = value
+
+    def set_relative_rotation(self, value):
+        self.relative_rotation = value
+
+    def set_relative_scale3d(self, value):
+        self.relative_scale = value
+
+
+class Actor:
+    COMPONENT_PROPERTIES = {
+        "static_mesh_component", "workbench_mesh", "board_mesh", "station_mesh",
+        "item_mesh", "faulty_part_mesh", "replacement_part_mesh",
+        "repaired_part_mesh", "fastener_one", "fastener_two",
+        "fastener_three", "fastener_four",
+    }
+
+    def __init__(self, actor_class):
+        self.actor_class = actor_class
+        self.label = ""
+        self.properties = {}
+        self.components = {}
+        self.scale = None
+
+    def set_actor_label(self, label):
+        self.label = label
+
+    def set_actor_scale3d(self, scale):
+        self.scale = scale
+
+    def get_editor_property(self, name):
+        if name in self.COMPONENT_PROPERTIES:
+            return self.components.setdefault(name, Component(name))
+        return self.properties.get(name)
+
+    def set_editor_property(self, name, value):
+        self.properties[name] = value
+
+    def get_name(self):
+        return self.label or str(self.actor_class)
+
+    def get_components_by_class(self, component_class):
+        if component_class is LightComponent:
+            return [self.components.setdefault("light_component", Component("light_component"))]
+        return []
+
+
+class StaticMeshActor:
+    pass
+
+
+class PlayerStart:
+    pass
+
+
+class SkyLight:
+    pass
+
+
+class DirectionalLight:
+    pass
+
+
+class PointLight:
+    pass
+
+
+class LightComponent:
+    pass
+
+
+class EditorLevelLibrary:
+    actors = []
+    level_path = None
+    saved = False
+
+    @classmethod
+    def new_level(cls, path):
+        cls.level_path = path
+        cls.actors = []
+        cls.saved = False
+        return True
+
+    @classmethod
+    def spawn_actor_from_class(cls, actor_class, location, rotation):
+        actor = Actor(actor_class)
+        actor.properties["spawn_location"] = location
+        actor.properties["spawn_rotation"] = rotation
+        cls.actors.append(actor)
+        return actor
+
+    @classmethod
+    def save_current_level(cls):
+        cls.saved = True
+        return True
+
+
+def load_object(_outer, path):
+    return Asset(path)
+
+
+def load_class(_outer, path):
+    return path if path.startswith("/Script/WorkshopTycoon.") else None
+
+
+fake = types.ModuleType("unreal")
+fake.Vector = Vector
+fake.Rotator = Rotator
+fake.Text = lambda value: value
+fake.Asset = Asset
+fake.StaticMeshActor = StaticMeshActor
+fake.PlayerStart = PlayerStart
+fake.SkyLight = SkyLight
+fake.DirectionalLight = DirectionalLight
+fake.PointLight = PointLight
+fake.LightComponent = LightComponent
+fake.EditorLevelLibrary = EditorLevelLibrary
+fake.load_object = load_object
+fake.load_class = load_class
+fake.log = lambda _message: None
+fake.log_warning = lambda _message: None
+
+previous_unreal = sys.modules.get("unreal")
+sys.modules["unreal"] = fake
+try:
+    runpy.run_path(str(GENERATOR), run_name="__main__")
+finally:
+    if previous_unreal is None:
+        del sys.modules["unreal"]
+    else:
+        sys.modules["unreal"] = previous_unreal
+
+assert EditorLevelLibrary.level_path == "/Game/Maps/Workshop"
+assert EditorLevelLibrary.saved, "Generator did not save the level"
+actors = EditorLevelLibrary.actors
+labels = [actor.label for actor in actors]
+repair_actors = [
+    actor for actor in actors
+    if actor.actor_class == "/Script/WorkshopTycoon.WorkshopRepairableItem"
+]
+assert len(repair_actors) == 6, f"Expected six repair targets, found {len(repair_actors)}"
+repair_ids = [actor.properties.get("repair_item_id") for actor in repair_actors]
+assert len(set(repair_ids)) == 6, "Repair target IDs are not unique"
+assert set(repair_ids) == {
+    "Toolbox", "Radio", "DeskLamp", "CoffeeMaker", "GameController", "DeskFan"
+}
+for actor in repair_actors:
+    for prop in (
+        "item_mesh", "faulty_part_mesh", "replacement_part_mesh",
+        "repaired_part_mesh", "fastener_one", "fastener_two",
+        "fastener_three", "fastener_four",
+    ):
+        component = actor.get_editor_property(prop)
+        assert component.static_mesh is not None, f"{actor.label}: {prop} has no mesh"
+    assert actor.properties.get("fault_description"), f"{actor.label}: missing fault description"
+
+decorations = [
+    actor for actor in actors
+    if any(token in actor.label for token in (
+        "Latch", "Handle", "Knob", "Display", "Antenna", "Base",
+        "Arm", "Shade", "Spout", "Carafe", "Thumbstick", "FaceButton",
+        "Stand", "Guard",
+    ))
+]
+assert decorations, "Expected recognizable non-interactive detail props"
+for actor in decorations:
+    component = actor.get_editor_property("static_mesh_component")
+    assert component.collision_profile == "NoCollision", (
+        f"Decoration {actor.label} may block player interaction"
+    )
+
+for required in (
+    "Workshop_Player_Start", "Interactive_Workbench", "Job_Board",
+    "Upgrade_Station", "Workshop_Ambient_Sky", "Workshop_Key_Light",
+    "Workbench_Task_Light",
+):
+    assert required in labels, f"Missing required level actor: {required}"
+
+print(
+    "PASS: mocked map-generator execution "
+    f"({len(actors)} actors, {len(repair_actors)} repair targets, "
+    f"{len(decorations)} non-blocking decorations, level saved)"
+)
+print("NOTE: mock execution does not replace Unreal Editor or a real .umap build.")
