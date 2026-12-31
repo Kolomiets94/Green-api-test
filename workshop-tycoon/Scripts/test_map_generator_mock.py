@@ -121,6 +121,7 @@ class LightComponent:
 
 class EditorAssetLibrary:
     directories = set()
+    fail_make_directory = False
 
     @classmethod
     def does_directory_exist(cls, path):
@@ -128,6 +129,8 @@ class EditorAssetLibrary:
 
     @classmethod
     def make_directory(cls, path):
+        if cls.fail_make_directory:
+            return False
         cls.directories.add(path)
         return True
 
@@ -265,3 +268,20 @@ print(
     f"{len(decorations)} non-blocking decorations, level saved)"
 )
 print("NOTE: mock execution does not replace Unreal Editor or a real .umap build.")
+
+# Verify that a failed Content Browser directory creation aborts before level creation.
+EditorAssetLibrary.directories = set()
+EditorAssetLibrary.fail_make_directory = True
+EditorLevelLibrary.level_path = None
+try:
+    runpy.run_path(str(GENERATOR), run_name="__main__")
+except RuntimeError as exc:
+    assert "Could not create Content Browser directory: /Game/Maps" in str(exc), (
+        "Directory-creation failure did not produce the expected diagnostic: " + str(exc)
+    )
+else:
+    raise AssertionError("Generator continued after Content Browser directory creation failed")
+finally:
+    EditorAssetLibrary.fail_make_directory = False
+assert EditorLevelLibrary.level_path is None, "Generator created a level despite map-folder creation failure"
+print("PASS: mocked map-folder creation failure stops generation with a clear error")
