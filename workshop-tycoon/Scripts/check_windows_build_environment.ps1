@@ -129,7 +129,7 @@ if (!(Test-Path $reportDirectory)) {
 Write-Host "Preflight report: $ReportPath"
 
 if ($failed.Count -gt 0) {
-    Write-Error "Build environment is not ready. Resolve the failed checks above; no build was started."
+    Write-Warning "Build environment is not ready. Resolve the failed checks above; no build was started."
     exit 2
 }
 
