@@ -63,7 +63,7 @@ def spawn_class(path, label, location, rotation=unreal.Rotator(0, 0, 0)):
     cls = unreal.load_class(None, path)
     if not cls:
         raise RuntimeError("Could not load required gameplay class: " + path)
-    actor = unreal.EditorLevelLibrary.spawn_actor_from_class(cls, location, rotation)
+    actor = spawn_actor(cls, location, rotation)
     if not actor:
         raise RuntimeError("Could not spawn required gameplay actor: " + label)
     actor.set_actor_label(label)
