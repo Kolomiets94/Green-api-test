@@ -32,6 +32,24 @@ jobs:
           python -m py_compile workshop-tycoon/Scripts/validate_source_contracts.py
           python -m py_compile workshop-tycoon/Scripts/test_map_generator_mock.py
 
+      - name: Parse PowerShell build and map-generation scripts
+        shell: pwsh
+        run: |
+          $files = @(
+            "workshop-tycoon/Scripts/build_windows.ps1",
+            "workshop-tycoon/Scripts/generate_workshop_map.ps1"
+          )
+          foreach ($file in $files) {
+            $tokens = $null
+            $errors = $null
+            [System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path $file), [ref]$tokens, [ref]$errors) | Out-Null
+            if ($errors.Count -gt 0) {
+              $errors | ForEach-Object { Write-Error $_.Message }
+              throw "PowerShell syntax validation failed: $file"
+            }
+            Write-Host "PASS: PowerShell syntax $file"
+          }
+
       - name: Execute starter map generator against Unreal API mock
         run: python workshop-tycoon/Scripts/test_map_generator_mock.py
 
