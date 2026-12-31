@@ -271,6 +271,7 @@ generator_checks = {
     "light configuration uses the UE 5.4 light setter methods": "component.set_intensity(intensity)" in generator_source and "component.set_attenuation_radius(radius)" in generator_source and 'set_editor_property("attenuation_radius"' not in generator_source,
     "required workshop lights fail generation when spawning fails": "Could not spawn required light" in generator_source and "Spawned light has no light component" in generator_source and "Could not configure required light" in generator_source,
     "repair targets use distinct primitive silhouettes": 'item_shape = CYLINDER if item_id in ("DeskLamp", "CoffeeMaker", "DeskFan") else CUBE' in generator_source and "SPHERE = unreal.load_object" in generator_source and "CONE = unreal.load_object" in generator_source,
+    "toolbox and radio front details sit on the repair item face": "bench_y - 25" in generator_source and "bench_y - 23.8" in generator_source,
     "toolbox has recognizable handle and latches": all(token in generator_source for token in ('"Toolbox_Latch"', '"Toolbox_Handle"')),
     "radio has tuning knobs display and antenna": all(token in generator_source for token in ('"Radio_Tuning_Knob"', '"Radio_Display"', '"Radio_Antenna"')),
     "coffee maker has dedicated details": all(token in generator_source for token in ('"CoffeeMaker_Handle"', '"CoffeeMaker_Spout"', '"CoffeeMaker_Carafe"')),
