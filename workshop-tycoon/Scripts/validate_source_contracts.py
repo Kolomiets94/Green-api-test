@@ -379,6 +379,7 @@ preflight_checks = {
         token in preflight_source for token in ("UnrealEditor.exe", "Build.bat", "RunUAT.bat")
     ),
     "Windows preflight accepts an existing map or the complete map-generation pipeline": all(token in preflight_source for token in ("Workshop.umap", "generate_workshop_map.ps1", "generate_starter_workshop.py", "Workshop map or generation pipeline")),
+    "Windows preflight requires Python Editor plugins when it must generate the map": all(token in preflight_source for token in ("PythonScriptPlugin", "EditorScriptingUtilities", "missingMapPlugins", "mapExists -or ($mapScriptsExist -and $mapPluginsReady)")),
     "Windows preflight rejects Unreal Engine versions other than 5.4": all(token in preflight_source for token in ("Build.version", "MajorVersion -eq 5", "MinorVersion -eq 4", "Unreal Engine version is exactly 5.4")),
     "Windows preflight locates MSVC x64 compiler and Windows SDK": "Hostx64" in preflight_source and "cl" in preflight_source and ".exe" in preflight_source and "Windows Kits" in preflight_source,
     "Windows preflight writes a machine-readable report": "ConvertTo-Json -Depth 5" in preflight_source and "windows-build-preflight.json" in preflight_source,
