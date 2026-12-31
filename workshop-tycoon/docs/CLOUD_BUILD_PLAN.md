@@ -69,7 +69,7 @@ If the first cloud build fails at cook/map discovery, capture the logs and resol
 - Scripts/build_windows.ps1 compiles the Editor target and packages Win64 with UAT.
 - The starter map generator has not yet been executed in an actual UE 5.4 editor; Content/Maps/Workshop.umap is confirmed absent from the current main branch. The generator now uses UE 5.4 editor subsystems, configures lights through their supported setter methods, checks that 48 actors were created, and verifies repair-item identities. Scripts/generate_workshop_map.ps1 wraps the unattended editor commandlet and verifies the output, but has not itself been run.
 - GitHub Actions validates source contracts, Python syntax, the mocked generator execution, and PowerShell syntax. It does not compile Unreal C++ or cook/package the game.
-- Latest confirmed static CI: https://github.com/Kolomiets94/Green-api-test/actions/runs/52947085258 (commit `35fd944b613daddb2997917130d1ff177e83960d`). It passed, but it is not a game build.
+- Latest confirmed static CI: https://github.com/Kolomiets94/Green-api-test/actions/runs/52950091942 (commit `ce86b62d439daebc1d4f314421e0e162efaab2fe`). All workflow steps passed: source-contract validation, Python syntax, PowerShell parsing, mocked Unreal map generation, and required-file checks. This is static/mock validation only, not a real Unreal compile, map serialization, cook, package, or runtime test.
 
 ## Verified GitHub-hosted Windows runner experiment
 
