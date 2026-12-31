@@ -97,6 +97,7 @@ checks = {
     "failed fastener saves give player feedback": "FastenerSaveFailed" in repair_item and "The fastener was not removed." in repair_item,
     "repair item restores persisted fastener state": "GetRemovedFastenerMask()" in repair_item,
     "interaction forwards the hit component": "Repairable->InteractWithComponent(Owner, HitComponent);" in interaction,
+    "upgrade shortfall feedback formats the calculated currency amount": '"Tool kit upgrade needs ${0} more."' in hud_source and '"Expansion bonus needs ${0} more."' in hud_source,
     "HUD displays contextual interaction prompts": "InteractionPromptText->SetText(Prompt.IsEmpty()" in hud and "GetCurrentPrompt()" in hud,
     "pause HUD receives keyboard focus and handles Escape while paused": "SetIsFocusable(true);" in hud and "SetWidgetToFocus(TakeWidget());" in hud and "NativeOnKeyDown" in hud and "bPauseMenuOpen && InKeyEvent.GetKey() == EKeys::Escape" in hud and "ResumeGame();" in hud,
     "HUD exposes player-facing feedback": "FeedbackText->SetText(Message);" in hud and "void UWorkshopHUDWidget::ShowFeedback" in hud,
