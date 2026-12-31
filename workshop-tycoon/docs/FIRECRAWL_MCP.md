@@ -46,3 +46,32 @@ Prefer primary sources (Epic Games, Microsoft, GitHub, itch.io, Steamworks). Kee
 - Firecrawl GitHub Copilot / VS Code setup: https://docs.firecrawl.dev/quickstarts/github-copilot
 - VS Code MCP setup: https://code.visualstudio.com/docs/agent-customization/mcp-servers
 - VS Code portable MCP configuration: https://code.visualstudio.com/docs/agents/reference/mcp-configuration
+
+
+## Buildpixel cloud-build assistant (also configured)
+
+The same workspace `.mcp.json` also declares the official Buildpixel/Streampixel CLI MCP server:
+
+```json
+{
+  "type": "stdio",
+  "command": "npx",
+  "args": ["-y", "@streampixel/cli", "mcp", "--tools", "account,build"]
+}
+```
+
+This server exposes account/build operations to a compatible coding agent. It requires Node.js 20.3 or later and a Buildpixel account. The first sign-in is owner-controlled: run `npx @streampixel/cli login` in a terminal and approve the browser consent page. Do not send credentials to an assistant.
+
+The CLI can set up a Buildpixel project, start/follow builds, inspect logs, and download completed packages. Build setup needs an owner sign-in and GitHub App access. The CLI's `build setup` writes `streampixel.json` next to the `.uproject`; that file does not exist in this repository yet, so no Buildpixel project is connected or build is running.
+
+**Important project blocker:** `Content/Maps/Workshop.umap` is absent from the repository. The project currently generates it through `Scripts/generate_workshop_map.ps1`, which must be run with Unreal Engine 5.4 before cooking. Buildpixel's documented pipeline is sync, compile, cook/shaders, package and upload; its public docs describe no custom pre-cook hook. Therefore do not trigger a cloud build until the map has been generated and committed, or the cook may fail for a missing default map.
+
+To connect after opening this workspace in VS Code:
+1. Approve the `buildpixel` MCP server in **MCP: List Servers**.
+2. Run `npx @streampixel/cli login` in the VS Code terminal and sign in with the Buildpixel account.
+3. Ask the coding agent to call `whoami` and report the connected team/plan. Do not run `build setup` or start a paid build until the account and free-plan allowance are confirmed.
+
+Official Buildpixel references:
+- CLI and AI agents: https://docs.buildpixel.io/automation/command-line-and-ai-agents
+- Connect your AI: https://docs.buildpixel.io/automation/connect-your-ai
+- Build pipeline: https://docs.buildpixel.io/builds/the-build-page
