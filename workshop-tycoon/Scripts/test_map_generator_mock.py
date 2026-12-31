@@ -247,6 +247,14 @@ decorations = [
 ]
 assert len(actors) == 48, f"Expected 48 total level actors, found {len(actors)}"
 assert len(decorations) == 20, f"Expected 20 recognizable detail props, found {len(decorations)}"
+props_by_label = {actor.label: actor for actor in decorations}
+for label in ("Toolbox_Latch", "Radio_Tuning_Knob"):
+    assert props_by_label[label].properties["spawn_location"].y == 135, (
+        f"{label} is not positioned on the repair item's front face"
+    )
+assert abs(props_by_label["Radio_Display"].properties["spawn_location"].y - 136.2) < 0.001, (
+    "Radio display is not positioned on the repair item's front face"
+)
 assert len({actor.properties.get("fault_description") for actor in repair_actors}) == 6, "Repair targets should have distinct fault descriptions"
 for actor in repair_actors:
     assert actor.properties.get("item_name"), f"{actor.label}: missing display name"
