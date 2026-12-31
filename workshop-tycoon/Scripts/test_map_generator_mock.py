@@ -177,6 +177,10 @@ class EditorActorSubsystem:
     def spawn_actor_from_class(cls, actor_class, location, rotation):
         return LevelEditorSubsystem.spawn_actor_from_class(actor_class, location, rotation)
 
+    @classmethod
+    def get_all_level_actors(cls):
+        return LevelEditorSubsystem.get_all_level_actors()
+
 
 def load_object(_outer, path):
     return Asset(path)
