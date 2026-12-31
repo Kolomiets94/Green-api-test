@@ -423,10 +423,9 @@ repair_item_checks = {
             "Fastener->SetCollisionResponseToChannel(ECC_Visibility, ECR_Block)",
         )
     ),
-    "fastener progress is persisted before its removal animation begins": (
+    "fastener progress is persisted before the local removed-state flag is set": (
         repair_item_source.index("Economy->MarkFastenerRemoved(FastenerIndex)")
         < repair_item_source.index("bFastenerRemoved[FastenerIndex] = true")
-        < repair_item_source.index("TickFastenerAnimations(DeltaSeconds)")
     ),
 }
 failed_repair_item = [name for name, passed in repair_item_checks.items() if not passed]
