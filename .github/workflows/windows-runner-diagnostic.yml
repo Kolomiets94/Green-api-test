@@ -22,13 +22,18 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference = "Stop"
-          "## Hosted Windows runner" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
-          "OS: $([Environment]::OSVersion.VersionString)" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
-          "Runner image: $env:ImageOS / $env:ImageVersion" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
+          function Report([string]$Message) {
+            Write-Output $Message
+            $Message | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
+          }
+
+          Report "## Hosted Windows runner"
+          Report "OS: $([Environment]::OSVersion.VersionString)"
+          Report "Runner image: $env:ImageOS / $env:ImageVersion"
 
           $drive = Get-PSDrive -Name C
           $freeGb = [math]::Round($drive.Free / 1GB, 1)
-          "Free C: space: $freeGb GB" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
+          Report "Free C: space: $freeGb GB"
 
           $engineCandidates = @(
             "C:\Program Files\Epic Games\UE_5.4",
@@ -38,27 +43,27 @@ jobs:
           $engineFound = $false
           foreach ($candidate in $engineCandidates) {
             if (Test-Path (Join-Path $candidate "Engine\Binaries\Win64\UnrealEditor.exe")) {
-              "Unreal Editor found: $candidate" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
+              Report "Unreal Editor found: $candidate"
               $engineFound = $true
             }
           }
           if (-not $engineFound) {
-            "Unreal Editor 5.4: NOT INSTALLED" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
+            Report "Unreal Editor 5.4: NOT INSTALLED"
           }
 
           $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
           if (Test-Path $vswhere) {
             $vs = & $vswhere -latest -products * -property installationPath
-            "Visual Studio: $vs" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
+            Report "Visual Studio: $vs"
           } else {
-            "Visual Studio Installer: not found" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
+            Report "Visual Studio Installer: not found"
           }
 
           $compiler = Get-Command cl.exe -ErrorAction SilentlyContinue
-          "MSVC compiler available: $([bool]$compiler)" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
+          Report "MSVC compiler available: $([bool]$compiler)"
 
           if ($engineFound -and $compiler -and $freeGb -ge 50) {
-            "Preflight: potentially suitable for UE build" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
+            Report "Preflight: potentially suitable for UE build"
           } else {
-            "Preflight: not suitable for UE build without additional engine/toolchain provisioning" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
+            Report "Preflight: not suitable for UE build without additional engine/toolchain provisioning"
           }
