@@ -7,6 +7,22 @@ This uses engine basic-shape meshes as temporary greybox geometry. It is not fin
 """
 import unreal
 
+# UE 5.4's EditorLevelLibrary is deprecated; use the supported editor subsystems.
+LEVEL_EDITOR = unreal.get_editor_subsystem(unreal.LevelEditorSubsystem)
+ACTOR_EDITOR = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
+
+
+def require_editor_subsystems():
+    if not LEVEL_EDITOR:
+        raise RuntimeError("Unreal LevelEditorSubsystem is unavailable")
+    if not ACTOR_EDITOR:
+        raise RuntimeError("Unreal EditorActorSubsystem is unavailable")
+
+
+def spawn_actor(actor_class, location, rotation):
+    actor = ACTOR_EDITOR.spawn_actor_from_class(actor_class, location, rotation)
+    return actor
+
 LEVEL_PATH = "/Game/Maps/Workshop"
 CUBE = unreal.load_object(None, "/Engine/BasicShapes/Cube.Cube")
 CYLINDER = unreal.load_object(None, "/Engine/BasicShapes/Cylinder.Cylinder")
@@ -21,7 +37,7 @@ def require_asset(asset, label):
 
 
 def spawn_mesh(name, location, scale, mesh=CUBE, rotation=unreal.Rotator(0, 0, 0)):
-    actor = unreal.EditorLevelLibrary.spawn_actor_from_class(
+    actor = spawn_actor(
         unreal.StaticMeshActor, location, rotation
     )
     if not actor:
@@ -97,6 +113,7 @@ def spawn_light(class_type, label, location, rotation, intensity, radius=None):
 
 
 def build():
+    require_editor_subsystems()
     require_asset(CUBE, "Cube")
     require_asset(CYLINDER, "Cylinder")
     require_asset(SPHERE, "Sphere")
@@ -109,7 +126,7 @@ def build():
     if not unreal.EditorAssetLibrary.does_directory_exist(map_directory):
         raise RuntimeError("Required Content Browser directory is still missing: " + map_directory)
 
-    if not unreal.EditorLevelLibrary.new_level(LEVEL_PATH):
+    if not LEVEL_EDITOR.new_level(LEVEL_PATH):
         raise RuntimeError("Could not create level at " + LEVEL_PATH)
 
     # Concrete floor and simple enclosing walls.
@@ -276,7 +293,7 @@ def build():
     for x in (-500, 0, 500):
         spawn_mesh("Ceiling_Beam", unreal.Vector(x, 0, 490), unreal.Vector(0.12, 12, 0.12))
 
-    if not unreal.EditorLevelLibrary.save_current_level():
+    if not LEVEL_EDITOR.save_current_level():
         raise RuntimeError("Could not save generated level: " + LEVEL_PATH)
     unreal.log("Workshop Tycoon blockout saved: " + LEVEL_PATH)
     unreal.log_warning(
