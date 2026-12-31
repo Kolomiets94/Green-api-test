@@ -38,11 +38,11 @@ The current Buildpixel pricing page confirms Free is €0 with no card, 1 build-
 When the owner does this:
 1. Ensure Node.js 20.3 or later is installed.
 2. Open https://dashboard.buildpixel.io and sign in with Google or Microsoft.
-3. In the project workspace, connect GitHub and grant access only to Kolomiets94/Green-api-test.
-4. Create an organisation and project; the 7-day Pro trial begins with the first build, without a card.
+3. Create an organisation and project; the 7-day Pro trial begins with the first build, without a card.
+4. Connect GitHub and grant access only to Kolomiets94/Green-api-test.
 5. Select branch main and the nested descriptor workshop-tycoon/WorkshopTycoon.uproject; confirm the engine is detected as 5.4.
 6. Keep helper machines at the default/Automatic setting initially.
-7. Buildpixel's default target may build on every push. Change its trigger to Manual before starting any build, so ordinary repository updates do not consume the limited free allowance.
+7. Change the build trigger to Manual before starting any build, so repository updates do not consume the limited allowance.
 8. Run one Development build only after the missing map has been generated and committed. Inspect the complete logs and download the archive if successful.
 9. Only after Development succeeds, create a Windows Shipping target and use remaining allowance to test release packaging. Do not spend the monthly allowance on repeated automatic builds.
 
