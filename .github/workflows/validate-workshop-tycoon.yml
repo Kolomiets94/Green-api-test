@@ -30,6 +30,10 @@ jobs:
         run: |
           python -m py_compile workshop-tycoon/Content/Python/generate_starter_workshop.py
           python -m py_compile workshop-tycoon/Scripts/validate_source_contracts.py
+          python -m py_compile workshop-tycoon/Scripts/test_map_generator_mock.py
+
+      - name: Execute starter map generator against Unreal API mock
+        run: python workshop-tycoon/Scripts/test_map_generator_mock.py
 
       - name: Check required project source files
         run: |
@@ -49,6 +53,7 @@ jobs:
               "Scripts/build_windows.ps1",
               "Scripts/generate_workshop_map.ps1",
               "Scripts/validate_source_contracts.py",
+              "Scripts/test_map_generator_mock.py",
               ".mcp.json",
               "docs/FIRECRAWL_MCP.md",
               "docs/RELEASE_OPERATIONS_CHECKLIST.md",
