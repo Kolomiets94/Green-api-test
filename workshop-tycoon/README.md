@@ -24,8 +24,8 @@ A first-person workshop repair and management simulator prototype for Windows, b
 - `docs/STEAM_STORE_PAGE_DRAFT.md` — store copy draft; verify all claims against the final build.
 - `docs/PUBLIC_LAUNCH_KIT.md` — truthful listing copy and release gates for free indie platforms.
 - `docs/QA_CHECKLIST.md` — manual editor, repair, save/load and packaging test plan.
-- `.mcp.json` — keyless Firecrawl MCP connection for GitHub Copilot in VS Code (search/scrape/parse only).
-- `docs/FIRECRAWL_MCP.md` — setup instructions, limits and safe-use rules for Firecrawl MCP.
+- `.mcp.json` — Firecrawl research MCP (OAuth/keyless) and Buildpixel cloud-build MCP for GitHub Copilot in VS Code.
+- `docs/FIRECRAWL_MCP.md` — setup instructions, account sign-in, limits and safety/build gates for both MCP servers.
 - Other `docs/` files — design, economy, repair, HUD, save and asset-pipeline notes.
 
 ## Bootstrap
