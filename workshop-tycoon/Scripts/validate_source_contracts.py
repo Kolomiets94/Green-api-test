@@ -490,6 +490,20 @@ for name, passed in buildpixel_checks.items():
 if failed_buildpixel:
     raise SystemExit("Cloud connector configuration checks failed: " + "; ".join(failed_buildpixel))
 
+gitignore_path = ROOT / ".gitignore"
+if not gitignore_path.is_file():
+    raise SystemExit("Missing project .gitignore: " + str(gitignore_path))
+gitignore_source = gitignore_path.read_text(encoding="utf-8")
+map_tracking_checks = {
+    "generated Workshop.umap is explicitly re-included after the global Unreal map ignore": "!Content/Maps/Workshop.umap" in gitignore_source,
+    "parent Content and Maps directories are re-included so Git can track the generated level": "!Content/" in gitignore_source and "!Content/Maps/" in gitignore_source,
+}
+failed_map_tracking = [name for name, passed in map_tracking_checks.items() if not passed]
+for name, passed in map_tracking_checks.items():
+    print("{}: {}".format("PASS" if passed else "FAIL", name))
+if failed_map_tracking:
+    raise SystemExit("Generated map source-control checks failed: " + "; ".join(failed_map_tracking))
+
 workshop_map = ROOT / "Content" / "Maps" / "Workshop.umap"
 if workshop_map.is_file() and workshop_map.stat().st_size >= 1024:
     print(f"PASS: generated Workshop.umap exists ({workshop_map.stat().st_size} bytes)")
