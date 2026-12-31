@@ -2,6 +2,7 @@ from pathlib import Path
 import ast
 import json
 import re
+import subprocess
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "Source" / "WorkshopTycoon"
@@ -521,6 +522,22 @@ for name, passed in map_tracking_checks.items():
     print("{}: {}".format("PASS" if passed else "FAIL", name))
 if failed_map_tracking:
     raise SystemExit("Generated map source-control checks failed: " + "; ".join(failed_map_tracking))
+
+# Check Git's actual ignore resolution, not just the presence of exception text.
+git_ignore_check = subprocess.run(
+    ["git", "check-ignore", "--no-index", "-q", "Content/Maps/Workshop.umap"],
+    cwd=ROOT,
+    capture_output=True,
+    text=True,
+)
+if git_ignore_check.returncode == 0:
+    raise SystemExit("Generated Workshop.umap is still ignored by Git")
+if git_ignore_check.returncode != 1:
+    raise SystemExit(
+        "Could not verify generated map Git tracking: "
+        + (git_ignore_check.stderr.strip() or "git check-ignore returned " + str(git_ignore_check.returncode))
+    )
+print("PASS: Git confirms the generated Workshop.umap path is not ignored")
 
 workshop_map = ROOT / "Content" / "Maps" / "Workshop.umap"
 if workshop_map.is_file() and workshop_map.stat().st_size >= 1024:
