@@ -289,7 +289,7 @@ void UWorkshopHUDWidget::BuyToolUpgrade()
         {
             const int64 Shortfall = 150LL - static_cast<int64>(Economy->GetBalance());
             ShowFeedback(FText::Format(
-                NSLOCTEXT("WorkshopUI", "ToolUpgradeShortfall", "Tool kit upgrade needs 0 more."),
+                NSLOCTEXT("WorkshopUI", "ToolUpgradeShortfall", "Tool kit upgrade needs ${0} more."),
                 FText::AsNumber(Shortfall)), true);
             return;
         }
@@ -319,7 +319,7 @@ void UWorkshopHUDWidget::BuyExpansionUpgrade()
         {
             const int64 Shortfall = 300LL - static_cast<int64>(Economy->GetBalance());
             ShowFeedback(FText::Format(
-                NSLOCTEXT("WorkshopUI", "ExpansionUpgradeShortfall", "Expansion bonus needs 0 more."),
+                NSLOCTEXT("WorkshopUI", "ExpansionUpgradeShortfall", "Expansion bonus needs ${0} more."),
                 FText::AsNumber(Shortfall)), true);
             return;
         }
