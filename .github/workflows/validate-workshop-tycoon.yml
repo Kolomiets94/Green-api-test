@@ -37,6 +37,7 @@ jobs:
         run: |
           $files = @(
             "workshop-tycoon/Scripts/build_windows.ps1",
+            "workshop-tycoon/Scripts/check_windows_build_environment.ps1",
             "workshop-tycoon/Scripts/generate_workshop_map.ps1"
           )
           foreach ($file in $files) {
@@ -69,6 +70,7 @@ jobs:
               "Source/WorkshopTycoon/Private/WorkshopRepairableItem.cpp",
               "Content/Python/generate_starter_workshop.py",
               "Scripts/build_windows.ps1",
+              "Scripts/check_windows_build_environment.ps1",
               "Scripts/generate_workshop_map.ps1",
               "Scripts/validate_source_contracts.py",
               "Scripts/test_map_generator_mock.py",
