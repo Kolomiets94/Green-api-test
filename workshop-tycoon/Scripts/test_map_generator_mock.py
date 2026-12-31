@@ -119,6 +119,19 @@ class LightComponent:
     pass
 
 
+class EditorAssetLibrary:
+    directories = set()
+
+    @classmethod
+    def does_directory_exist(cls, path):
+        return path in cls.directories
+
+    @classmethod
+    def make_directory(cls, path):
+        cls.directories.add(path)
+        return True
+
+
 class EditorLevelLibrary:
     actors = []
     level_path = None
@@ -165,6 +178,7 @@ fake.DirectionalLight = DirectionalLight
 fake.PointLight = PointLight
 fake.LightComponent = LightComponent
 fake.EditorLevelLibrary = EditorLevelLibrary
+fake.EditorAssetLibrary = EditorAssetLibrary
 fake.load_object = load_object
 fake.load_class = load_class
 fake.log = lambda _message: None
@@ -180,6 +194,7 @@ finally:
     else:
         sys.modules["unreal"] = previous_unreal
 
+assert EditorAssetLibrary.directories == {"/Game/Maps"}, "Generator did not create the map folder"
 assert EditorLevelLibrary.level_path == "/Game/Maps/Workshop"
 assert EditorLevelLibrary.saved, "Generator did not save the level"
 actors = EditorLevelLibrary.actors
