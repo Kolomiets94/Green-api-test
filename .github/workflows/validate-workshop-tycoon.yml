@@ -90,3 +90,37 @@ jobs:
               raise SystemExit("Firecrawl MCP tool allowlist does not match the keyless tier")
           print(f"Required project files present: {len(required)}; Firecrawl MCP config valid")
           PY
+
+  windows-preflight-smoke:
+    runs-on: windows-2022
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Execute Windows preflight against the real project descriptor
+        shell: pwsh
+        run: |
+          $report = Join-Path $env:RUNNER_TEMP "workshop-preflight-smoke.json"
+          $fakeEngine = Join-Path $env:RUNNER_TEMP "UE-5.4-not-installed"
+          & pwsh -NoProfile -File "workshop-tycoon/Scripts/check_windows_build_environment.ps1" -UnrealEngineRoot $fakeEngine -ReportPath $report
+          $preflightExit = $LASTEXITCODE
+          if ($preflightExit -ne 2) {
+            throw "Expected preflight to stop safely with exit code 2 when UE is absent; received $preflightExit"
+          }
+          if (!(Test-Path -LiteralPath $report -PathType Leaf)) {
+            throw "Preflight did not write its JSON report"
+          }
+          $result = Get-Content -LiteralPath $report -Raw | ConvertFrom-Json
+          $descriptor = $result.Checks | Where-Object { $_.Check -eq "Project descriptor is valid JSON and targets UE 5.4" }
+          if (!$descriptor -or !$descriptor.Passed -or $descriptor.Detail -ne "EngineAssociation: 5.4") {
+            throw "Preflight failed to parse and validate the actual .uproject descriptor"
+          }
+          $map = $result.Checks | Where-Object { $_.Check -eq "Workshop map or generation pipeline with required editor plugins" }
+          if (!$map -or !$map.Passed -or $map.Detail -notlike "Map is absent; build_windows.ps1 will compile the editor module*") {
+            throw "Preflight did not recognize the enabled UE Python map-generation pipeline"
+          }
+          if ($result.Ready) {
+            throw "Preflight incorrectly marked a machine without Unreal Engine as build-ready"
+          }
+          Write-Host "PASS: Windows preflight executes, reads UE 5.4 project metadata, recognizes map generation, and blocks safely without the engine."
