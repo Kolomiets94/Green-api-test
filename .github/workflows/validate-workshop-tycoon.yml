@@ -59,7 +59,7 @@ jobs:
           mcp_config = json.loads((root / ".mcp.json").read_text(encoding="utf-8"))
           firecrawl = mcp_config.get("mcpServers", {}).get("firecrawl", {})
           expected_tools = {"firecrawl_search", "firecrawl_scrape", "firecrawl_parse"}
-          if firecrawl.get("type") != "http" or firecrawl.get("url") != "https://mcp.firecrawl.dev/v2/mcp":
+          if firecrawl.get("type") != "http" or firecrawl.get("url") != "https://mcp.firecrawl.dev/v2/mcp-oauth":
               raise SystemExit("Firecrawl MCP endpoint configuration is invalid")
           if set(firecrawl.get("tools", [])) != expected_tools:
               raise SystemExit("Firecrawl MCP tool allowlist does not match the keyless tier")
