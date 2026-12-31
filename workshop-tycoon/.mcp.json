@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "firecrawl": {
+      "type": "http",
+      "url": "https://mcp.firecrawl.dev/v2/mcp",
+      "tools": [
+        "firecrawl_search",
+        "firecrawl_scrape",
+        "firecrawl_parse"
+      ]
+    }
+  }
+}
