@@ -229,7 +229,7 @@ def build():
                     unreal.Rotator(0, 0, 90)
                 )
             spawn_decoration(
-                "Toolbox_Handle", unreal.Vector(x_offset, 160, 165.5),
+                "Toolbox_Handle", unreal.Vector(x_offset, 160, 161.0),
                 unreal.Vector(0.12, 0.34, 0.035), CUBE
             )
         elif item_id == "Radio":
@@ -268,8 +268,8 @@ def build():
             spawn_decoration("CoffeeMaker_Carafe", unreal.Vector(x_offset, bench_y - 8, 118), unreal.Vector(0.16, 0.12, 0.12), CYLINDER)
         elif item_id == "GameController":
             for side in (-1, 1):
-                spawn_decoration("Controller_Thumbstick", unreal.Vector(x_offset + side * 22, bench_y - 28, 143), unreal.Vector(0.055, 0.055, 0.045), CYLINDER)
-                spawn_decoration("Controller_FaceButton", unreal.Vector(x_offset + side * 12, bench_y - 29, 143), unreal.Vector(0.025, 0.025, 0.025), SPHERE)
+                spawn_decoration("Controller_Thumbstick", unreal.Vector(x_offset + side * 22, bench_y - 25, 143), unreal.Vector(0.055, 0.055, 0.045), CYLINDER)
+                spawn_decoration("Controller_FaceButton", unreal.Vector(x_offset + side * 12, bench_y - 25, 143), unreal.Vector(0.025, 0.025, 0.025), SPHERE)
         elif item_id == "DeskFan":
             spawn_decoration("DeskFan_Base", unreal.Vector(x_offset, bench_y, 116.75), unreal.Vector(0.22, 0.22, 0.055), CYLINDER)
             spawn_decoration("DeskFan_Stand", unreal.Vector(x_offset, bench_y, 149), unreal.Vector(0.045, 0.045, 0.22), CYLINDER)
