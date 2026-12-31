@@ -102,6 +102,13 @@ def build():
     require_asset(SPHERE, "Sphere")
     require_asset(CONE, "Cone")
 
+    map_directory = "/Game/Maps"
+    if not unreal.EditorAssetLibrary.does_directory_exist(map_directory):
+        if not unreal.EditorAssetLibrary.make_directory(map_directory):
+            raise RuntimeError("Could not create Content Browser directory: " + map_directory)
+    if not unreal.EditorAssetLibrary.does_directory_exist(map_directory):
+        raise RuntimeError("Required Content Browser directory is still missing: " + map_directory)
+
     if not unreal.EditorLevelLibrary.new_level(LEVEL_PATH):
         raise RuntimeError("Could not create level at " + LEVEL_PATH)
 
