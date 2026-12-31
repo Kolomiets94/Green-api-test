@@ -293,6 +293,12 @@ def build():
     for x in (-500, 0, 500):
         spawn_mesh("Ceiling_Beam", unreal.Vector(x, 0, 490), unreal.Vector(0.12, 12, 0.12))
 
+    generated_actors = ACTOR_EDITOR.get_all_level_actors()
+    if len(generated_actors) != 48:
+        raise RuntimeError(
+            "Generated workshop level has %d actors; expected 48" % len(generated_actors)
+        )
+
     if not LEVEL_EDITOR.save_current_level():
         raise RuntimeError("Could not save generated level: " + LEVEL_PATH)
     unreal.log("Workshop Tycoon blockout saved: " + LEVEL_PATH)
