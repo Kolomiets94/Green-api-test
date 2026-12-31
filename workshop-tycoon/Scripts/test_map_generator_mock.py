@@ -135,7 +135,7 @@ class EditorAssetLibrary:
         return True
 
 
-class EditorLevelLibrary:
+class LevelEditorSubsystem:
     actors = []
     level_path = None
     saved = False
@@ -161,6 +161,13 @@ class EditorLevelLibrary:
         return True
 
 
+
+class EditorActorSubsystem:
+    @classmethod
+    def spawn_actor_from_class(cls, actor_class, location, rotation):
+        return LevelEditorSubsystem.spawn_actor_from_class(actor_class, location, rotation)
+
+
 def load_object(_outer, path):
     return Asset(path)
 
@@ -180,7 +187,9 @@ fake.SkyLight = SkyLight
 fake.DirectionalLight = DirectionalLight
 fake.PointLight = PointLight
 fake.LightComponent = LightComponent
-fake.EditorLevelLibrary = EditorLevelLibrary
+fake.LevelEditorSubsystem = LevelEditorSubsystem
+fake.EditorActorSubsystem = EditorActorSubsystem
+fake.get_editor_subsystem = lambda subsystem: subsystem
 fake.EditorAssetLibrary = EditorAssetLibrary
 fake.load_object = load_object
 fake.load_class = load_class
@@ -198,9 +207,9 @@ finally:
         sys.modules["unreal"] = previous_unreal
 
 assert EditorAssetLibrary.directories == {"/Game/Maps"}, "Generator did not create the map folder"
-assert EditorLevelLibrary.level_path == "/Game/Maps/Workshop"
-assert EditorLevelLibrary.saved, "Generator did not save the level"
-actors = EditorLevelLibrary.actors
+assert LevelEditorSubsystem.level_path == "/Game/Maps/Workshop"
+assert LevelEditorSubsystem.saved, "Generator did not save the level"
+actors = LevelEditorSubsystem.actors
 labels = [actor.label for actor in actors]
 repair_actors = [
     actor for actor in actors
