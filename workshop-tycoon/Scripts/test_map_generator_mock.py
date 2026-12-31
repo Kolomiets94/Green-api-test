@@ -255,6 +255,15 @@ for label in ("Toolbox_Latch", "Radio_Tuning_Knob"):
 assert abs(props_by_label["Radio_Display"].properties["spawn_location"].y - 136.2) < 0.001, (
     "Radio display is not positioned on the repair item's front face"
 )
+assert props_by_label["Toolbox_Handle"].properties["spawn_location"].z == 161.0, (
+    "Toolbox handle is not seated on the item body"
+)
+assert props_by_label["Controller_Thumbstick"].properties["spawn_location"].y == 135, (
+    "Controller thumbsticks are not positioned on the repair item's front face"
+)
+assert props_by_label["Controller_FaceButton"].properties["spawn_location"].y == 135, (
+    "Controller face buttons are not positioned on the repair item's front face"
+)
 assert len({actor.properties.get("fault_description") for actor in repair_actors}) == 6, "Repair targets should have distinct fault descriptions"
 for actor in repair_actors:
     assert actor.properties.get("item_name"), f"{actor.label}: missing display name"
