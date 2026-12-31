@@ -124,3 +124,4 @@ jobs:
             throw "Preflight incorrectly marked a machine without Unreal Engine as build-ready"
           }
           Write-Host "PASS: Windows preflight executes, reads UE 5.4 project metadata, recognizes map generation, and blocks safely without the engine."
+          exit 0
