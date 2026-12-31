@@ -409,3 +409,20 @@ for name, passed in module_checks.items():
 if failed_module:
     raise SystemExit("Unreal module and map pipeline checks failed: " + "; ".join(failed_module))
 print(f"PASS: Unreal module and map pipeline ({len(module_checks)} contracts)")
+
+map_wrapper = ROOT / "Scripts" / "generate_workshop_map.ps1"
+if not map_wrapper.is_file():
+    raise SystemExit("Missing unattended Unreal map generation wrapper: " + str(map_wrapper))
+map_wrapper_source = map_wrapper.read_text(encoding="utf-8")
+map_wrapper_checks = {
+    "map wrapper invokes the Unreal Editor Python commandlet": "-run=pythonscript" in map_wrapper_source and "-script=$generator" in map_wrapper_source,
+    "map wrapper runs unattended without Perforce or rendering": all(token in map_wrapper_source for token in ("-unattended", "-nop4", "-NullRHI")),
+    "map wrapper verifies UE 5.4 and both required editor plugins": 'EngineAssociation -ne "5.4"' in map_wrapper_source and all(token in map_wrapper_source for token in ("PythonScriptPlugin", "EditorScriptingUtilities")),
+    "map wrapper fails unless the generated Workshop.umap exists": "Workshop.umap" in map_wrapper_source and "Test-Path -LiteralPath $mapFile" in map_wrapper_source and "editorExitCode -ne 0" in map_wrapper_source,
+}
+failed_map_wrapper = [name for name, passed in map_wrapper_checks.items() if not passed]
+for name, passed in map_wrapper_checks.items():
+    print(f"{'PASS' if passed else 'FAIL'}: {name}")
+if failed_map_wrapper:
+    raise SystemExit("Unreal map generation wrapper checks failed: " + "; ".join(failed_map_wrapper))
+print(f"PASS: unattended Unreal map generation wrapper ({len(map_wrapper_checks)} contracts)")
