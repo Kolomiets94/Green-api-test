@@ -584,6 +584,27 @@ if failed_map_wrapper:
     raise SystemExit("Unreal map generation wrapper checks failed: " + "; ".join(failed_map_wrapper))
 print(f"PASS: unattended Unreal map generation wrapper ({len(map_wrapper_checks)} contracts)")
 
+# Validate the Windows preflight so it cannot silently green-light an incompatible host.
+preflight_path = ROOT / "Scripts" / "check_windows_build_environment.ps1"
+if not preflight_path.is_file():
+    raise SystemExit("Missing Windows build preflight script: " + str(preflight_path))
+preflight_source = preflight_path.read_text(encoding="utf-8")
+preflight_checks = {
+    "preflight validates the installed engine's actual Build.version as UE 5.4": all(token in preflight_source for token in ("Engine\\\\Build\\\\Build.version", "ConvertFrom-Json", "MajorVersion -eq 5", "MinorVersion -eq 4")),
+    "preflight requires Unreal editor, build, and packaging executables": all(token in preflight_source for token in ("UnrealEditor.exe", "Engine\\\\Build\\\\BatchFiles\\\\Build.bat", "Engine\\\\Build\\\\BatchFiles\\\\RunUAT.bat")),
+    "preflight checks for a real MSVC x64 compiler and Windows SDK": all(token in preflight_source for token in ("vswhere.exe", "VC\\\\Tools\\\\MSVC", "Hostx64\\\\x64\\\\cl\\\\.exe", "Windows Kits\\\\10\\\\Include")),
+    "preflight accepts either a generated map or the complete map-generation pipeline": all(token in preflight_source for token in ("Content\\\\Maps\\\\Workshop.umap", "generate_workshop_map.ps1", "generate_starter_workshop.py", "$mapPipelineReady")),
+    "preflight enforces the recommended 50 GB free-space threshold": "free space (recommended >= 50 GB)" in preflight_source and "$freeGb -ge 50" in preflight_source,
+    "preflight writes a machine-readable report before deciding readiness": all(token in preflight_source for token in ("ConvertTo-Json -Depth 5", "Ready = ($failed.Count -eq 0)", "Set-Content -Path $ReportPath")),
+    "preflight never starts a build unless explicitly requested": "if ($RunBuild)" in preflight_source and "Environment checks passed. Re-run with -RunBuild" in preflight_source,
+}
+failed_preflight = [name for name, passed in preflight_checks.items() if not passed]
+for name, passed in preflight_checks.items():
+    print(f"{'PASS' if passed else 'FAIL'}: {name}")
+if failed_preflight:
+    raise SystemExit("Windows build preflight contracts failed: " + "; ".join(failed_preflight))
+print(f"PASS: Windows build preflight ({len(preflight_checks)} contracts)")
+
 
 # Validate the cloud build connector configuration and report the remaining asset gate.
 mcp_config_path = ROOT / ".mcp.json"
