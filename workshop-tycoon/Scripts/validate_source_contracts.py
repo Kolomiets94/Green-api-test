@@ -272,7 +272,8 @@ generator_checks = {
     "toolbox has recognizable handle and latches": all(token in generator_source for token in ('"Toolbox_Latch"', '"Toolbox_Handle"')),
     "radio has tuning knobs display and antenna": all(token in generator_source for token in ('"Radio_Tuning_Knob"', '"Radio_Display"', '"Radio_Antenna"')),
     "coffee maker has dedicated details": all(token in generator_source for token in ('"CoffeeMaker_Handle"', '"CoffeeMaker_Spout"', '"CoffeeMaker_Carafe"')),
-    "generated level save failure is reported": 'if not unreal.EditorLevelLibrary.save_current_level()' in generator_source and "Could not save generated level" in generator_source,
+    "UE 5.4 level editor subsystem is used for map creation and saving": "unreal.get_editor_subsystem(unreal.LevelEditorSubsystem)" in generator_source and "LEVEL_EDITOR.new_level(LEVEL_PATH)" in generator_source and "LEVEL_EDITOR.save_current_level()" in generator_source and "unreal.get_editor_subsystem(unreal.EditorActorSubsystem)" in generator_source and "ACTOR_EDITOR.spawn_actor_from_class" in generator_source,
+    "generated level save failure is reported": 'if not LEVEL_EDITOR.save_current_level()' in generator_source and "Could not save generated level" in generator_source,
 }
 # Keep Unreal Python property names aligned with reflected C++ UPROPERTY members.
 # Unreal's Python API exposes these PascalCase C++ names in snake_case.
