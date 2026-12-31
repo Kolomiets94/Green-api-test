@@ -42,15 +42,23 @@ Add-Check "Unreal RunUAT.bat" (Test-Path (Join-Path $UnrealEngineRoot "Engine\Bu
 $workshopMap = Join-Path $ProjectRoot "Content\Maps\Workshop.umap"
 $mapGenerator = Join-Path $PSScriptRoot "generate_workshop_map.ps1"
 $mapPython = Join-Path $ProjectRoot "Content\Python\generate_starter_workshop.py"
-$mapPipelineReady = (Test-Path $workshopMap) -or ((Test-Path $mapGenerator) -and (Test-Path $mapPython))
-$mapPipelineDetail = if (Test-Path $workshopMap) {
+$mapExists = Test-Path -LiteralPath $workshopMap -PathType Leaf
+$mapScriptsExist = (Test-Path -LiteralPath $mapGenerator -PathType Leaf) -and (Test-Path -LiteralPath $mapPython -PathType Leaf)
+$enabledPlugins = @($projectDescriptor.Plugins | Where-Object { $_.Enabled } | ForEach-Object { $_.Name })
+$requiredMapPlugins = @("PythonScriptPlugin", "EditorScriptingUtilities")
+$missingMapPlugins = @($requiredMapPlugins | Where-Object { $_ -notin $enabledPlugins })
+$mapPluginsReady = $mapExists -or ($missingMapPlugins.Count -eq 0)
+$mapPipelineReady = $mapExists -or ($mapScriptsExist -and $mapPluginsReady)
+$mapPipelineDetail = if ($mapExists) {
     "Generated Workshop.umap is present"
-} elseif ($mapPipelineReady) {
-    "Map is absent; build_windows.ps1 will compile the editor module, then generate it before packaging"
+} elseif (-not $mapScriptsExist) {
+    "Workshop.umap is absent and one or more map-generation scripts are missing"
+} elseif ($missingMapPlugins.Count -gt 0) {
+    "Workshop.umap is absent; enable required Unreal Editor plugins: $($missingMapPlugins -join ', ')"
 } else {
-    "Workshop.umap and its generation scripts are missing"
+    "Map is absent; build_windows.ps1 will compile the editor module, then generate it before packaging"
 }
-Add-Check "Workshop map or generation pipeline" $mapPipelineReady $mapPipelineDetail
+Add-Check "Workshop map or generation pipeline with required editor plugins" $mapPipelineReady $mapPipelineDetail
 
 $compilerPaths = @()
 if (Test-Path $VsWhere) {
