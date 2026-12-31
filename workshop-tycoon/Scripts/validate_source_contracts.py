@@ -594,6 +594,7 @@ if not preflight_path.is_file():
 preflight_source = preflight_path.read_text(encoding="utf-8")
 preflight_checks = {
     "preflight validates the installed engine's actual Build.version as UE 5.4": all(token in preflight_source for token in ("Build.version", "ConvertFrom-Json", "MajorVersion -eq 5", "MinorVersion -eq 4")),
+    "preflight loads and validates the project descriptor before reading enabled plugins": all(token in preflight_source for token in ("$projectDescriptor = $null", "Project descriptor is valid JSON and targets UE 5.4", "Get-Content -LiteralPath $ProjectFile -Raw | ConvertFrom-Json", "if ($projectDescriptor)")) and preflight_source.index("$projectDescriptor = $null") < preflight_source.index("$enabledPlugins = @()"),
     "preflight requires Unreal editor, build, and packaging executables": all(token in preflight_source for token in ("UnrealEditor.exe", "Build.bat", "RunUAT.bat")),
     "preflight checks for a real MSVC x64 compiler and Windows SDK": all(token in preflight_source for token in ("vswhere.exe", "MSVC", "Hostx64", "Windows Kits")),
     "preflight accepts either a generated map or the complete map-generation pipeline": all(token in preflight_source for token in ("Workshop.umap", "generate_workshop_map.ps1", "generate_starter_workshop.py", "$mapPipelineReady")),
