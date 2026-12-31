@@ -11,11 +11,32 @@
 - GitHub Actions currently validates source contracts and Python syntax only. It does not compile Unreal C++ or cook/package the game.
 - The latest static validation run passed, but that is not a game build.
 
+## Verified GitHub-hosted Windows runner experiment
+
+A diagnostic workflow was run on GitHub's `windows-2022` hosted runner. The completed run reported:
+
+| Check | Observed result |
+|---|---|
+| Operating system | Windows Server 2022 |
+| Free C: disk space | 79.5 GB |
+| Visual Studio | Visual Studio 2022 Enterprise present |
+| Unreal Engine 5.4 | Not installed in the checked standard locations |
+| MSVC compiler on PATH | Not available |
+| Preflight | Not suitable for UE build without additional provisioning |
+
+Run: https://github.com/Kolomiets94/Green-api-test/actions/runs/52925198893
+
+The diagnostic itself completed successfully; this means the environment inspection script ran, **not** that Unreal was built. The runner has enough reported free disk space for some tasks, but it does not have the engine or a usable MSVC compiler in its current environment. No engine download or installation was attempted. Therefore the standard free hosted runner is not presently a build solution.
+
 ## Recommended route: hosted Unreal build service
 
 Unreal Cloud documents a hosted workflow for Windows builds: connect a GitHub repository, select a supported engine version and Windows 64-bit platform, create a build preset, and download the resulting artifact. It can also report build checks back to GitHub.
 
-Official setup: https://docs.unrealcloud.io/\n\nOfficial Fab listing confirming UE 5.4 support: https://www.fab.com/listings/a08f100f-3be4-4240-9f96-b086fe8f7339\n\nOfficial editor plugin docs: https://docs.unrealcloud.io/editor-plugin
+Official setup: https://docs.unrealcloud.io/
+
+Official Fab listing confirming UE 5.4 support: https://www.fab.com/listings/a08f100f-3be4-4240-9f96-b086fe8f7339
+
+Official editor plugin docs: https://docs.unrealcloud.io/editor-plugin
 
 Official pricing currently lists:
 - Standard: USD $20 per seat/month.
@@ -70,12 +91,12 @@ A successful cloud job is only build evidence. It does not prove that the genera
 
 **Recommended:** the technical compatibility check is complete: UE 5.4 and Win64 are supported. The remaining gate is the owner's explicit approval of the USD $20/month Standard subscription and GitHub repository connection. No account has been created, no repository has been connected, and no paid build has been started. If the owner wants zero spend, use the existing Windows machine after completing the MSVC installation instead.
 
-
 ## Zero-upfront-cost experiment: Microsoft Azure free account
 
 The official Azure Free Account currently provides USD $200 credit for 30 days to eligible new customers. Microsoft states that it does not charge the payment card unless the owner manually upgrades to pay-as-you-go; when the credit expires or the 30 days end, the account and services are disabled if the owner does not upgrade. A temporary USD $1 authorization may appear during verification and should be released. The credit can be used for Azure services but not third-party Marketplace purchases.
 
 Official offer and safeguards: https://azure.microsoft.com/en-us/pricing/purchase-options/azure-account
+
 Official free-account resource details: https://learn.microsoft.com/en-us/azure/cost-management-billing/manage/create-free-services
 
 The monthly free Windows VM allowance is only the small B1S class (750 hours/month), which is not suitable for Unreal Engine. The $200 trial credit may be used for a larger Azure VM, but capacity, regional quota, image availability, Windows licensing, disks, and outbound transfer all need to be priced and confirmed in the portal before deployment. Do not assume a VM with adequate Unreal build resources will fit the credit without checking the actual estimate.
@@ -93,4 +114,4 @@ This is a conditional, one-off trial, not a permanent free build server. The $20
 
 ## Truly no-new-account fallback
 
-Use an existing Windows PC that already has UE 5.4 installed, or a trusted volunteer's Windows build machine. The project already contains a PowerShell build script. This avoids cloud charges, but requires the machine to have UE 5.4, MSVC v143 x64/x86 tools, and a Windows SDK. GitHub-hosted Windows runners are not a practical substitute for this UE build: the engine install/source build and packaging storage requirements exceed what should be assumed from a small default runner.
+Use an existing Windows PC that already has UE 5.4 installed, or a trusted volunteer's Windows build machine. The project already contains a PowerShell build script. This avoids cloud charges, but requires the machine to have UE 5.4, MSVC v143 x64/x86 tools, and a Windows SDK. GitHub-hosted Windows runners are not a practical substitute for this UE build: the diagnostic above confirms that the current standard image does not include Unreal Engine 5.4 or an MSVC compiler available on PATH.
