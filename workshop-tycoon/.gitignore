@@ -14,6 +14,10 @@ Saved/
 # Large source assets should be managed separately
 *.uasset
 *.umap
+# Keep the generated starter level in source control for cloud cooking.
+!Content/
+!Content/Maps/
+!Content/Maps/Workshop.umap
 *.udatasmith
 *.fbx
 *.usd
