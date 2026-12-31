@@ -435,6 +435,62 @@ if failed_repair_item:
     raise SystemExit("Repairable item contracts failed: " + "; ".join(failed_repair_item))
 print(f"PASS: interaction and repair targeting ({len(interaction_checks) + len(repair_item_checks)} contracts)")
 
+economy_source = read("Private/WorkshopEconomyComponent.cpp")
+economy_header = read("Public/WorkshopEconomyComponent.h")
+save_header = read("Public/WorkshopSaveGame.h")
+economy_checks = {
+    "save format has an explicit current version": "CurrentSaveVersion = 1" in economy_header and "int32 SaveVersion = 0;" in save_header,
+    "save data includes balance, active order, stable item IDs, repair stage and fastener mask": all(
+        token in save_header for token in (
+            "int32 Balance", "bool bHasActiveJob", "FName ActiveJobItemId",
+            "CompletedRepairItemIds", "int32 RepairStep", "int32 RemovedFastenerMask",
+        )
+    ),
+    "save data includes both upgrade levels": "int32 ToolQualityLevel" in save_header and "int32 WorkshopExpansionLevel" in save_header,
+    "unreadable or unsupported saves block starter-save overwrite": all(
+        token in economy_source for token in (
+            "bSaveLoadBlocked = true",
+            "Preserving the existing save without writing starter progress",
+            "if (bSaveLoadBlocked)",
+        )
+    ),
+    "current-format active orders without item IDs are rejected": (
+        "SaveObject->SaveVersion == 0" in economy_source
+        and "Current-format active order without an item ID" in economy_source
+        and 'ActiveJobItemId = FName(TEXT("Toolbox"))' in economy_source
+    ),
+    "loaded fastener masks are range-checked before restoration": (
+        "SavedFastenerMask < 0 || (SavedFastenerMask & ~0x0F) != 0" in economy_source
+        and "RemovedFastenerMask = SavedFastenerMask;" in economy_source
+    ),
+    "fastener updates roll back when disk persistence fails": (
+        "const int32 PreviousMask = RemovedFastenerMask;" in economy_source
+        and "RemovedFastenerMask |= Bit;" in economy_source
+        and "RemovedFastenerMask = PreviousMask;" in economy_source
+    ),
+    "order acceptance rolls back state when persistence fails": (
+        "const FName PreviousItemId = ActiveJobItemId;" in economy_source
+        and "ActiveJobItemId = PreviousItemId;" in economy_source
+    ),
+    "upgrade purchases roll back both balance and level when persistence fails": (
+        "const int32 PreviousBalance = Balance;" in economy_source
+        and "const int32 PreviousLevel = *Level;" in economy_source
+        and "Balance = PreviousBalance;" in economy_source
+        and "*Level = PreviousLevel;" in economy_source
+    ),
+    "completed jobs restore prior state if the completion save fails": (
+        "const TArray<FName> PreviousCompletedItems = CompletedRepairItemIds;" in economy_source
+        and "CompletedRepairItemIds = PreviousCompletedItems;" in economy_source
+        and "EarnedAmount = 0;" in economy_source
+    ),
+}
+failed_economy = [name for name, passed in economy_checks.items() if not passed]
+for name, passed in economy_checks.items():
+    print(f"{'PASS' if passed else 'FAIL'}: {name}")
+if failed_economy:
+    raise SystemExit("Save and progression contracts failed: " + "; ".join(failed_economy))
+print(f"PASS: save and progression integrity ({len(economy_checks)} contracts)")
+
 engine_config = ROOT / "Config" / "DefaultEngine.ini"
 if not engine_config.is_file():
     raise SystemExit("Missing Unreal engine configuration: " + str(engine_config))
