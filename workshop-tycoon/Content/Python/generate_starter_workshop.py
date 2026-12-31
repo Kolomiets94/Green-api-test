@@ -102,9 +102,9 @@ def spawn_light(class_type, label, location, rotation, intensity, radius=None):
     if not component:
         raise RuntimeError("Spawned light has no light component: " + label)
     try:
-        component.set_editor_property("intensity", intensity)
+        component.set_intensity(intensity)
         if radius is not None:
-            component.set_editor_property("attenuation_radius", radius)
+            component.set_attenuation_radius(radius)
     except Exception as exc:
         raise RuntimeError("Could not configure required light %s: %s" % (
             label, str(exc)
