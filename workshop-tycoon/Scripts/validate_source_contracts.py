@@ -456,3 +456,44 @@ for name, passed in map_wrapper_checks.items():
 if failed_map_wrapper:
     raise SystemExit("Unreal map generation wrapper checks failed: " + "; ".join(failed_map_wrapper))
 print(f"PASS: unattended Unreal map generation wrapper ({len(map_wrapper_checks)} contracts)")
+
+
+# Validate the cloud build connector configuration and report the remaining asset gate.
+mcp_config_path = ROOT / ".mcp.json"
+if not mcp_config_path.is_file():
+    raise SystemExit("Missing MCP configuration: " + str(mcp_config_path))
+mcp_config = json.loads(mcp_config_path.read_text(encoding="utf-8"))
+mcp_servers = mcp_config.get("mcpServers", {})
+buildpixel_config = mcp_servers.get("buildpixel", {})
+buildpixel_args = buildpixel_config.get("args", [])
+buildpixel_checks = {
+    "Buildpixel MCP uses the official Streampixel CLI package": buildpixel_config.get("type") == "stdio"
+        and buildpixel_config.get("command") == "npx"
+        and "-y" in buildpixel_args
+        and "@streampixel/cli" in buildpixel_args,
+    "Buildpixel MCP exposes only account and build tools": (
+        buildpixel_args[buildpixel_args.index("--tools") + 1] == "account,build"
+        if "--tools" in buildpixel_args and buildpixel_args.index("--tools") + 1 < len(buildpixel_args)
+        else False
+    ),
+    "Firecrawl MCP keeps its OAuth endpoint and keyless tool allowlist": (
+        mcp_servers.get("firecrawl", {}).get("type") == "http"
+        and mcp_servers.get("firecrawl", {}).get("url") == "https://mcp.firecrawl.dev/v2/mcp-oauth"
+        and set(mcp_servers.get("firecrawl", {}).get("tools", [])) == {
+            "firecrawl_search", "firecrawl_scrape", "firecrawl_parse"
+        }
+    ),
+}
+failed_buildpixel = [name for name, passed in buildpixel_checks.items() if not passed]
+for name, passed in buildpixel_checks.items():
+    print(f"{'PASS' if passed else 'FAIL'}: {name}")
+if failed_buildpixel:
+    raise SystemExit("Cloud connector configuration checks failed: " + "; ".join(failed_buildpixel))
+
+workshop_map = ROOT / "Content" / "Maps" / "Workshop.umap"
+if workshop_map.is_file() and workshop_map.stat().st_size >= 1024:
+    print(f"PASS: generated Workshop.umap exists ({workshop_map.stat().st_size} bytes)")
+else:
+    print("BLOCKER: Content/Maps/Workshop.umap is absent or unexpectedly small;")
+    print("         run Scripts/generate_workshop_map.ps1 in Unreal Engine 5.4 before any cook/package build.")
+print(f"PASS: cloud connector configuration ({len(buildpixel_checks)} contracts)")
