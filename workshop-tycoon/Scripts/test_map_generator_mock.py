@@ -293,7 +293,7 @@ else:
     raise AssertionError("Generator continued after Content Browser directory creation failed")
 finally:
     EditorAssetLibrary.fail_make_directory = False
-assert EditorLevelLibrary.level_path is None, "Generator created a level despite map-folder creation failure"
+assert LevelEditorSubsystem.level_path is None, "Generator created a level despite map-folder creation failure"
 if previous_unreal is None:
     del sys.modules["unreal"]
 else:
