@@ -272,6 +272,18 @@ assert props_by_label["Controller_Thumbstick"].properties["spawn_location"].y ==
 assert props_by_label["Controller_FaceButton"].properties["spawn_location"].y == 135, (
     "Controller face buttons are not positioned on the repair item's front face"
 )
+assert props_by_label["CoffeeMaker_Carafe"].properties["spawn_location"].y == 134, (
+    "Coffee maker carafe is hidden behind the repair target body"
+)
+assert props_by_label["DeskFan_Guard"].properties["spawn_location"].y == 134, (
+    "Desk fan guard is hidden behind the repair target body"
+)
+assert props_by_label["DeskLamp_Arm"].properties["spawn_location"].z == 140.5, (
+    "Desk lamp arm does not connect the base to the shade"
+)
+assert props_by_label["DeskLamp_Arm"].scale.z == 0.42, (
+    "Desk lamp arm does not reach the base and shade"
+)
 assert len({actor.properties.get("fault_description") for actor in repair_actors}) == 6, "Repair targets should have distinct fault descriptions"
 for actor in repair_actors:
     assert actor.properties.get("item_name"), f"{actor.label}: missing display name"
