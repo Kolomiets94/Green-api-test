@@ -162,6 +162,10 @@ class LevelEditorSubsystem:
         return actor
 
     @classmethod
+    def get_all_level_actors(cls):
+        return list(cls.actors)
+
+    @classmethod
     def save_current_level(cls):
         cls.saved = True
         return True
